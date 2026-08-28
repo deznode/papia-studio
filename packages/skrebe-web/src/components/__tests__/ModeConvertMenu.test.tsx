@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi, afterEach } from "vitest";
-import { cleanup, render, screen, fireEvent } from "@testing-library/react";
+import { cleanup, screen, fireEvent } from "@testing-library/react";
+import { renderIntl } from "@/test/intl";
 import { ModeConvertMenu } from "../ModeConvertMenu";
 
 afterEach(cleanup);
@@ -16,7 +17,7 @@ afterEach(cleanup);
  */
 describe("ModeConvertMenu", () => {
   it("renders the current mode as selected", () => {
-    render(
+    renderIntl(
       <ModeConvertMenu
         currentMode="bilingual"
         onConvert={() => {}}
@@ -34,7 +35,7 @@ describe("ModeConvertMenu", () => {
   it("calls onConvert directly when picking the non-destructive direction (mono→bilingual)", () => {
     const onConvert = vi.fn();
     const onClose = vi.fn();
-    render(
+    renderIntl(
       <ModeConvertMenu
         currentMode="monolingual"
         onConvert={onConvert}
@@ -50,7 +51,7 @@ describe("ModeConvertMenu", () => {
   it("calls onConvert directly when picking the destructive direction (bilingual→monolingual) — the page-level handler now owns the confirm", () => {
     const onConvert = vi.fn();
     const onClose = vi.fn();
-    render(
+    renderIntl(
       <ModeConvertMenu
         currentMode="bilingual"
         onConvert={onConvert}
@@ -69,7 +70,7 @@ describe("ModeConvertMenu", () => {
   it("is a no-op when picking the current mode", () => {
     const onConvert = vi.fn();
     const onClose = vi.fn();
-    render(
+    renderIntl(
       <ModeConvertMenu
         currentMode="bilingual"
         onConvert={onConvert}

@@ -1,12 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from "vitest";
-import {
-  render,
-  screen,
-  fireEvent,
-  within,
-  cleanup,
-} from "@testing-library/react";
+import { screen, fireEvent, within, cleanup } from "@testing-library/react";
+import { renderIntl } from "@/test/intl";
 import type { TMEntry, TMLookupResult } from "@papia/text-core";
 import { TranslationMemoryPanel } from "@/components/TranslationMemoryPanel";
 
@@ -42,7 +37,9 @@ const baseProps = {
 
 describe("TranslationMemoryPanel", () => {
   it("shows the onboarding empty state and hides the footer when there are no entries", () => {
-    render(<TranslationMemoryPanel {...baseProps} entries={[]} count={0} />);
+    renderIntl(
+      <TranslationMemoryPanel {...baseProps} entries={[]} count={0} />
+    );
     expect(screen.getByText("No translations stored yet")).toBeTruthy();
     // Footer "Clear all" is hidden in onboarding.
     expect(screen.queryByRole("button", { name: /clear all/i })).toBeNull();
@@ -50,7 +47,9 @@ describe("TranslationMemoryPanel", () => {
 
   it("renders browse rows with source + target and an accessible delete control", () => {
     const e = entry({ sourceText: "The cat", targetText: "Gatu" });
-    render(<TranslationMemoryPanel {...baseProps} entries={[e]} count={1} />);
+    renderIntl(
+      <TranslationMemoryPanel {...baseProps} entries={[e]} count={1} />
+    );
     expect(screen.getByText("The cat")).toBeTruthy();
     expect(screen.getByText("Gatu")).toBeTruthy();
     // Delete reveals on hover.
@@ -64,7 +63,7 @@ describe("TranslationMemoryPanel", () => {
     const onInsert = vi.fn();
     const onDeleteEntry = vi.fn();
     const e = entry({ id: "row-1", targetText: "Gatu" });
-    render(
+    renderIntl(
       <TranslationMemoryPanel
         {...baseProps}
         entries={[e]}
@@ -86,7 +85,7 @@ describe("TranslationMemoryPanel", () => {
   it("filters by search over source and target", () => {
     const a = entry({ id: "a", sourceText: "dog", targetText: "katchor" });
     const b = entry({ id: "b", sourceText: "house", targetText: "kaza" });
-    render(
+    renderIntl(
       <TranslationMemoryPanel {...baseProps} entries={[a, b]} count={2} />
     );
     fireEvent.change(
@@ -100,7 +99,7 @@ describe("TranslationMemoryPanel", () => {
   it("scopes to the current document and offers a path back to global", () => {
     const mine = entry({ id: "m", sourceText: "mine", bundleId: "bundle-A" });
     const other = entry({ id: "o", sourceText: "other", bundleId: "bundle-Z" });
-    render(
+    renderIntl(
       <TranslationMemoryPanel {...baseProps} entries={[other]} count={1} />
     );
     // Only an out-of-bundle entry exists → switching scope shows empty-scope state.
@@ -115,7 +114,7 @@ describe("TranslationMemoryPanel", () => {
 
   it("guards clear-all behind a confirm dialog", () => {
     const onClearAll = vi.fn();
-    render(
+    renderIntl(
       <TranslationMemoryPanel
         {...baseProps}
         entries={[entry()]}
@@ -141,7 +140,7 @@ describe("TranslationMemoryPanel", () => {
       score: 1,
       band: "100%",
     };
-    const { rerender } = render(
+    const { rerender } = renderIntl(
       <TranslationMemoryPanel
         {...baseProps}
         entries={[e]}
@@ -172,7 +171,7 @@ describe("TranslationMemoryPanel", () => {
   it("confirm-replace guards insertion when the target paragraph is non-empty", () => {
     const onInsert = vi.fn();
     const e = entry({ id: "x", targetText: "Gatu" });
-    render(
+    renderIntl(
       <TranslationMemoryPanel
         {...baseProps}
         entries={[e]}
@@ -190,7 +189,7 @@ describe("TranslationMemoryPanel", () => {
   });
 
   it("drops docked header chrome when embedded", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <TranslationMemoryPanel
         {...baseProps}
         entries={[entry()]}
@@ -206,7 +205,7 @@ describe("TranslationMemoryPanel", () => {
   });
 
   it("gives every icon-only control an accessible name (FR-009)", () => {
-    render(
+    renderIntl(
       <TranslationMemoryPanel {...baseProps} entries={[entry()]} count={1} />
     );
     // Scope tabs, search, search-clear (after typing), delete, collapse all named.

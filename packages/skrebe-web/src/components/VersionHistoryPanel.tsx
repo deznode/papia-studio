@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useTranslations } from "next-intl";
 import type { Version } from "@papia/text-core";
 import type { DiffSegment } from "@papia/skrebe-editor";
 import { Plus } from "lucide-react";
@@ -49,6 +50,8 @@ export function VersionHistoryPanel({
   onDeleteVersion,
   embedded = false,
 }: VersionHistoryPanelProps) {
+  const t = useTranslations("versionHistory");
+  const tPanels = useTranslations("panels");
   const [restoreTarget, setRestoreTarget] = useState<Version | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Version | null>(null);
 
@@ -89,8 +92,11 @@ export function VersionHistoryPanel({
       >
         {/* Header — hidden when embedded (BottomSheet provides title + actions) */}
         {!embedded && (
-          <PanelHeader title="History" count={versions.length}>
-            <PanelIconButton onClick={onCreateSnapshot} label="Create snapshot">
+          <PanelHeader title={tPanels("history")} count={versions.length}>
+            <PanelIconButton
+              onClick={onCreateSnapshot}
+              label={t("createSnapshot")}
+            >
               <Plus className="h-4 w-4" aria-hidden="true" />
             </PanelIconButton>
             <PanelCloseButton onClick={onToggleExpanded} />
@@ -101,10 +107,10 @@ export function VersionHistoryPanel({
         {selectedVersionId && (targetDiff || sourceDiff) && (
           <div className="max-h-[320px] shrink-0 space-y-3 overflow-y-auto border-b border-border px-3 py-3">
             {targetDiff && (
-              <InlineDiff segments={targetDiff} label="Target (Kriolu)" />
+              <InlineDiff segments={targetDiff} label={t("targetDiffLabel")} />
             )}
             {sourceDiff && (
-              <InlineDiff segments={sourceDiff} label="Source (English)" />
+              <InlineDiff segments={sourceDiff} label={t("sourceDiffLabel")} />
             )}
           </div>
         )}
@@ -129,7 +135,7 @@ export function VersionHistoryPanel({
                 </svg>
               </div>
               <p className="text-sm font-medium text-foreground-muted">
-                No versions yet
+                {t("empty")}
               </p>
               <p className="mt-1 text-[11px] text-foreground-faint">
                 Press{" "}
@@ -159,9 +165,7 @@ export function VersionHistoryPanel({
         </div>
 
         {/* Footer */}
-        <PanelFooter
-          label={`${versions.length} version${versions.length !== 1 ? "s" : ""}`}
-        >
+        <PanelFooter label={t("versionCount", { count: versions.length })}>
           {!embedded && <PanelKbdHint keys="⌘⇧H" action="toggle" />}
         </PanelFooter>
       </Wrapper>
@@ -201,6 +205,8 @@ function DeleteVersionDialog({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const t = useTranslations("versionHistory");
+  const tCommon = useTranslations("common");
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -212,7 +218,7 @@ function DeleteVersionDialog({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onCancel]);
 
-  const label = version.message ?? "Auto-save";
+  const label = version.message ?? t("autoSave");
   const timestamp = new Date(version.timestamp).toLocaleString();
 
   return (
@@ -238,8 +244,7 @@ function DeleteVersionDialog({
         </div>
 
         <p className="mt-4 text-[12px] leading-relaxed text-foreground-muted">
-          This version will be permanently deleted. This action cannot be
-          undone.
+          {t("deleteConfirm")}
         </p>
 
         <div className="mt-5 flex items-center justify-end gap-2">
@@ -247,13 +252,13 @@ function DeleteVersionDialog({
             onClick={onCancel}
             className="rounded-md border border-border px-3 py-1.5 text-[11px] font-bold text-foreground-muted transition-all hover:bg-background-tertiary hover:text-foreground"
           >
-            Cancel
+            {tCommon("cancel")}
           </button>
           <button
             onClick={onConfirm}
             className="rounded-md bg-destructive px-4 py-1.5 text-[11px] font-bold text-primary-foreground shadow-sm transition-all hover:bg-destructive/90"
           >
-            Delete
+            {tCommon("delete")}
           </button>
         </div>
       </div>

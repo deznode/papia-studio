@@ -44,16 +44,29 @@ export function canBeSecondary(
   return companionsOf(primary).includes(candidate);
 }
 
-/** Display names (the strip's Dictionary panel key is `wordlist`). */
-export const PANEL_LABELS: Record<PanelKey, string> = {
-  issues: "Issues",
-  proofread: "Proofread",
-  history: "History",
-  glossary: "Glossary",
-  wordlist: "Dictionary",
-  reviewlog: "Review Log",
-  tm: "Translation Memory",
-};
+/**
+ * Every panel key, in strip order. Iterate this rather than hand-listing keys.
+ *
+ * Display names used to live here as a `PANEL_LABELS` record. They moved to the
+ * catalog in spec 070 T-08: this is a plain module, so a module-scope `const`
+ * holding a translated string would be evaluated once per process and freeze
+ * the first-seen locale for every subsequent request (FR-003).
+ *
+ * `PanelKey` doubles as the catalog key — `panels.issues`, `panels.tm`, and so
+ * on — so consumers resolve a label with `useTranslations("panels")` and
+ * `t(key)`, with no lookup table in between. Keeping the key and the catalog
+ * key identical is what makes the missing-label failure a parity-test failure
+ * (`__tests__/messages-parity.test.ts`) rather than a render-time throw.
+ */
+export const PANEL_KEYS = [
+  "proofread",
+  "issues",
+  "history",
+  "reviewlog",
+  "glossary",
+  "wordlist",
+  "tm",
+] as const satisfies readonly PanelKey[];
 
 /** Severity scale shared by every issue-count surface. */
 export type BadgeSeverity = "error" | "warning" | "info" | "success";
@@ -117,13 +130,15 @@ export function panelBadgeStyle(
   return PANEL_BADGE_STYLES[panel];
 }
 
-/** One-line "why pair this" reasons shown in the chooser (handoff step 3). */
-export const COMPANION_REASONS: Record<PanelKey, string> = {
-  wordlist: "Look up the right word",
-  glossary: "Keep terms consistent",
-  issues: "See what to fix",
-  proofread: "Apply spelling fixes",
-  reviewlog: "Track accepted changes",
-  tm: "Reuse a past translation",
-  history: "", // solo panel — never offered, no reason shown
-};
+/**
+ * The one-line "why pair this" reasons shown in the chooser (handoff step 3)
+ * moved to `panels.reasons.*` in spec 070 T-08, for the same reason as the
+ * labels above.
+ *
+ * `history` deliberately has **no** catalog entry. It used to carry an empty
+ * string here with a comment explaining that a solo panel is never offered as a
+ * companion; omitting the key instead makes that invariant structural — asking
+ * for `panels.reasons.history` is now a missing-message error rather than a
+ * silently blank line in the UI. `companionsOf("history")` returns `[]`, so
+ * nothing reaches for it.
+ */

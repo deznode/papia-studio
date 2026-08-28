@@ -3,8 +3,10 @@
 **Spec:** 070-kriolu-app-locale
 **Completed:** 2026-08-23
 **Branch:** `feat/070-kriolu-app-locale`
-**Tasks:** T-01, T-02 (pre-existing), T-03, T-04, T-06 — 5 of 5. T-05 (term glossary) not
-started; it needs a native speaker and is the critical path into Wave 2a.
+**Tasks:** T-01, T-02 (pre-existing), T-03, T-04, T-06 — 5 of 5.
+**T-05 drafted 2026-08-24, RULED 2026-08-27** (see "T-05 — the term glossary" below).
+Joaquim ruled on all 12 open questions; the glossary's "Rulings — Joaquim, 2026-08-27"
+section is the record. **Wave 0 is closed, 6 of 6.**
 
 **Strings moved: zero.** That was the design: gates authored after 649 strings land get
 authored to pass whatever arrived. Both catalogs are byte-unchanged.
@@ -165,12 +167,118 @@ it reappears.
 
 ---
 
+## T-05 — the term glossary
+
+**Drafted 2026-08-24 →** `term-glossary.md`. Status `AWAITING_REVIEW`. Four of its five
+acceptance criteria are met; the fifth (Joaquim's review) is the blocking gate and is open,
+with **12 rulings requested**.
+
+Covers the 12 required terms as Tier 1 plus 23 Tier 2 terms, the latter chosen by counting how
+many of the 86 copy-bearing files each English term appears in (threshold: ≥4). Frequency, not
+intuition, decided the scope.
+
+**8 of the 12 required terms were already settled by shipped `kea.json`** and are quoted
+verbatim rather than re-invented: `paragrafu`, `glosariu`, `disionariu`, `painel`, `raskunhu`,
+`dokumentu`, `aseita`, `garda`. Only _proposal_, _issue_, _reject_ and _undo_ had no
+precedent. That ratio is the useful result: the 068 landing review did most of this work
+already, and the risk was re-deciding it inconsistently rather than deciding it at all.
+
+### Three findings that change the work
+
+**1. There is no Undo command in this UI.** T-05 lists "undo" as a required term, so the
+obvious move is a verb entry. But a search turns up no Undo button, menu item, or shortcut
+anywhere. Every occurrence is the participle inside a destructive-confirm warning — "This
+cannot be undone." — across **8 dialogs** (`Home.tsx:398`, `editor/[id]/page.tsx:3718`,
+`TranslationMemoryPanel.tsx:269`, `RestoreDialog.tsx:50`, `VersionHistoryPanel.tsx:242`,
+`TranslationMemorySection.tsx:170`, `BulkPane.tsx:130`, `DictionaryWorkbench.tsx:855`). So
+the ruling needed is a **fixed phrase, not a verb** — and it is the sentence standing between
+a user and eight irreversible actions. It is now ruling #1 on the list.
+
+**2. `panel` and `pane` are different objects, and shipped copy already conflates them.**
+"Collapse panel" (a dockable rail surface) and "Remove pane" (half of the split view) are
+different actions. The reviewed 068 string "Kriolu ta entra na **painel** di direita"
+describes a _pane_. Proposed: `painel` = panel, `ladu` = pane — but reassigning it the other
+way is equally defensible, so it is flagged rather than silently decided.
+
+**3. The project wordlist is the wrong source for interface terms, and actively misleads.**
+`alupec-wordlist.json` is 3,198 entries of everyday speech. Queried for these terms it returns
+`disroka`/`popa` for _save_ (save as in **rescue**), `dimiti` for _accept_ (actually
+**dismiss**), `ekran`/`vidrasa` for _panel_ (**screen**, **windowpane**), and nothing at all
+for _paragraph_ or _document_. This is recorded in the glossary's Method section specifically
+so nobody "improves" the file later by wiring the wordlist in.
+
+### Verification
+
+```
+papia lint <45 extracted Kriolu forms>          exit 0, ✓ 0 problems
+papia lint <same fixture + injected violation>  exit 1, 1 error 2 warnings   (non-vacuous)
+pnpm lint                                        exit 0  (18 pre-existing warnings, 0 errors)
+pnpm -r test                                     exit 0  (7 packages, 3718 tests)
+```
+
+Proving the linter non-vacuous mattered more than the clean run: the injected line was
+`konsertu di coreção`, and **the linter said nothing about `konsertu`** — the exact word
+Joaquim ruled wrong. All three findings came from the Portuguese `coreção` beside it. The
+gate proves orthography and nothing else, which is why T-05's real gate is human.
+
+### Correction to this file's own test numbers
+
+The Verification section above records skrebe-web at **178 files / 1951 tests**. The
+committed tree at `b60f991` actually produces **179 / 1954** — that run was captured before
+the last of the commit's 3 new test files landed. Not a regression: working tree clean, no
+untracked test files, all green.
+
+---
+
+## Confessions — T-05
+
+### T-05: Fix the term glossary
+
+- **Shortcuts**: The Tier 2 term list was cut at a frequency threshold of ≥4 files. That is a
+  defensible line but an arbitrary one; a term appearing in 3 files can still diverge across
+  waves. Terms below the line are unsettled and will be decided ad hoc during drafting.
+- **Assumptions**: That `kea.json` precedent is binding. Every SETTLED entry rests on it being
+  both reviewed and still wanted — the glossary says explicitly that precedent is evidence,
+  not a lock, and invites reversal. Also assumed the extraction audit's 86-file inventory is
+  complete; the frequency analysis inherits any file it missed.
+- **Uncertainties**: I am not a native speaker, so every RULING recommendation is reasoning
+  from morphology and precedent, not from knowing the language. The weakest is _issue_
+  (`problema`), where the wordlist evidence is a `confidence: 0.0` record typed as an
+  adjective and every attested alternative means _trouble_ rather than _finding_. Plural
+  forms are unresolved throughout, and T-10 routes counted nouns through ICU — `proposta` is
+  the one that will bite first.
+- **Deviations**: T-05's AC frames "undo" as a term to translate; I ruled it is not a term in
+  this UI at all and wrote a phrase entry instead. That is a deliberate deviation from the
+  task text, made because following it literally would have produced a correct translation of
+  a button that does not exist while leaving 8 destructive dialogs unspecified. Also, the
+  status field uses `AWAITING_REVIEW`, which is not one of the skill's three status values
+  (SELECTED/DEFERRED/COMPLETED) — none of them can express "authored but gated on a human",
+  and marking it COMPLETED would have been false.
+
+---
+
 ## Next
 
-**T-05, the term glossary, is the whole critical path.** It is the smallest task in Wave 0
-and blocks all three copy waves: without it the Kriolu for _paragraph_, _proposal_, _panel_,
-and _draft_ gets settled independently in three separate reviews, and no single diff reveals
-the divergence.
+> **Updated 2026-08-27.** T-05's rulings landed; the section below is kept as the state Wave
+> 2a was planned from. Wave 0 is now closed 6/6, and T-11 / T-16 / T-18 are unblocked.
+>
+> Three rulings bind downstream drafting and are worth reading before T-11:
+>
+> 1. **`Ka ta pode disfazedu.`** for "cannot be undone" — kept despite being the `ta`+participle
+>    construction the 068 review banned. Trap 2 in the glossary is now narrowed to a boundary
+>    (suppressed-agent passive banned; impersonal modal about reversibility licensed for this
+>    one fixed phrase). A second `-du` passive anywhere is still a defect.
+> 2. **`painel` for both _panel_ and _pane_** — the collision was accepted. The shipped landing
+>    string is correct as written; the split-view strings must disambiguate by verb and object.
+> 3. **`proposta` is plural-invariant** — binds T-10's shipped ICU blocks. `propostas` in an
+>    `other` branch is a defect.
 
-Wave 2a (380 strings, 56 files) is otherwise ready to start — T-01 unblocks T-07/T-08/T-09,
-and T-02/T-04 are done.
+**T-05 was drafted but Wave 0 was not yet closed.** The 12 rulings in the glossary were the
+gate. Until they landed, T-11 / T-16 / T-18 (the three `kea.json` drafting tasks) were blocked
+by construction.
+
+**Wave 2a's extraction half is unblocked and can start now.** T-07, T-08, T-09, T-10 and T-12
+depend on T-01 (done) and T-02/T-04 (done) — not on T-05. Only T-11 (draft `kea.json`) and
+T-13 (native review) wait on the glossary. Running extraction first is strictly better than
+idling: it is mechanical, it is the larger half of the wave (380 strings, 56 files), and it
+surfaces any string the audit missed while the term list is still open to additions.

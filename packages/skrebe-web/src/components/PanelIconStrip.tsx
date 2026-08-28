@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import type { CheckSummary } from "@papia/text-core";
 import {
   Sparkles,
@@ -35,25 +36,41 @@ interface BadgeInfo {
   count: number;
 }
 
+/**
+ * Icon and shortcut only — **no label**. The label used to live here, which
+ * made this module-scope array a per-process cache of one locale's strings
+ * (FR-003). `id` is the catalog key, so `renderItem` resolves the label at
+ * render time via `panels.<id>`.
+ *
+ * The shortcut stays: `⌘⇧P` is a key combination, not copy.
+ */
 interface PanelItem {
   id: Exclude<RightPanel, "none">;
-  label: string;
   shortcut: string;
   icon: ReactNode;
-  ariaLabel?: string;
+  /**
+   * Overrides the generic `panels.toggle` aria-label for this item.
+   *
+   * Only Proofread has one, and only because the shipped English is already
+   * asymmetric: every other button reads "Toggle Glossary" while this one
+   * reads "Toggle Proofread **panel**". That inconsistency predates spec 070
+   * and is preserved deliberately — normalising it here would change six
+   * accessible names inside a diff whose stated contract (T-07, T-12) is that
+   * rendered English is unchanged, and would hide a real copy fix inside a
+   * locale migration. Worth fixing; worth fixing on its own.
+   */
+  ariaLabelKey?: "toggleProofread";
 }
 
 const PROOFREAD_ITEM: PanelItem = {
   id: "proofread",
-  label: "Proofread",
   shortcut: "⌘⇧P",
   icon: <Sparkles className="h-5 w-5" aria-hidden="true" />,
-  ariaLabel: "Toggle Proofread panel",
+  ariaLabelKey: "toggleProofread",
 };
 
 const ISSUES_ITEM: PanelItem = {
   id: "issues",
-  label: "Issues",
   shortcut: "⌘⇧M",
   icon: <TriangleAlert className="h-5 w-5" aria-hidden="true" />,
 };
@@ -61,31 +78,26 @@ const ISSUES_ITEM: PanelItem = {
 const COMMON_ITEMS: PanelItem[] = [
   {
     id: "history",
-    label: "History",
     shortcut: "⌘⇧H",
     icon: <Clock className="h-5 w-5" aria-hidden="true" />,
   },
   {
     id: "reviewlog",
-    label: "Review Log",
     shortcut: "⌘⇧R",
     icon: <ListChecks className="h-5 w-5" aria-hidden="true" />,
   },
   {
     id: "glossary",
-    label: "Glossary",
     shortcut: "⌘⇧G",
     icon: <Bookmark className="h-5 w-5" aria-hidden="true" />,
   },
   {
     id: "wordlist",
-    label: "Dictionary",
     shortcut: "⌘K",
     icon: <BookOpen className="h-5 w-5" aria-hidden="true" />,
   },
   {
     id: "tm",
-    label: "Translation Memory",
     shortcut: "⌘⇧T",
     icon: <Database className="h-5 w-5" aria-hidden="true" />,
   },
@@ -103,6 +115,8 @@ export function PanelIconStrip({
   wordListCount,
   translationMemoryCount,
 }: PanelIconStripProps) {
+  const t = useTranslations("panels");
+
   function getBadge(panelId: PanelItem["id"]): BadgeInfo | null {
     switch (panelId) {
       case "issues": {
@@ -131,11 +145,16 @@ export function PanelIconStrip({
   function renderItem(item: PanelItem) {
     const isActive = activePanel === item.id || secondaryPanel === item.id;
     const badge = getBadge(item.id);
+    const label = t(item.id);
     return (
       <button
         key={item.id}
         onClick={() => onTogglePanel(item.id)}
-        aria-label={item.ariaLabel ?? `Toggle ${item.label}`}
+        aria-label={
+          item.ariaLabelKey
+            ? t(item.ariaLabelKey)
+            : t("toggle", { panel: label })
+        }
         aria-pressed={isActive}
         className={`group/icon relative flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-r-md transition-colors ${
           isActive
@@ -159,7 +178,7 @@ export function PanelIconStrip({
         )}
         {/* Tooltip — appears to the left */}
         <span className="pointer-events-none absolute right-full mr-2 rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium whitespace-nowrap text-popover-foreground opacity-0 shadow-md transition-opacity group-hover/icon:opacity-100">
-          {item.label}
+          {label}
           <span className="ml-1.5 text-[10px] text-foreground-muted">
             {item.shortcut}
           </span>

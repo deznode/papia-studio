@@ -1,7 +1,15 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, fireEvent } from "@testing-library/react";
-import { ChoiceCard, StartChooser, startCopyForMode } from "../StartChooser";
+import { fireEvent } from "@testing-library/react";
+import { renderIntl } from "@/test/intl";
+import { ChoiceCard, StartChooser, startCopyKeyForMode } from "../StartChooser";
+import en from "../../../messages/en.json";
+import type { StorageMode } from "@/components/storage/StorageModeProvider";
+
+/** The sentence the app will actually render for `mode`, via the real catalog. */
+function startCopyFor(mode: StorageMode): string {
+  return en.startChooser[startCopyKeyForMode(mode)];
+}
 
 /**
  * Tests for the W7 §10b "Start a document" chooser. The behaviors that
@@ -14,7 +22,7 @@ describe("ChoiceCard", () => {
   });
 
   it("renders the monolingual card with the canonical title + description", () => {
-    const { getByTestId, getByText } = render(
+    const { getByTestId, getByText } = renderIntl(
       <ChoiceCard mode="monolingual" onPick={() => {}} />
     );
     expect(getByTestId("choice-mono")).toBeTruthy();
@@ -23,7 +31,7 @@ describe("ChoiceCard", () => {
   });
 
   it("renders the bilingual card with the canonical title + description", () => {
-    const { getByTestId, getByText } = render(
+    const { getByTestId, getByText } = renderIntl(
       <ChoiceCard mode="bilingual" onPick={() => {}} />
     );
     expect(getByTestId("choice-bilingual")).toBeTruthy();
@@ -33,7 +41,7 @@ describe("ChoiceCard", () => {
 
   it("fires onPick with the exact bundle mode", () => {
     const onPick = vi.fn();
-    const { getByTestId } = render(
+    const { getByTestId } = renderIntl(
       <ChoiceCard mode="bilingual" onPick={onPick} />
     );
     fireEvent.click(getByTestId("choice-bilingual"));
@@ -55,14 +63,14 @@ describe("StartChooser", () => {
   };
 
   it("renders nothing when open=false", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <StartChooser {...defaultProps} open={false} />
     );
     expect(container.innerHTML).toBe("");
   });
 
   it("renders both choice cards + title + description", () => {
-    const { getByTestId, getByText } = render(
+    const { getByTestId, getByText } = renderIntl(
       <StartChooser {...defaultProps} />
     );
     expect(getByTestId("start-chooser-title").textContent).toBe(
@@ -76,7 +84,7 @@ describe("StartChooser", () => {
   it("calling onPick from a card also closes the modal", () => {
     const onPick = vi.fn();
     const onClose = vi.fn();
-    const { getByTestId } = render(
+    const { getByTestId } = renderIntl(
       <StartChooser {...defaultProps} onPick={onPick} onClose={onClose} />
     );
     fireEvent.click(getByTestId("choice-mono"));
@@ -87,7 +95,7 @@ describe("StartChooser", () => {
   it("Open folder click fires onOpenFolder + closes (awaits async handler)", async () => {
     const onOpenFolder = vi.fn().mockResolvedValue(undefined);
     const onClose = vi.fn();
-    const { getByTestId } = render(
+    const { getByTestId } = renderIntl(
       <StartChooser
         {...defaultProps}
         onClose={onClose}
@@ -104,7 +112,7 @@ describe("StartChooser", () => {
   it("Open folder keeps the modal open when the picker throws", async () => {
     const onOpenFolder = vi.fn().mockRejectedValue(new Error("user cancel"));
     const onClose = vi.fn();
-    const { getByTestId } = render(
+    const { getByTestId } = renderIntl(
       <StartChooser
         {...defaultProps}
         onClose={onClose}
@@ -120,14 +128,14 @@ describe("StartChooser", () => {
   });
 
   it("Open folder is disabled when onOpenFolder is undefined", () => {
-    const { getByTestId } = render(<StartChooser {...defaultProps} />);
+    const { getByTestId } = renderIntl(<StartChooser {...defaultProps} />);
     const btn = getByTestId("start-chooser-open-folder") as HTMLButtonElement;
     expect(btn.disabled).toBe(true);
   });
 
   it("Open folder is disabled with reason when openFolderDisabledReason is set", () => {
     const onOpenFolder = vi.fn();
-    const { getByTestId } = render(
+    const { getByTestId } = renderIntl(
       <StartChooser
         {...defaultProps}
         onOpenFolder={onOpenFolder}
@@ -142,7 +150,7 @@ describe("StartChooser", () => {
   it("Import click fires onImport + closes", () => {
     const onImport = vi.fn();
     const onClose = vi.fn();
-    const { getByTestId } = render(
+    const { getByTestId } = renderIntl(
       <StartChooser {...defaultProps} onImport={onImport} onClose={onClose} />
     );
     fireEvent.click(getByTestId("start-chooser-import"));
@@ -151,7 +159,7 @@ describe("StartChooser", () => {
   });
 
   it("Import button is disabled while importing", () => {
-    const { getByTestId, getByText } = render(
+    const { getByTestId, getByText } = renderIntl(
       <StartChooser {...defaultProps} isImporting />
     );
     const btn = getByTestId("start-chooser-import") as HTMLButtonElement;
@@ -160,7 +168,7 @@ describe("StartChooser", () => {
   });
 
   it("disables the bilingual ChoiceCard when adapter mode is fs", () => {
-    const { getByTestId } = render(
+    const { getByTestId } = renderIntl(
       <StartChooser {...defaultProps} adapterMode="fs" />
     );
     const bilingualCard = getByTestId("choice-bilingual") as HTMLButtonElement;
@@ -169,7 +177,7 @@ describe("StartChooser", () => {
   });
 
   it("keeps the bilingual ChoiceCard enabled when adapter mode is idb", () => {
-    const { getByTestId } = render(
+    const { getByTestId } = renderIntl(
       <StartChooser {...defaultProps} adapterMode="idb" />
     );
     const bilingualCard = getByTestId("choice-bilingual") as HTMLButtonElement;
@@ -183,12 +191,16 @@ describe("StartChooser", () => {
  * The empty-state hero in `Home.tsx` used to claim "a draft keeps its kind —
  * you can't switch between the two later" while this modal said the opposite
  * ("you can convert between the two later"). Both surfaces now read from
- * `startCopyForMode`, so they cannot contradict each other again, and the copy
- * is storage-mode aware.
+ * `startCopyKeyForMode`, so they cannot contradict each other again, and the
+ * copy is storage-mode aware.
+ *
+ * Spec 070 T-07 moved the sentences into `en.json`; the helper resolves the key
+ * through the real catalog, so these assertions still fail if the copy loses
+ * the promise or the cost it is here to guarantee.
  */
-describe("startCopyForMode (spec 065 FR-002)", () => {
+describe("startCopyKeyForMode (spec 065 FR-002)", () => {
   it("says modes are convertible in browser storage, and names the cost", () => {
-    const copy = startCopyForMode("idb");
+    const copy = startCopyFor("idb");
     expect(copy).toMatch(/convert between the two later/i);
     // The cost is the part users need before they choose: the direction that
     // drops `bundle.source` is not reversible in practice.
@@ -196,13 +208,13 @@ describe("startCopyForMode (spec 065 FR-002)", () => {
   });
 
   it("says folder mode is Kriolu-only, and does not promise conversion", () => {
-    const copy = startCopyForMode("fs");
+    const copy = startCopyFor("fs");
     expect(copy).toMatch(/Kriolu-only/i);
     expect(copy).not.toMatch(/convert between the two/i);
   });
 
   it("is what the modal actually renders", () => {
-    const { getByText } = render(
+    const { getByText } = renderIntl(
       <StartChooser
         open
         onClose={() => {}}
@@ -211,6 +223,6 @@ describe("startCopyForMode (spec 065 FR-002)", () => {
         adapterMode="fs"
       />
     );
-    expect(getByText(startCopyForMode("fs"))).toBeTruthy();
+    expect(getByText(startCopyFor("fs"))).toBeTruthy();
   });
 });

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import { cleanup, fireEvent } from "@testing-library/react";
+import { renderIntl } from "@/test/intl";
 
 import type { Annotation } from "@papia/text-core";
 
@@ -34,7 +35,7 @@ afterEach(cleanup);
 
 describe("IssueRow — readability (spec 065 FR-003)", () => {
   it("exposes the full message via title on the truncated line", () => {
-    const { getByText } = render(
+    const { getByText } = renderIntl(
       <IssueRow annotation={annotation()} onClick={vi.fn()} />
     );
     expect(getByText(LONG_MESSAGE).getAttribute("title")).toBe(LONG_MESSAGE);
@@ -42,7 +43,7 @@ describe("IssueRow — readability (spec 065 FR-003)", () => {
 
   it("exposes the rule name via title too", () => {
     // `formatRuleId` strips the ALUPEC_ prefix and title-cases the rest.
-    const { getByText } = render(
+    const { getByText } = renderIntl(
       <IssueRow annotation={annotation()} onClick={vi.fn()} />
     );
     const ruleLine = getByText("And Copula");
@@ -53,7 +54,7 @@ describe("IssueRow — readability (spec 065 FR-003)", () => {
     // The regression this locks: `hasExpansion` was
     // `candidates.length > 0 || (!hasFetchedAI && onRequestAI)`, so a
     // candidate-less finding on an already-fetched row had no chevron at all.
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderIntl(
       <IssueRow
         annotation={annotation()}
         onClick={vi.fn()}
@@ -65,7 +66,7 @@ describe("IssueRow — readability (spec 065 FR-003)", () => {
   });
 
   it("renders the untruncated message when expanded", () => {
-    const { getByLabelText, getAllByText } = render(
+    const { getByLabelText, getAllByText } = renderIntl(
       <IssueRow
         annotation={annotation()}
         onClick={vi.fn()}
@@ -84,7 +85,7 @@ describe("IssueRow — readability (spec 065 FR-003)", () => {
 
   it("does not fire row navigation when the chevron is clicked", () => {
     const onClick = vi.fn();
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderIntl(
       <IssueRow annotation={annotation()} onClick={onClick} />
     );
     fireEvent.click(getByLabelText("Expand finding"));
@@ -92,7 +93,7 @@ describe("IssueRow — readability (spec 065 FR-003)", () => {
   });
 
   it("reports expansion state to assistive tech", () => {
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderIntl(
       <IssueRow annotation={annotation()} onClick={vi.fn()} />
     );
     const chevron = getByLabelText("Expand finding");

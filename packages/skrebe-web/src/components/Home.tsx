@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useCallback, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
 import type { BundleMode } from "@papia/text-core";
 import type { BundleListItem } from "@/types";
@@ -11,7 +12,7 @@ import {
   ChoiceCard,
   StartChooser,
   StartChooserTrigger,
-  startCopyForMode,
+  startCopyKeyForMode,
 } from "@/components/StartChooser";
 import { useStorageMode } from "@/components/storage/StorageModeProvider";
 
@@ -23,6 +24,7 @@ import { useStorageMode } from "@/components/storage/StorageModeProvider";
  * neutral tint for bilingual matches the legacy translation flow.
  */
 function ModeChip({ mode }: { mode: BundleMode }) {
+  const tCommon = useTranslations("common");
   const isMono = mode === "monolingual";
   return (
     <span
@@ -34,7 +36,7 @@ function ModeChip({ mode }: { mode: BundleMode }) {
           : "rounded-full border border-border bg-background-tertiary px-1.5 py-0.5 text-[9.5px] font-bold tracking-[0.1em] text-foreground-muted uppercase"
       }
     >
-      {isMono ? "Monolingual" : "Bilingual"}
+      {isMono ? tCommon("monolingual") : tCommon("bilingual")}
     </span>
   );
 }
@@ -72,6 +74,9 @@ export function Home({
   openFolderDisabledReason,
   storageBar,
 }: HomeProps): ReactNode {
+  const t = useTranslations("home");
+  const tCommon = useTranslations("common");
+  const tStart = useTranslations("startChooser");
   const [searchQuery, setSearchQuery] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [chooserOpen, setChooserOpen] = useState(false);
@@ -152,7 +157,7 @@ export function Home({
             >
               <div className="mb-3 flex items-start gap-2">
                 <h3 className="line-clamp-2 min-w-0 flex-1 text-[17px] leading-snug font-bold tracking-[-0.01em] text-foreground sm:text-[18px]">
-                  {bundle.title || "Untitled Document"}
+                  {bundle.title || tCommon("untitledDocument")}
                 </h3>
                 {bundle.mode && (
                   <span className="ml-auto self-start">
@@ -162,7 +167,7 @@ export function Home({
                 <button
                   onClick={(e) => handleDelete(e, bundle.id)}
                   className="rounded p-1 text-foreground-faint opacity-0 transition-colors group-hover:opacity-100 hover:bg-destructive/10 hover:text-destructive"
-                  title="Delete document"
+                  title={t("deleteDocument")}
                 >
                   <svg
                     className="h-4 w-4"
@@ -181,7 +186,7 @@ export function Home({
               </div>
 
               <p className="mb-6 line-clamp-3 flex-1 text-sm leading-relaxed text-foreground-muted">
-                {bundle.sourcePreview || "No content yet…"}
+                {bundle.sourcePreview || t("noContentYet")}
               </p>
 
               <div className="mt-auto flex items-center justify-between">
@@ -225,13 +230,13 @@ export function Home({
           data-testid="home-empty-hero"
         >
           <h3 className="mb-2 text-lg font-semibold text-foreground">
-            Start a document
+            {tStart("heading")}
           </h3>
           {/* Spec 065 FR-002 — shared with the modal so the two surfaces can't
               drift apart again, and storage-mode aware so folder mode says what
               it actually enforces (ADR-0023). */}
           <p className="mb-6 max-w-md text-sm text-foreground-muted">
-            {startCopyForMode(storageMode)}
+            {tStart(startCopyKeyForMode(storageMode))}
           </p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {/* `adapterMode` is what carries the ADR-0023 folder-mode lock:
@@ -257,7 +262,7 @@ export function Home({
               disabled={isImporting}
               className="rounded-md border border-border px-3 py-1.5 font-medium transition-all hover:bg-background-secondary disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isImporting ? "Importing…" : "Import .papia.json…"}
+              {isImporting ? tCommon("importing") : tCommon("importPapiaJson")}
             </button>
             {onOpenFolder && (
               <button
@@ -266,7 +271,7 @@ export function Home({
                 title={openFolderDisabledReason}
                 className="rounded-md border border-border px-3 py-1.5 font-medium transition-all hover:bg-background-secondary disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Open folder…
+                {tStart("openFolder")}
               </button>
             )}
           </div>
@@ -290,16 +295,16 @@ export function Home({
           />
         </svg>
         <h3 className="mb-1 text-base font-semibold text-foreground">
-          No results for &ldquo;{searchQuery}&rdquo;
+          {t("noResults", { query: searchQuery })}
         </h3>
         <p className="mb-4 text-sm text-foreground-muted">
-          Try a different search term
+          {t("noResultsHint")}
         </p>
         <button
           onClick={() => setSearchQuery("")}
           className="text-sm font-medium text-primary transition-colors hover:text-primary-hover"
         >
-          Clear search
+          {t("clearSearch")}
         </button>
       </div>
     );
@@ -332,7 +337,7 @@ export function Home({
             <TitleAccent />
           </div>
           <p className="mt-3 text-sm text-foreground-muted">
-            Kriolu Translation Editor
+            {t("brandTagline")}
           </p>
         </div>
         {/* Hero Title */}
@@ -344,7 +349,7 @@ export function Home({
             <TitleAccent />
           </div>
           <p className="mt-4 text-base text-foreground-muted">
-            Kriolu Translation Editor
+            {t("brandTagline")}
           </p>
         </div>
 
@@ -365,7 +370,7 @@ export function Home({
           </svg>
           <input
             type="text"
-            placeholder="Search documents…"
+            placeholder={t("searchDocuments")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full rounded-lg border border-border bg-card py-[15px] pr-4 pl-[50px] text-[15px] text-foreground shadow-sm transition-all placeholder:text-foreground-faint focus:border-primary/40 focus:ring-2 focus:ring-primary/20 focus:outline-none"
@@ -374,7 +379,7 @@ export function Home({
 
         {/* Document List */}
         <h2 className="mb-4 text-xs font-bold tracking-[0.2em] text-foreground-faint uppercase">
-          My Drafts
+          {t("myDrafts")}
         </h2>
 
         {renderDocumentList()}
@@ -387,16 +392,16 @@ export function Home({
         style={{
           bottom: "max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 1rem))",
         }}
-        aria-label="New document"
+        aria-label={t("newDocument")}
       >
         <Plus className="h-6 w-6" />
       </button>
 
       {deleteTarget && (
         <ConfirmDialog
-          title="Delete document?"
-          message="This action cannot be undone."
-          confirmLabel="Delete"
+          title={t("deleteDocumentTitle")}
+          message={t("deleteDocumentMessage")}
+          confirmLabel={tCommon("delete")}
           variant="destructive"
           onConfirm={() => {
             onDeleteBundle(deleteTarget);

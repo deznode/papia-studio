@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
@@ -35,6 +36,8 @@ function SidebarHeader({
   onGoHome: () => void;
   onNewBundle: () => void;
 }) {
+  const tNav = useTranslations("appNav");
+
   return (
     <div
       className={`flex h-14 items-center border-b border-border bg-background ${
@@ -44,7 +47,7 @@ function SidebarHeader({
       <button
         onClick={onGoHome}
         className="flex items-center gap-2.5 transition-opacity hover:opacity-80"
-        title={isCollapsed ? "Dashboard (Papia Studio)" : undefined}
+        title={isCollapsed ? tNav("dashboardBrand") : undefined}
       >
         <SkrebeIcon className="h-6 w-6 shrink-0 shadow-sm" />
         {!isCollapsed && (
@@ -57,8 +60,8 @@ function SidebarHeader({
         <button
           onClick={onNewBundle}
           className="rounded-md border border-transparent p-1.5 text-foreground-muted transition-colors hover:border-border hover:bg-background-tertiary"
-          title="New Document (Ctrl+N)"
-          aria-label="New Document"
+          title={tNav("newDocumentShortcut")}
+          aria-label={tNav("newDocument")}
         >
           <svg
             className="h-4 w-4"
@@ -85,15 +88,26 @@ function NavBadge({
   variant,
 }: {
   count: number;
+  /**
+   * The nav item's own name, already resolved.
+   *
+   * This used to arrive as the caller's pre-built `` `${item.label} updates` ``,
+   * which the badge concatenated again into `` `${count} ${label}` `` — "3
+   * Marketplace updates" assembled across two files. Neither word order nor
+   * plural survives translation that way, so the sentence is one ICU message
+   * now and this component takes only the parts.
+   */
   label: string;
   variant: "collapsed" | "expanded";
 }): ReactNode {
+  const t = useTranslations("appNav");
   if (count <= 0) return null;
   const display = count > 99 ? "99+" : String(count);
+  const ariaLabel = t("updatesBadge", { count, item: label });
   if (variant === "collapsed") {
     return (
       <span
-        aria-label={`${count} ${label}`}
+        aria-label={ariaLabel}
         className="absolute -top-0.5 -right-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground ring-2 ring-background-secondary"
       >
         {display}
@@ -102,7 +116,7 @@ function NavBadge({
   }
   return (
     <span
-      aria-label={`${count} ${label}`}
+      aria-label={ariaLabel}
       className="ml-auto inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground"
     >
       {display}
@@ -127,6 +141,8 @@ function NavItemElement({
   className: string;
   children: ReactNode;
 }) {
+  const t = useTranslations("appNav");
+
   if (item.type === "link" && item.href) {
     return (
       <Link href={item.href} className={className}>
@@ -139,7 +155,7 @@ function NavItemElement({
       type="button"
       onClick={item.onClick}
       className={className}
-      aria-label={item.label}
+      aria-label={t(item.labelKey)}
     >
       {children}
     </button>
@@ -157,6 +173,9 @@ function CollapsedNav({
   hasActiveDocument: boolean;
   badges: Record<string, number>;
 }) {
+  const t = useTranslations("appNav");
+  const tSidebar = useTranslations("sidebar");
+
   return (
     <div className="flex flex-1 flex-col items-center gap-1 py-3">
       {items.map((item) => {
@@ -171,11 +190,11 @@ function CollapsedNav({
             {item.icon}
             <NavBadge
               count={badgeCount}
-              label={`${item.label} updates`}
+              label={t(item.labelKey)}
               variant="collapsed"
             />
             <span className="pointer-events-none absolute left-full z-50 ml-2 rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium whitespace-nowrap text-popover-foreground opacity-0 shadow-md transition-opacity group-hover/nav:opacity-100">
-              {item.label}
+              {t(item.labelKey)}
               {item.shortcut && (
                 <span className="ml-1.5 text-[10px] text-foreground-muted">
                   {item.shortcut}
@@ -190,7 +209,7 @@ function CollapsedNav({
         <div className="flex items-center justify-center p-2">
           <div
             className="h-2 w-2 animate-pulse rounded-full bg-primary"
-            title="Active document"
+            title={tSidebar("activeDocument")}
           ></div>
         </div>
       )}
@@ -207,12 +226,14 @@ function ExpandedNav({
   activeBundleId: string | null;
   badges: Record<string, number>;
 }): ReactNode {
+  const t = useTranslations("appNav");
+
   // New Document lives in the header when expanded; everything else (Dashboard
   // button + cross-app links) renders as a nav row here.
   const navRows = items.filter((item) => item.id !== "new-document");
   if (navRows.length === 0) return null;
   return (
-    <nav aria-label="Primary" className="border-b border-border px-2 py-2">
+    <nav aria-label={t("primary")} className="border-b border-border px-2 py-2">
       <ul className="flex flex-col gap-0.5">
         {navRows.map((item) => {
           const isActive = item.isActive?.(activeBundleId) ?? false;
@@ -227,10 +248,10 @@ function ExpandedNav({
                 <span className="flex h-4 w-4 items-center justify-center">
                   {item.icon}
                 </span>
-                <span>{item.label}</span>
+                <span>{t(item.labelKey)}</span>
                 <NavBadge
                   count={badgeCount}
-                  label={`${item.label} updates`}
+                  label={t(item.labelKey)}
                   variant="expanded"
                 />
               </NavItemElement>
@@ -249,6 +270,9 @@ function SidebarFooter({
   isCollapsed: boolean;
   onToggleCollapse: () => void;
 }) {
+  const t = useTranslations("sidebar");
+  const tCommon = useTranslations("common");
+
   return (
     <div
       className={`mt-auto flex h-10 items-center border-t border-border bg-background ${isCollapsed ? "justify-center px-2" : "justify-between px-3"}`}
@@ -257,8 +281,8 @@ function SidebarFooter({
         <button
           onClick={onToggleCollapse}
           className="rounded-md border border-transparent p-1.5 text-foreground-faint transition-all hover:border-border hover:bg-background-tertiary hover:text-foreground"
-          title="Expand Sidebar (Cmd+\)"
-          aria-label="Expand Sidebar"
+          title={t("expandShortcut")}
+          aria-label={t("expand")}
         >
           <svg
             className="h-3.5 w-3.5"
@@ -283,8 +307,8 @@ function SidebarFooter({
             <Link
               href="/settings"
               className="rounded-md border border-transparent p-1.5 text-foreground-faint transition-all hover:border-border hover:bg-background-tertiary hover:text-foreground"
-              title="Settings"
-              aria-label="Settings"
+              title={tCommon("settings")}
+              aria-label={tCommon("settings")}
             >
               <svg
                 className="h-3.5 w-3.5"
@@ -309,8 +333,8 @@ function SidebarFooter({
             <button
               onClick={onToggleCollapse}
               className="rounded-md border border-transparent p-1.5 text-foreground-faint transition-all hover:border-border hover:bg-background-tertiary hover:text-foreground"
-              title="Collapse Sidebar (Cmd+\)"
-              aria-label="Collapse Sidebar"
+              title={t("collapseShortcut")}
+              aria-label={t("collapse")}
             >
               <svg
                 className="h-3.5 w-3.5"

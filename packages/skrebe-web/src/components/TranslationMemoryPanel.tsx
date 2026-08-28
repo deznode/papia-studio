@@ -18,6 +18,7 @@
  */
 
 import { useCallback, useMemo, useState, type KeyboardEvent } from "react";
+import { useTranslations } from "next-intl";
 import {
   Check,
   Database,
@@ -43,7 +44,6 @@ import {
 type Scope = "global" | "bundle";
 
 /** `N entry` / `N entries`. */
-const pluralEntries = (n: number) => `${n} entr${n === 1 ? "y" : "ies"}`;
 
 /** Enter / Space activate a `role="button"` row, mirroring native click. */
 function activateOnKey(e: KeyboardEvent, action: () => void) {
@@ -109,6 +109,8 @@ export function TranslationMemoryPanel({
   isSplitOpen,
   onToggleSplit,
 }: TranslationMemoryPanelProps) {
+  const t = useTranslations("translationMemory");
+  const tPanels = useTranslations("panels");
   const Wrapper = embedded ? "div" : "aside";
 
   // Session-local — not persisted, resets each editor open (FR-003).
@@ -149,9 +151,11 @@ export function TranslationMemoryPanel({
     (id: string): string => {
       const named = bundleNames?.[id];
       if (named) return named;
-      return id === bundleId ? "This document" : "Other document";
+      return id === bundleId
+        ? t("originThisDocument")
+        : t("originOtherDocument");
     },
-    [bundleNames, bundleId]
+    [bundleNames, bundleId, t]
   );
 
   const showRegion1 = mode === "bilingual" && count > 0 && !!sourceContext;
@@ -168,17 +172,14 @@ export function TranslationMemoryPanel({
     >
       {/* Header — dropped when embedded (BottomSheet supplies its own chrome) */}
       {!embedded && (
-        <PanelHeader title="Translation Memory" count={count}>
+        <PanelHeader title={tPanels("tm")} count={count}>
           {canSplit && onToggleSplit && (
             <PanelSplitButton
               isActive={!!isSplitOpen}
               onClick={onToggleSplit}
             />
           )}
-          <PanelCloseButton
-            onClick={onToggleExpanded}
-            label="Collapse Translation Memory panel"
-          />
+          <PanelCloseButton onClick={onToggleExpanded} label={t("collapse")} />
         </PanelHeader>
       )}
 
@@ -204,10 +205,10 @@ export function TranslationMemoryPanel({
 
           <div className="flex items-center justify-between px-3.5 pt-2 pb-1">
             <span className="text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
-              All memory
+              {t("allMemory")}
             </span>
             <span className="text-[10px] font-medium text-foreground-faint">
-              {pluralEntries(filtered.length)}
+              {t("entryCount", { count: filtered.length })}
             </span>
           </div>
 
@@ -239,22 +240,22 @@ export function TranslationMemoryPanel({
 
       {/* Footer — hidden in onboarding + embedded */}
       {!embedded && count > 0 && (
-        <PanelFooter label={pluralEntries(count)}>
+        <PanelFooter label={t("entryCount", { count })}>
           <button
             onClick={() => setConfirmClear(true)}
             className="flex items-center gap-1 rounded-md px-2 py-1 text-[10.5px] font-bold text-foreground-faint transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-            Clear all
+            {t("clearAll")}
           </button>
         </PanelFooter>
       )}
 
       {pendingInsert && (
         <ConfirmDialog
-          title="Replace this paragraph?"
-          message="The target paragraph already has text. Inserting from memory will overwrite it."
-          confirmLabel="Replace"
+          title={t("replaceTitle")}
+          message={t("replaceMessage")}
+          confirmLabel={t("replaceConfirm")}
           onConfirm={() => {
             onInsert(pendingInsert);
             setPendingInsert(null);
@@ -265,9 +266,9 @@ export function TranslationMemoryPanel({
 
       {confirmClear && (
         <ConfirmDialog
-          title="Clear all memory?"
-          message={`This permanently deletes all ${count} stored translations. This can't be undone.`}
-          confirmLabel="Clear all"
+          title={t("clearTitle")}
+          message={t("clearMessage", { count })}
+          confirmLabel={t("clearAll")}
           variant="destructive"
           onConfirm={() => {
             onClearAll();
@@ -293,6 +294,7 @@ function MatchesRegion({
   matches: TMLookupResult[];
   onInsert: (entry: TMEntry) => void;
 }) {
+  const t = useTranslations("translationMemory");
   return (
     <section
       className="m-3 rounded-xl border p-[11px]"
@@ -300,14 +302,14 @@ function MatchesRegion({
         background: "oklch(from var(--primary) l c h / 0.04)",
         borderColor: "oklch(from var(--primary) l c h / 0.16)",
       }}
-      aria-label="Matches for this paragraph"
+      aria-label={t("matchesHeading")}
     >
       <div className="flex items-center justify-between">
         <span
           className="text-[10px] font-bold tracking-[0.12em] uppercase"
           style={{ color: "var(--primary)" }}
         >
-          Matches for this paragraph
+          {t("matchesHeading")}
         </span>
         {paragraphIndex != null && (
           <span className="rounded bg-background px-1.5 py-0.5 font-mono text-[10px] text-foreground-muted">
@@ -323,7 +325,7 @@ function MatchesRegion({
       {matches.length === 0 ? (
         <div className="mt-2 flex items-center gap-1.5 text-[12px] text-foreground-faint">
           <SearchX className="h-3.5 w-3.5" aria-hidden="true" />
-          No memory matches for this paragraph.
+          {t("noParagraphMatches")}
         </div>
       ) : (
         <div className="mt-2 flex flex-col gap-1.5">
@@ -347,6 +349,7 @@ function MatchRow({
   result: TMLookupResult;
   onInsert: () => void;
 }) {
+  const t = useTranslations("translationMemory");
   const band = lookupBandToDisplayBand(result.band);
   return (
     <div
@@ -373,11 +376,11 @@ function MatchRow({
           e.stopPropagation();
           onInsert();
         }}
-        aria-label="Insert this translation"
+        aria-label={t("insertThis")}
         className="m-1.5 flex shrink-0 items-center gap-1 self-center rounded-[7px] px-2.5 py-[7px] text-[12.5px] font-semibold text-primary transition-colors hover:bg-[oklch(from_var(--primary)_l_c_h_/_0.18)]"
         style={{ background: "var(--primary-muted)" }}
       >
-        Insert
+        {t("insert")}
         <kbd className="rounded border border-primary/30 px-1 font-mono text-[10px] leading-none">
           ⏎
         </kbd>
@@ -407,6 +410,7 @@ function AllMemoryRow({
   onInsert: () => void;
   onDelete: () => void;
 }) {
+  const t = useTranslations("translationMemory");
   const band = confidenceToBand(entry.confidence);
   const pct = `${Math.round(entry.confidence * 100)}%`;
   return (
@@ -447,7 +451,7 @@ function AllMemoryRow({
             e.stopPropagation();
             onDelete();
           }}
-          aria-label="Delete this entry"
+          aria-label={t("deleteEntry")}
           className={`m-1 flex shrink-0 items-center justify-center self-center rounded text-foreground-faint transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
             embedded ? "h-11 w-11" : "h-7 w-7"
           }`}
@@ -468,16 +472,17 @@ function ScopeToggle({
   scope: Scope;
   onChange: (s: Scope) => void;
 }) {
+  const t = useTranslations("translationMemory");
   return (
     <div
       role="tablist"
-      aria-label="Memory scope"
+      aria-label={t("scope")}
       className="flex rounded-lg border border-border bg-background-secondary p-[3px]"
     >
       {(
         [
-          ["global", "Global"],
-          ["bundle", "This document"],
+          ["global", t("scopeGlobal")],
+          ["bundle", t("scopeBundle")],
         ] as const
       ).map(([value, label]) => {
         const active = scope === value;
@@ -508,6 +513,7 @@ function SearchInput({
   query: string;
   onChange: (v: string) => void;
 }) {
+  const t = useTranslations("translationMemory");
   return (
     <div className="flex items-center gap-2 rounded-lg border border-border px-2.5 py-2 focus-within:border-[oklch(from_var(--primary)_l_c_h_/_0.5)]">
       <Search
@@ -518,14 +524,14 @@ function SearchInput({
         type="text"
         value={query}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="Search source or target…"
-        aria-label="Search translation memory"
+        placeholder={t("search")}
+        aria-label={t("searchLabel")}
         className="min-w-0 flex-1 bg-transparent text-[12px] text-foreground placeholder:text-foreground-faint focus:outline-none"
       />
       {query && (
         <button
           onClick={() => onChange("")}
-          aria-label="Clear search"
+          aria-label={t("clearSearch")}
           className="shrink-0 rounded p-0.5 text-foreground-faint transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -562,6 +568,7 @@ function BandChip({ band, label }: { band: DisplayBand; label: string }) {
 /* ─────────────────────────── Empty states ─────────────────────────── */
 
 function OnboardingEmpty() {
+  const t = useTranslations("translationMemory");
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
       <div className="mb-3 flex h-[54px] w-[54px] items-center justify-center rounded-xl bg-background-tertiary">
@@ -571,21 +578,21 @@ function OnboardingEmpty() {
         />
       </div>
       <p className="text-sm font-medium text-foreground-muted">
-        No translations stored yet
+        {t("emptyTitle")}
       </p>
       <p className="mt-1 max-w-[15rem] text-[11px] text-foreground-faint">
-        Memory fills automatically as you approve segments. Each approved pair
-        shows up here to search, reuse, and insert.
+        {t("emptyBody")}
       </p>
       <div className="mt-4 flex items-center gap-1.5 rounded-full bg-background-secondary px-2.5 py-1 text-[10px] font-medium text-foreground-faint">
         <Check className="h-3 w-3" aria-hidden="true" />
-        Approve a segment to add your first entry
+        {t("emptyHint")}
       </div>
     </div>
   );
 }
 
 function ScopeEmpty({ onShowGlobal }: { onShowGlobal: () => void }) {
+  const t = useTranslations("translationMemory");
   return (
     <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
       <FileText
@@ -593,17 +600,16 @@ function ScopeEmpty({ onShowGlobal }: { onShowGlobal: () => void }) {
         aria-hidden="true"
       />
       <p className="text-[12px] font-medium text-foreground-muted">
-        Nothing from this document
+        {t("emptyBundleTitle")}
       </p>
       <p className="mt-1 max-w-[15rem] text-[11px] text-foreground-faint">
-        No memory originated from this document yet. Switch to Global to reuse
-        all stored translations.
+        {t("emptyBundleBody")}
       </p>
       <button
         onClick={onShowGlobal}
         className="mt-3 rounded-md bg-primary px-3 py-1.5 text-[11px] font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
-        Show global memory
+        {t("showGlobal")}
       </button>
     </div>
   );
@@ -616,6 +622,7 @@ function SearchEmpty({
   query: string;
   onClear: () => void;
 }) {
+  const t = useTranslations("translationMemory");
   return (
     <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
       <SearchX
@@ -623,16 +630,16 @@ function SearchEmpty({
         aria-hidden="true"
       />
       <p className="text-[12px] font-medium text-foreground-muted">
-        No matches for &ldquo;{query}&rdquo;
+        {t("noMatches", { query })}
       </p>
       <p className="mt-1 max-w-[15rem] text-[11px] text-foreground-faint">
-        Try a different word, or clear the search to see everything.
+        {t("noMatchesHint")}
       </p>
       <button
         onClick={onClear}
         className="mt-3 rounded-md border border-border px-3 py-1.5 text-[11px] font-bold text-foreground-muted transition-all hover:bg-background-tertiary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
-        Clear search
+        {t("clearSearch")}
       </button>
     </div>
   );

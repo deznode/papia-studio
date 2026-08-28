@@ -1,6 +1,7 @@
 "use client";
 
 import type { BundleMode } from "@papia/text-core";
+import { useTranslations } from "next-intl";
 
 interface ModeConvertMenuProps {
   currentMode: BundleMode;
@@ -34,6 +35,7 @@ export function ModeConvertMenu({
   onConvert,
   onClose,
 }: ModeConvertMenuProps) {
+  const t = useTranslations("modeConvert");
   const pick = (target: BundleMode) => {
     if (target === currentMode) {
       onClose();
@@ -58,7 +60,7 @@ export function ModeConvertMenu({
         <span className="w-4 text-[10px]">
           {currentMode === "monolingual" ? "✓" : ""}
         </span>
-        Monolingual
+        {t("monolingual")}
       </button>
       <button
         type="button"
@@ -70,7 +72,7 @@ export function ModeConvertMenu({
         <span className="w-4 text-[10px]">
           {currentMode === "bilingual" ? "✓" : ""}
         </span>
-        Bilingual
+        {t("bilingual")}
       </button>
     </div>
   );

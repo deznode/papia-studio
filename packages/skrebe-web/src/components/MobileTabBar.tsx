@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useRef } from "react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import {
   Sparkles,
@@ -47,51 +48,50 @@ interface MobileTabBarProps {
   translationMemoryCount: number;
 }
 
+/**
+ * Icon only — **no label**. Spec 070 T-08: these seven labels were the third
+ * independent copy of the same strings (the others were `PANEL_LABELS` in
+ * `panel-companions.ts` and `PanelItem` in `PanelIconStrip.tsx`). All three now
+ * resolve `panels.<id>` from the catalog, so the mobile bar and the desktop
+ * strip cannot disagree about what a panel is called.
+ */
 interface TabItem {
   id: Exclude<RightPanel, "none">;
-  label: string;
   icon: React.ReactNode;
 }
 
 const PROOFREAD_TAB: TabItem = {
   id: "proofread",
-  label: "Proofread",
   icon: <Sparkles className="h-5 w-5" aria-hidden="true" />,
 };
 
 const ISSUES_TAB: TabItem = {
   id: "issues",
-  label: "Issues",
   icon: <TriangleAlert className="h-5 w-5" aria-hidden="true" />,
 };
 
 const GLOSSARY_TAB: TabItem = {
   id: "glossary",
-  label: "Glossary",
   icon: <Bookmark className="h-5 w-5" aria-hidden="true" />,
 };
 
 const DICTIONARY_TAB: TabItem = {
   id: "wordlist",
-  label: "Dictionary",
   icon: <BookOpen className="h-5 w-5" aria-hidden="true" />,
 };
 
 const HISTORY_TAB: TabItem = {
   id: "history",
-  label: "History",
   icon: <Clock className="h-5 w-5" aria-hidden="true" />,
 };
 
 const REVIEWLOG_TAB: TabItem = {
   id: "reviewlog",
-  label: "Review Log",
   icon: <ListChecks className="h-5 w-5" aria-hidden="true" />,
 };
 
 const TM_TAB: TabItem = {
   id: "tm",
-  label: "Translation Memory",
   icon: <Database className="h-5 w-5" aria-hidden="true" />,
 };
 
@@ -154,6 +154,9 @@ export function MobileTabBar({
   const { count: marketplaceUpdateCount } =
     useAvailableUpdates(savedCatalogUrl);
 
+  const t = useTranslations("panels");
+  const tNav = useTranslations("appNav");
+  const tCommon = useTranslations("common");
   const issuesSeverity = getBadgeSeverity(issuesSummary);
 
   function getBadgeCount(panelId: TabItem["id"]): number {
@@ -177,13 +180,13 @@ export function MobileTabBar({
     }
   }
 
-  const isOverflowActive = OVERFLOW_TABS.some((t) => activePanel === t.id);
+  const isOverflowActive = OVERFLOW_TABS.some((tab) => activePanel === tab.id);
 
   return (
     <div
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-1px_3px_rgba(0,0,0,0.05)]"
       role="tablist"
-      aria-label="Tool panels"
+      aria-label={t("toolPanels")}
     >
       <div className="flex h-14 items-center justify-around">
         {PRIMARY_TABS.map((tab) => {
@@ -193,7 +196,7 @@ export function MobileTabBar({
               key={tab.id}
               role="tab"
               aria-selected={isActive}
-              aria-label={tab.label}
+              aria-label={t(tab.id)}
               onClick={() => onTogglePanel(tab.id)}
               className={`flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 transition-colors ${
                 isActive ? "text-primary" : "text-foreground-muted"
@@ -208,7 +211,7 @@ export function MobileTabBar({
                 />
               </span>
               <span className="text-[10px] leading-tight font-medium">
-                {tab.label}
+                {t(tab.id)}
               </span>
             </button>
           );
@@ -219,7 +222,7 @@ export function MobileTabBar({
           <button
             role="tab"
             aria-selected={isOverflowActive || isMoreOpen}
-            aria-label="More panels"
+            aria-label={t("morePanels")}
             aria-haspopup="true"
             aria-expanded={isMoreOpen}
             onClick={() => setIsMoreOpen(!isMoreOpen)}
@@ -230,7 +233,9 @@ export function MobileTabBar({
             }`}
           >
             <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
-            <span className="text-[10px] leading-tight font-medium">More</span>
+            <span className="text-[10px] leading-tight font-medium">
+              {t("more")}
+            </span>
           </button>
 
           {isMoreOpen && (
@@ -252,7 +257,7 @@ export function MobileTabBar({
                     }`}
                   >
                     {tab.icon}
-                    <span className="flex-1 text-left">{tab.label}</span>
+                    <span className="flex-1 text-left">{t(tab.id)}</span>
                     {count > 0 && (
                       <span
                         className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${panelBadgeStyle(tab.id, issuesSeverity)}`}
@@ -266,14 +271,16 @@ export function MobileTabBar({
               <Link
                 href="/marketplace"
                 onClick={() => setIsMoreOpen(false)}
-                aria-label="Marketplace"
+                aria-label={tNav("marketplace")}
                 className="flex w-full items-center gap-2.5 px-3 py-2.5 text-xs font-medium text-foreground-muted transition-colors hover:bg-background-tertiary hover:text-foreground"
               >
                 <Store className="h-5 w-5" />
-                <span className="flex-1 text-left">Marketplace</span>
+                <span className="flex-1 text-left">{tNav("marketplace")}</span>
                 {marketplaceUpdateCount > 0 && (
                   <span
-                    aria-label={`${marketplaceUpdateCount} preset updates available`}
+                    aria-label={tCommon("presetUpdates", {
+                      count: marketplaceUpdateCount,
+                    })}
                     className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${MARKETPLACE_PILL}`}
                   >
                     {marketplaceUpdateCount > 99

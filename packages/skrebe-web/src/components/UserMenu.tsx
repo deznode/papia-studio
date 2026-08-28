@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { useTranslations } from "next-intl";
 import { useUser, useClerk } from "@clerk/nextjs";
 import {
   LogIn,
@@ -101,6 +102,9 @@ export function QuotaBadge({
 }
 
 export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
+  const t = useTranslations("userMenu");
+  const tNav = useTranslations("appNav");
+  const tCommon = useTranslations("common");
   const { isLoaded, isSignedIn, user } = useUser();
   const clerk = useClerk();
   const [popoverOpen, setPopoverOpen] = useState(false);
@@ -163,7 +167,9 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
   // Collapsed: responsive mobile hamburger + desktop avatar dropdown
   if (isCollapsed) {
     const displayName = isSignedIn
-      ? (user.fullName ?? user.primaryEmailAddress?.emailAddress ?? "User")
+      ? (user.fullName ??
+        user.primaryEmailAddress?.emailAddress ??
+        t("userFallback"))
       : null;
     const avatarUrl = isSignedIn ? user.imageUrl : undefined;
 
@@ -173,10 +179,8 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
         <button
           onClick={() => setPopoverOpen((prev) => !prev)}
           className="flex h-11 w-11 items-center justify-center rounded-md border border-border text-foreground-muted transition-all hover:bg-background-secondary hover:text-foreground md:hidden"
-          title="Menu"
-          aria-label={
-            popoverOpen ? "Close navigation menu" : "Open navigation menu"
-          }
+          title={t("menu")}
+          aria-label={popoverOpen ? t("closeNavigation") : t("openNavigation")}
         >
           {popoverOpen ? (
             <X className="h-5 w-5" />
@@ -208,7 +212,7 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
                 <nav className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
                   {/* Navigation */}
                   <div className="space-y-0.5">
-                    {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+                    {NAV_ITEMS.map(({ href, labelKey, icon: Icon }) => {
                       const badge =
                         href === "/marketplace" && updateCount > 0
                           ? updateCount
@@ -221,10 +225,12 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
                           className={navLinkClass(href)}
                         >
                           <Icon className="h-4 w-4" />
-                          {label}
+                          {tNav(labelKey)}
                           {badge > 0 && (
                             <span
-                              aria-label={`${badge} preset update${badge === 1 ? "" : "s"} available`}
+                              aria-label={tCommon("presetUpdates", {
+                                count: badge,
+                              })}
                               className="ml-auto inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground"
                             >
                               {badge > 99 ? "99+" : badge}
@@ -242,7 +248,7 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
                         className={actionButtonClass}
                       >
                         <Upload className="h-4 w-4" />
-                        Import
+                        {t("import")}
                       </button>
                     )}
                   </div>
@@ -257,7 +263,7 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
                       className={navLinkClass("/settings")}
                     >
                       <Settings className="h-4 w-4" />
-                      Settings
+                      {t("settings")}
                     </Link>
                     <button onClick={toggleTheme} className={actionButtonClass}>
                       {theme === "dark" ? (
@@ -265,7 +271,7 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
                       ) : (
                         <Moon className="h-4 w-4" />
                       )}
-                      Theme
+                      {t("theme")}
                     </button>
                   </div>
 
@@ -288,7 +294,7 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
                         className={actionButtonClass}
                       >
                         <LogOut className="h-4 w-4" />
-                        Sign out
+                        {t("signOut")}
                       </button>
                     </div>
                   ) : (
@@ -299,7 +305,7 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
                         className={actionButtonClass}
                       >
                         <LogIn className="h-4 w-4" />
-                        Sign in
+                        {t("signIn")}
                       </button>
                     </div>
                   )}
@@ -320,7 +326,7 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
               className="flex h-[38px] w-[38px] items-center justify-center rounded-md border border-border text-foreground-muted transition-all hover:bg-background-secondary hover:text-foreground"
               aria-expanded={popoverOpen}
               aria-haspopup="true"
-              aria-label="Account menu"
+              aria-label={t("accountMenu")}
             >
               {isSignedIn && displayName ? (
                 <UserAvatar name={displayName} avatarUrl={avatarUrl} />
@@ -361,7 +367,7 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
                   className={navLinkClass("/settings")}
                 >
                   <Settings className="h-4 w-4" />
-                  Settings
+                  {t("settings")}
                 </Link>
                 <button onClick={toggleTheme} className={actionButtonClass}>
                   {theme === "dark" ? (
@@ -369,7 +375,7 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
                   ) : (
                     <Moon className="h-4 w-4" />
                   )}
-                  Theme
+                  {t("theme")}
                 </button>
 
                 <hr className="my-1 border-border" />
@@ -378,12 +384,12 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
                 {isSignedIn ? (
                   <button onClick={handleSignOut} className={actionButtonClass}>
                     <LogOut className="h-4 w-4" />
-                    Sign out
+                    {t("signOut")}
                   </button>
                 ) : (
                   <button onClick={handleSignIn} className={actionButtonClass}>
                     <LogIn className="h-4 w-4" />
-                    Sign in
+                    {t("signIn")}
                   </button>
                 )}
               </div>
@@ -405,7 +411,7 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-background-tertiary text-foreground-muted">
             <LogIn className="h-4 w-4" />
           </div>
-          <span>Sign in</span>
+          <span>{t("signIn")}</span>
         </button>
         <QuotaBadge isAuthenticated={false} />
       </div>
@@ -413,7 +419,9 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
   }
 
   const displayName =
-    user.fullName ?? user.primaryEmailAddress?.emailAddress ?? "User";
+    user.fullName ??
+    user.primaryEmailAddress?.emailAddress ??
+    t("userFallback");
   const avatarUrl = user.imageUrl;
 
   return (
@@ -430,7 +438,7 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
           onClick={handleSignOut}
           className="text-[9px] tracking-tighter text-foreground-faint uppercase transition-colors hover:text-foreground"
         >
-          Sign out
+          {t("signOut")}
         </button>
       </div>
     </div>

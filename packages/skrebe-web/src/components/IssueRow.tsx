@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import type { Annotation, SuggestionCandidate } from "@papia/text-core";
 import { SOURCE_LABELS, SOURCE_BADGE_CLASSES } from "@/lib/suggestion-source";
@@ -77,6 +78,7 @@ export function IssueRow({
   onAddToWordList,
   onProofreadParagraph,
 }: IssueRowProps) {
+  const t = useTranslations("issues");
   const [isExpanded, setIsExpanded] = useState(false);
   const ruleLabel = formatRuleId(annotation.rule_id);
 
@@ -141,7 +143,9 @@ export function IssueRow({
         {/* Line number pill */}
         {lineNumber !== undefined && (
           <span className="inline-flex shrink-0 items-center self-center rounded bg-background-tertiary px-1.5 py-0.5 font-mono text-[10px] text-foreground-muted transition-colors group-hover:bg-primary/10 group-hover:text-primary">
-            {lineNumber === 0 ? "Doc" : `L${lineNumber}`}
+            {lineNumber === 0
+              ? t("documentScope")
+              : t("lineNumber", { line: lineNumber })}
           </span>
         )}
 
@@ -154,8 +158,8 @@ export function IssueRow({
               onAddToWordList();
             }}
             className={`${HOVER_ACTION} hover:text-primary`}
-            aria-label="Add to dictionary"
-            title="Add to dictionary"
+            aria-label={t("addToDictionary")}
+            title={t("addToDictionary")}
           >
             <svg
               className="h-3.5 w-3.5"
@@ -182,8 +186,8 @@ export function IssueRow({
               onProofreadParagraph();
             }}
             className={`${HOVER_ACTION} hover:text-primary`}
-            aria-label="Proofread this paragraph"
-            title="Proofread this paragraph"
+            aria-label={t("proofreadParagraph")}
+            title={t("proofreadParagraph")}
           >
             <span aria-hidden="true" className="text-[14px] leading-none">
               ✦
@@ -200,7 +204,7 @@ export function IssueRow({
               onDismiss();
             }}
             className={`${HOVER_ACTION} hover:text-destructive`}
-            aria-label="Dismiss issue"
+            aria-label={t("dismiss")}
           >
             <svg
               className="h-3.5 w-3.5"
@@ -227,7 +231,7 @@ export function IssueRow({
           }}
           aria-expanded={isExpanded}
           className="flex shrink-0 items-center self-center p-1 text-foreground-muted transition-colors hover:text-foreground"
-          aria-label={isExpanded ? "Collapse finding" : "Expand finding"}
+          aria-label={isExpanded ? t("collapseFinding") : t("expandFinding")}
         >
           <svg
             className={`h-3.5 w-3.5 transition-transform ${isExpanded ? "rotate-180" : ""}`}

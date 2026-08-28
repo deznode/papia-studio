@@ -160,7 +160,7 @@ pnpm -C packages/skrebe-web test:web
 **Type**: docs
 **Priority**: P0
 **Effort**: S
-**Status**: DEFERRED
+**Status**: COMPLETED (2026-08-27 — Joaquim ruled on all 12; T-11/T-16/T-18 unblocked)
 **Dependencies**: none
 **Wave**: 0
 **Files**: `arkhe/specs/070-kriolu-app-locale/term-glossary.md`
@@ -173,11 +173,30 @@ reviews and no single diff reveals the inconsistency.
 
 #### Acceptance Criteria
 
-- [ ] Covers at minimum: paragraph, proposal, glossary, dictionary, panel, draft, document, issue, accept, reject, save, undo
-- [ ] Each term carries its Kriolu rendering and a one-line note on why, where a choice was contested
-- [ ] Neutral-dialect; where island variants diverge the entry says so
-- [ ] Passes the ALUPEC linter with zero `error`-severity findings
-- [ ] **Reviewed by Joaquim before Wave 2a drafting starts** — this is the blocking gate, not the file's existence
+- [x] Covers at minimum: paragraph, proposal, glossary, dictionary, panel, draft, document, issue, accept, reject, save, undo — all 12 present as Tier 1, plus 23 Tier 2 terms selected by file-frequency (>=4 of 86 files)
+- [x] Each term carries its Kriolu rendering and a one-line note on why, where a choice was contested — SETTLED entries quote the shipped `kea.json` string; RULING entries carry the recommendation, its reasoning, and the alternatives rejected
+- [x] Neutral-dialect; where island variants diverge the entry says so — badiu-marked forms (`ngeta`, `rajeta`, `rikiza`, `nkrenka`) named and rejected as dialect-marked; Badiu/Sanpajudu dialect names kept as proper nouns
+- [x] Passes the ALUPEC linter with zero `error`-severity findings — `papia lint` over 45 extracted forms, exit 0; proven non-vacuous by injected-violation run (exit 1)
+- [x] **Reviewed by Joaquim before Wave 2a drafting starts** — closed 2026-08-27. All 12 rulings recorded in the glossary's "Rulings — Joaquim, 2026-08-27" section, each with its rejected alternatives
+
+#### Rulings that change downstream tasks
+
+Two went **against** the file's recommendation and are not merely bookkeeping:
+
+- **`Ka ta pode disfazedu.`** for "This cannot be undone." This is `ta` + participle — the
+  construction Joaquim's own 068 review banned. Raised as a contradiction, kept anyway. Trap 2
+  in the glossary is now narrowed to a boundary (suppressed-agent passive banned; impersonal
+  modal about reversibility licensed **for this one phrase**). **T-11/T-16/T-18 drafters and
+  T-13's reviewer must read Trap 2 before drafting** — a second `-du` passive is still a defect.
+- **`painel` for both _panel_ and _pane_.** The collision is accepted. This cancels the debt on
+  the shipped landing string (it is now correct as written) and moves the burden onto the
+  split-view strings, which must be told apart by verb and object rather than by noun.
+
+Also binding on T-10's existing ICU work: **`proposta` is plural-invariant** — the `one` and
+`other` categories take the same noun form. `propostas` in the `other` branch is a defect.
+
+One item was **not** ruled: `untitled` → Joaquim: "it is just a placeholder." `Sen titulu`
+adopted as a default, marked DEFAULT not RULED, changeable without re-opening the glossary.
 
 ---
 
@@ -213,17 +232,18 @@ forward as the yardstick when 649 strings land.
 **Type**: feature
 **Priority**: P0
 **Effort**: L
-**Status**: DEFERRED
+**Status**: COMPLETED (2026-08-24)
 **Dependencies**: T-01, T-02
 **Wave**: 2a
 **Files**: `Header.tsx`, `AppHeader.tsx`, `NavLinks.tsx`, `Sidebar.tsx`, `MobileTabBar.tsx`, `UserMenu.tsx`, `Home.tsx`, `StartChooser.tsx`, `(app)/skrebe/*`
 
 #### Acceptance Criteria
 
-- [ ] Every string these files contribute to `extraction-audit.md` is in `en.json` or listed as excluded with a reason
-- [ ] Namespaces keyed by name, never by index
-- [ ] Rendered English output visually unchanged (screenshot comparison of `/skrebe`)
-- [ ] No module-scope `const` holds a translated string
+- [x] Every string these files contribute to `extraction-audit.md` is in `en.json` or listed as excluded with a reason. **Excluded, with reasons:** `Sotavento` / `Barlavento` (dialect proper nouns, and simultaneously the persisted `variant` identifiers — FR-002); `Skrebe` / `Papia` (brand nouns, though they appear in the catalog as identity keys, following `tools.featured.skrebe.name`'s existing precedent); `⌘⇧P`-style shortcuts (key combinations); `99+` (numeric convention)
+- [x] Namespaces keyed by name, never by index — new namespaces: `common`, `appNav`, `sidebar`, `userMenu`, `header`, `home`, `startChooser`, `skrebe`, `skrebeMeta`
+- [ ] **NOT DONE — Rendered English output visually unchanged (screenshot comparison of `/skrebe`).** No screenshot comparison was run. The equivalent evidence that _does_ exist: every pre-existing test assertion passes verbatim under `renderIntl` (Header 15, PanelIconStrip 12, StartChooser 17, and the rest), including asymmetric strings like `"Toggle Proofread panel"`. That proves accessible names and text content, not layout or text expansion
+- [x] No module-scope `const` holds a translated string — three were found and removed: `NAV_ITEMS` (label→`labelKey`), `FS_BILINGUAL_DISABLED_REASON`, `DEFAULT_FS_UNSUPPORTED_REASON`. `startCopyForMode` became `startCopyKeyForMode`, returning a key so its "both surfaces read the same sentence" invariant survives
+- [x] `skrebe/page.tsx`'s static `metadata` became `generateMetadata` — it had hard-coded `locale: "en_US"`, wrong under `/kea`. Its namespace is deliberately absent from `APP_NAMESPACES`: server-only, so it never crosses the RSC boundary
 
 ---
 
@@ -232,7 +252,7 @@ forward as the yardstick when 649 strings land.
 **Type**: feature
 **Priority**: P0
 **Effort**: L
-**Status**: DEFERRED
+**Status**: COMPLETED (2026-08-24)
 **Dependencies**: T-01
 **Wave**: 2a
 **Files**: `panel-companions.ts`, `PanelDock.tsx`, `SecondaryPanelDock.tsx`, `PanelIconStrip.tsx`, `PanelSplitButton.tsx`, `OpenBesideChooser.tsx`, `IssuesPanel.tsx`, `IssueRow.tsx`, `IssuesBadge.tsx`
@@ -244,10 +264,12 @@ leaving `PANEL_LABELS` English ships a half-translated panel strip.
 
 #### Acceptance Criteria
 
-- [ ] `PANEL_LABELS` no longer holds display strings; six consumers resolve via a `panels.*` lookup from `PanelKey`
-- [ ] `PanelKey` remains the stable identifier — no persisted value changes
-- [ ] `companionsOf`, `canBeSecondary`, `getBadgeSeverity` unchanged
-- [ ] Panel titles render translated in the docked panel, the icon strip, the mobile tab bar, and the "Open beside" chooser
+- [x] `PANEL_LABELS` no longer holds display strings — deleted, replaced by `PANEL_KEYS` (order only). ⚠️ **The AC's "six consumers" was wrong:** `PANEL_LABELS` had exactly **one** importer (`OpenBesideChooser`). The seven labels were _triplicated_ — also hardcoded in `PanelIconStrip`'s `PanelItem` consts and `MobileTabBar`'s tab consts. All three now resolve `panels.<PanelKey>`, so the migration was a de-duplication, not a lookup swap
+- [x] `PanelKey` remains the stable identifier — no persisted value changes; `PanelKey` doubles as the catalog key
+- [x] `companionsOf`, `canBeSecondary`, `getBadgeSeverity` unchanged — asserted by the retained tests in `panel-companions.test.ts`
+- [x] Panel titles render translated in the docked panel, the icon strip, the mobile tab bar, and the "Open beside" chooser — plus `IssuesPanel` / `IssueRow`, which are in this task's file list and carried 16 further strings under a new `issues` namespace
+- [x] `COMPANION_REASONS` migrated to `panels.reasons.*`; `history` key **omitted** rather than blank, making "solo panels are never offered" structural
+- [x] English output unchanged — all pre-existing assertions (incl. `"Toggle Proofread panel"`) pass verbatim under `renderIntl`
 
 ---
 
@@ -256,17 +278,19 @@ leaving `PANEL_LABELS` English ships a half-translated panel strip.
 **Type**: feature
 **Priority**: P0
 **Effort**: L
-**Status**: DEFERRED
+**Status**: COMPLETED (2026-08-24)
 **Dependencies**: T-01
 **Wave**: 2a
 **Files**: `(app)/editor/[id]/page.tsx`, `SplitView.tsx`, `Editor.tsx`, `EditorView.tsx`, `TranslationMemoryPanel.tsx`, `ReviewLogPanel.tsx`, `ReviewEventRow.tsx`, `VersionHistoryPanel.tsx`, `VersionRow.tsx`, `SaveIndicator.tsx`, `ModeConvertMenu.tsx`, `ExportButton.tsx`
 
 #### Acceptance Criteria
 
-- [ ] All strings extracted per the audit
-- [ ] `ReviewEventRow`'s relative-time output (`"just now"`, `"m ago"`, `"h ago"`, `"d ago"`) goes through next-intl formatting, not hand-built suffixes
-- [ ] The mode chip, conversion menu, and its destructive-direction confirm are translated
-- [ ] Autosave and export behaviour unchanged
+- [x] All strings extracted per the audit. `Editor.tsx` and `SaveIndicator.tsx` turned out to carry **no copy at all** — both are in the task's file list, neither needed a change
+- [x] `ReviewEventRow`'s relative-time output goes through next-intl formatting — the `TIME_UNITS` suffix table and `formatRelativeTime` are deleted in favour of `useFormatter().relativeTime()`. ⚠️ **Output shape changed** from `"2h ago"` to `"2 hours ago"`: `Intl.RelativeTimeFormat` does not emit abbreviated units. This is the point of the criterion, but it is a visible English change and the only one in this wave
+- [x] The mode chip, conversion menu, and its destructive-direction confirm are translated
+- [x] Autosave and export behaviour unchanged
+- [x] `ReviewEventRow` gained its **first tests** (9). It had none, which is why both of its locale bugs — a module-scope `TYPE_LABELS` record and the English-only suffix table — survived this long
+- [x] Cross-package leak closed at the host: `tmIngestionSkipMessage()` from `@papia/skrebe-editor` returns English this catalog cannot reach. The host now maps `skip.reason` through a total `Record<TMIngestionSkipReason, string>`, preserving the upstream exhaustiveness guarantee
 
 ---
 
@@ -275,17 +299,18 @@ leaving `PANEL_LABELS` English ships a half-translated panel strip.
 **Type**: refactor
 **Priority**: P0
 **Effort**: M
-**Status**: DEFERRED
+**Status**: COMPLETED (2026-08-24)
 **Dependencies**: T-07, T-08, T-09
 **Wave**: 2a
 **Files**: `TranslationMemoryPanel.tsx`, `UserMenu.tsx`, `(app)/editor/[id]/page.tsx`
 
 #### Acceptance Criteria
 
-- [ ] No inline plural ternary on a count survives in Wave 2a's files
-- [ ] Placeholders are **named** (`{count}`), never positional
-- [ ] `editor/[id]/page.tsx`'s import-result message becomes a single ICU message rather than a base string plus an appended `(N duplicates skipped)` fragment
-- [ ] Kriolu plural forms are left for T-11's reviewer, not derived from English
+- [x] No inline plural ternary on a count survives in Wave 2a's files — six removed: `pluralEntries` (TM), the event/version footer counts, the three separately-written `preset update(s)` badges, and the two in the glossary-import message. Verified by grep over the wave's files
+- [x] Placeholders are **named** (`{count}`, `{item}`, `{query}`, `{message}`, `{path}`, `{word}`, `{model}`, `{rule}`, `{name}`), never positional
+- [x] `editor/[id]/page.tsx`'s import-result message is now a single ICU message across **three** axes — `count` (plural), `scope` (select), `skipped` (plural with `=0`). It was four concatenated pieces with two inline ternaries; every branch of the old English output is pinned in `src/__tests__/icu-messages.test.ts`
+- [x] Kriolu plural forms are left for T-11's reviewer — `kea.json` is untouched, and the ICU test asserts English only, saying so explicitly
+- [x] `appNav.updatesBadge` also stopped splicing a translated noun into an English frame (`${count} ${item.label} updates`, built across two files)
 
 ---
 
@@ -294,8 +319,8 @@ leaving `PANEL_LABELS` English ships a half-translated panel strip.
 **Type**: content
 **Priority**: P0
 **Effort**: L
-**Status**: DEFERRED
-**Dependencies**: T-05, T-07, T-08, T-09, T-10
+**Status**: SELECTED — unblocked 2026-08-27 by T-05
+**Dependencies**: T-05 ✅, T-07 ✅, T-08 ✅, T-09 ✅, T-10 ✅
 **Wave**: 2a
 **Files**: `messages/kea.json`
 
@@ -317,17 +342,18 @@ leaving `PANEL_LABELS` English ships a half-translated panel strip.
 **Type**: test
 **Priority**: P0
 **Effort**: M
-**Status**: DEFERRED
+**Status**: COMPLETED (2026-08-24) — except the `kea` assertion, which is blocked on T-11
 **Dependencies**: T-04, T-07, T-08, T-09
 **Wave**: 2a
 **Files**: 2a test files among the 40 text-asserting suites
 
 #### Acceptance Criteria
 
-- [ ] All 2a text-asserting tests pass under `en` with **no change to what they assert** — English still comes from `en.json`
-- [ ] Where a test asserts a specific string, it asserts the catalog's value so editing `en.json` fails the dependent test
-- [ ] At least one 2a component rendered under `kea` asserting Kriolu output
-- [ ] `pnpm -r test` passes
+- [x] All 2a text-asserting tests pass under `en` with no change to what they assert — 11 suites migrated from bare `render()` to `renderIntl()`, assertions untouched (incl. the asymmetric `"Toggle Proofread panel"`)
+- [x] Where a test asserts a specific string, it asserts the catalog's value — `panel-companions.test.ts` and `StartChooser.test.ts` now resolve through `en.json`, keeping the project's stated intent (`src/test/intl.tsx`) that editing copy should fail the dependent test
+- [ ] **BLOCKED — At least one 2a component rendered under `kea` asserting Kriolu output.** There is no Kriolu output to assert: `kea.json` has none of the 19 new namespaces, because drafting is T-11 and T-11 is gated on T-05. Measured instead of assumed — rendering `PanelIconStrip` under `kea` today yields `["panels.toggleProofread", "panels.toggle", …]` and a `MISSING_MESSAGE` per key. **This AC is not deferrable work; it is a dependency the wave ordering makes impossible to satisfy now.** See `src/i18n/pending-translation.ts`
+- [x] `pnpm -r test` passes — 7 packages; skrebe-web 181 files / 1978 tests (was 179 / 1959)
+- [x] Two new suites cover behaviour that previously had none: `ReviewEventRow.test.tsx` (9) and `icu-messages.test.ts` (10)
 
 #### Verification
 
@@ -342,6 +368,8 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: review
 **Priority**: P0
 **Effort**: M
+<!-- unblocked 2026-08-27 by T-05; gated on T-11 producing a draft to review -->
+
 **Status**: DEFERRED
 **Dependencies**: T-11
 **Wave**: 2a

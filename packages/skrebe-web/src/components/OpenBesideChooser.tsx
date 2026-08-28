@@ -9,13 +9,9 @@ import {
   BookOpen,
   Database,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { PanelCloseButton, PanelHeader } from "@/components/ui/PanelHeader";
-import {
-  companionsOf,
-  PANEL_LABELS,
-  COMPANION_REASONS,
-  type PanelKey,
-} from "@/lib/editor/panel-companions";
+import { companionsOf, type PanelKey } from "@/lib/editor/panel-companions";
 
 const ICONS: Record<PanelKey, ReactNode> = {
   issues: <TriangleAlert className="h-[18px] w-[18px]" aria-hidden="true" />,
@@ -43,22 +39,26 @@ export function OpenBesideChooser({
   onPick,
   onClose,
 }: OpenBesideChooserProps) {
+  const t = useTranslations("panels");
   const companions = companionsOf(primary);
 
   return (
     <div className="flex h-full w-full flex-col overflow-hidden bg-background">
-      <PanelHeader title="OPEN BESIDE">
-        <PanelCloseButton onClick={onClose} label="Close" />
+      <PanelHeader title={t("chooser.title")}>
+        <PanelCloseButton onClick={onClose} label={t("close")} />
       </PanelHeader>
 
       <div className="flex-1 overflow-y-auto p-3">
         <p className="mb-3 px-1 text-[12.5px] leading-relaxed text-foreground-muted">
-          Pair{" "}
-          <span className="font-semibold text-foreground">
-            {PANEL_LABELS[primary]}
-          </span>{" "}
-          with a reference panel — only panels that work alongside it are
-          offered.
+          {/* Rich text rather than a three-part concatenation: the emphasised
+              panel name sits mid-sentence, and word order around it is not
+              guaranteed to survive translation. */}
+          {t.rich("chooser.intro", {
+            panel: t(primary),
+            name: (chunks) => (
+              <span className="font-semibold text-foreground">{chunks}</span>
+            ),
+          })}
         </p>
         <div className="flex flex-col gap-2">
           {companions.map((key) => (
@@ -73,10 +73,10 @@ export function OpenBesideChooser({
               </span>
               <span className="flex min-w-0 flex-col">
                 <span className="text-[14px] font-semibold text-foreground">
-                  {PANEL_LABELS[key]}
+                  {t(key)}
                 </span>
                 <span className="text-[12.5px] text-foreground-muted">
-                  {COMPANION_REASONS[key]}
+                  {t(`reasons.${key}`)}
                 </span>
               </span>
             </button>

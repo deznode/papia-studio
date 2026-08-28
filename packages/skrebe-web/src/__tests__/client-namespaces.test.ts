@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { routing } from "@/i18n/routing";
+import { isPendingTranslation } from "@/i18n/pending-translation";
 import {
   APP_CLIENT_NAMESPACES,
   APP_NAMESPACES,
@@ -74,13 +75,21 @@ describe("client namespace sets", () => {
     // The type system already enforces this against en.json; this covers the
     // other locales, where a namespace could exist in the reference catalog
     // and be missing from a translation.
+    //
+    // Namespaces mid-flight between a wave's extraction and drafting halves are
+    // exempt (`@/i18n/pending-translation`) — they exist in en.json and are
+    // declared here on purpose, ahead of the Kriolu being authored. The
+    // register is proven non-stale in `messages-parity.test.ts`.
     for (const locale of routing.locales) {
       const catalog = loadCatalog(locale);
       for (const ns of [
         ...MARKETING_CLIENT_NAMESPACES,
         ...APP_CLIENT_NAMESPACES,
       ]) {
-        expect(Object.keys(catalog)).toContain(ns);
+        if (locale !== routing.defaultLocale && isPendingTranslation(ns)) {
+          continue;
+        }
+        expect(Object.keys(catalog), `${locale}.json`).toContain(ns);
       }
     }
   });
@@ -110,16 +119,25 @@ describe("pickNamespaces", () => {
     }
   });
 
-  it("ships strictly less to the app tree than the old route-independent set", () => {
+  it("ships strictly less to the app tree than the whole catalog", () => {
+    // This used to compare the app payload against `PRE_T01_NAMESPACES`, and
+    // passed only while `APP_NAMESPACES` was empty. Wave 2a inverts that
+    // comparison on purpose — the app tree is *supposed* to grow past the old
+    // two-namespace set as ~40KB of editor copy arrives — so as written it
+    // asserted the opposite of the plan.
+    //
+    // The saving that is actually permanent is against the provider's default,
+    // which is to serialize the entire catalog. That is the waste `force-dynamic`
+    // (ADR-0033) makes per-request, and it is what `pickNamespaces` exists to
+    // avoid. Marketing's own guarantee — byte-identical to pre-T-01 — is the
+    // test directly above, and is unaffected by app growth.
     for (const locale of routing.locales) {
       const catalog = loadCatalog(locale);
-      const before = JSON.stringify(
-        pickNamespaces(catalog, PRE_T01_NAMESPACES)
-      ).length;
-      const after = JSON.stringify(
+      const wholeCatalog = JSON.stringify(catalog).length;
+      const appTree = JSON.stringify(
         pickNamespaces(catalog, APP_CLIENT_NAMESPACES)
       ).length;
-      expect(after).toBeLessThan(before);
+      expect(appTree).toBeLessThan(wholeCatalog);
     }
   });
 });

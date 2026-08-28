@@ -36,12 +36,17 @@ describe("LocaleSwitcher inside the (app) tree", () => {
     );
   }
 
-  it("has no app-tree namespaces of its own to rely on (Wave 0 premise)", () => {
-    // If this ever fails, the test above stops proving what it claims: the
-    // switcher might be resolving from an app namespace rather than the
-    // shared union. Waves 2a-2c will fill APP_NAMESPACES, so this assertion
-    // is scoped to the premise, not the behaviour.
-    expect(APP_NAMESPACES).toHaveLength(0);
+  it("does not get localeSwitcher from an app-tree namespace", () => {
+    // This used to assert `APP_NAMESPACES` was empty — true in Wave 0, and the
+    // cheapest way to prove the switcher could only be resolving through the
+    // shared union. Wave 2a fills that list by design, so the premise expired;
+    // what it was actually protecting did not.
+    //
+    // The durable form: the switcher must never be able to resolve from the
+    // app tree's own namespaces, whatever else lands in them. If someone adds
+    // `localeSwitcher` to APP_NAMESPACES, the render test above would keep
+    // passing while silently proving nothing.
+    expect(APP_NAMESPACES as readonly string[]).not.toContain("localeSwitcher");
   });
 
   it("renders with only the app tree's messages", () => {

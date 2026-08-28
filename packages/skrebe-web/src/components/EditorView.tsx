@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type RefObject } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Languages } from "lucide-react";
 import {
@@ -250,6 +251,7 @@ export function EditorView({
   onTargetViewEpochChange,
   onTargetSelectionChange,
 }: EditorViewProps) {
+  const t = useTranslations("editorView");
   const [isTranslating, setIsTranslating] = useState(false);
   const [tmGutterData, setTmGutterData] = useState<TMGutterDecoration[]>([]);
   // Set right before `onTargetChange(translation)` to swallow the sync echo
@@ -342,7 +344,8 @@ export function EditorView({
         },
       });
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Translation failed";
+      const message =
+        err instanceof Error ? err.message : t("translationFailed");
       toast.error(message);
     } finally {
       setIsTranslating(false);
@@ -355,8 +358,8 @@ export function EditorView({
     <button
       onClick={handleAutoTranslate}
       disabled={isDisabled}
-      aria-label="AI Draft"
-      title="Generate Kriolu draft from source"
+      aria-label={t("aiDraft")}
+      title={t("aiDraftTooltip")}
       className={`flex items-center gap-2 rounded-md border px-3 py-1 text-[10px] font-bold whitespace-nowrap transition-all ${
         isDisabled
           ? "cursor-not-allowed border-border bg-background-tertiary text-foreground-faint"

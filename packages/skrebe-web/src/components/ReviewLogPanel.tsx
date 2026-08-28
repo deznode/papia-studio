@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useTranslations } from "next-intl";
 import type { ReviewEvent } from "@papia/text-core";
 import type { FilterValue, ReviewLogStats } from "@papia/skrebe-editor";
 import { ReviewEventRow } from "./ReviewEventRow";
@@ -25,14 +26,19 @@ interface ReviewLogPanelProps {
   onToggleSplit?: () => void;
 }
 
-const FILTER_OPTIONS: { value: FilterValue; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "created", label: "Created" },
-  { value: "generated", label: "Generated" },
-  { value: "edited", label: "Edited" },
-  { value: "accepted", label: "Accepted" },
-  { value: "rejected", label: "Rejected" },
-  { value: "approved", label: "Approved" },
+/**
+ * Values only. The labels used to sit beside them here, which made this
+ * module-scope array a per-process cache of one locale (spec 070 FR-003);
+ * they are resolved at render from `reviewLog.filters.*` / `issues.filters.all`.
+ */
+const FILTER_VALUES: FilterValue[] = [
+  "all",
+  "created",
+  "generated",
+  "edited",
+  "accepted",
+  "rejected",
+  "approved",
 ];
 
 /**
@@ -52,14 +58,20 @@ export function ReviewLogPanel({
   isSplitOpen,
   onToggleSplit,
 }: ReviewLogPanelProps) {
+  const t = useTranslations("reviewLog");
+  const tPanels = useTranslations("panels");
+  const tIssues = useTranslations("issues");
+
   const filterOptionsWithCounts = useMemo(
     () =>
-      FILTER_OPTIONS.map((opt) => ({
-        ...opt,
-        count:
-          opt.value === "all" ? stats.total : (stats.byType[opt.value] ?? 0),
+      FILTER_VALUES.map((value) => ({
+        value,
+        // "All" is shared with the Issues panel's identical filter strip; the
+        // six event types are this panel's own.
+        label: value === "all" ? tIssues("filters.all") : t(`filters.${value}`),
+        count: value === "all" ? stats.total : (stats.byType[value] ?? 0),
       })),
-    [stats]
+    [stats, t, tIssues]
   );
 
   const Wrapper = embedded ? "div" : "aside";
@@ -76,7 +88,7 @@ export function ReviewLogPanel({
     >
       {/* Header — hidden when embedded (BottomSheet provides title) */}
       {!embedded && (
-        <PanelHeader title="Review Log" count={stats.total}>
+        <PanelHeader title={tPanels("reviewlog")} count={stats.total}>
           {canSplit && onToggleSplit && (
             <PanelSplitButton
               isActive={!!isSplitOpen}
@@ -138,11 +150,14 @@ export function ReviewLogPanel({
               </svg>
             </div>
             <p className="text-sm font-medium text-foreground-muted">
-              {filter === "all" ? "No events yet" : `No ${filter} events`}
+              {/* One complete sentence per filter rather than "No {type}
+                  events" with the type spliced in — the frame is
+                  English-specific and the translated noun need not fit it. */}
+              {filter === "all" ? t("emptyAll") : t(`emptyFiltered.${filter}`)}
             </p>
             {filter !== "all" && (
               <p className="mt-1 text-[11px] text-foreground-faint">
-                Try selecting a different filter
+                {t("emptyHint")}
               </p>
             )}
           </div>
@@ -152,9 +167,7 @@ export function ReviewLogPanel({
       </div>
 
       {/* Footer */}
-      <PanelFooter
-        label={`${events.length} event${events.length !== 1 ? "s" : ""}`}
-      >
+      <PanelFooter label={t("eventCount", { count: events.length })}>
         {!embedded && <PanelKbdHint keys="⌘⇧R" action="toggle" />}
       </PanelFooter>
     </Wrapper>

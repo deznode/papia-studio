@@ -43,11 +43,30 @@ export const MARKETING_NAMESPACES = [
 /**
  * Namespaces read by client components in the `(app)` tree only.
  *
- * Empty today by design: spec 070 Wave 0 relocates the provider without moving
- * a single string, so the app surface has no catalog consumers yet. Waves 2a-2c
- * fill this in as they extract.
+ * Wave 0 left this empty by design — the provider moved without a single string
+ * moving with it. Wave 2a is where it starts carrying weight, and where the
+ * union with `SHARED_NAMESPACES` above stops being theoretical.
  */
-export const APP_NAMESPACES = [] as const satisfies readonly Namespace[];
+export const APP_NAMESPACES = [
+  "common", // cross-cutting: untitled document, import, delete, settings
+  "appNav", // NavLinks, Sidebar, UserMenu, MobileTabBar (nav-items + sidebar-nav-items)
+  "sidebar", // Sidebar
+  "header", // Header (editor chrome)
+  "home", // Home (dashboard)
+  "startChooser", // StartChooser, Home empty-state hero
+  "skrebe", // SkrebeApp (toasts, persisted default title)
+  "splitView", // SplitView
+  "editorView", // EditorView (AI Draft)
+  "modeConvert", // ModeConvertMenu
+  "reviewLog", // ReviewLogPanel
+  "versionHistory", // VersionHistoryPanel, VersionRow
+  "reviewEvent", // ReviewEventRow
+  "translationMemory", // TranslationMemoryPanel
+  "editor", // editor/[id]/page.tsx
+  "userMenu", // UserMenu
+  "panels", // PanelIconStrip, MobileTabBar, OpenBesideChooser, PanelDock, PanelSplitButton
+  "issues", // IssuesPanel, IssueRow
+] as const satisfies readonly Namespace[];
 
 /**
  * What `(marketing)/layout.tsx` serializes across the RSC boundary.

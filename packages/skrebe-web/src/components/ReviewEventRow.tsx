@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReviewEvent } from "@papia/text-core";
+import { useTranslations, useFormatter } from "next-intl";
 
 interface ReviewEventRowProps {
   event: ReviewEvent;
@@ -20,29 +21,6 @@ function isReviewCorrectionData(
     typeof data.before === "string" &&
     typeof data.after === "string"
   );
-}
-
-/** Time thresholds for relative formatting (in seconds) */
-const TIME_UNITS = [
-  { threshold: 3600, divisor: 60, suffix: "m ago" },
-  { threshold: 86400, divisor: 3600, suffix: "h ago" },
-  { threshold: 2592000, divisor: 86400, suffix: "d ago" },
-] as const;
-
-function formatRelativeTime(timestamp: string): string {
-  const seconds = Math.floor(
-    (Date.now() - new Date(timestamp).getTime()) / 1000
-  );
-
-  if (seconds < 60) return "just now";
-
-  for (const { threshold, divisor, suffix } of TIME_UNITS) {
-    if (seconds < threshold) {
-      return `${Math.floor(seconds / divisor)}${suffix}`;
-    }
-  }
-
-  return new Date(timestamp).toLocaleDateString();
 }
 
 /** Color mapping for event type dots */
@@ -65,37 +43,40 @@ const ACCENT_CLASSES: Record<ReviewEvent["type"], string> = {
   accepted: "border-l-2 border-l-foreground-faint",
 };
 
-/** Short human-readable type badge labels */
-const TYPE_LABELS: Record<ReviewEvent["type"], string> = {
-  created: "Created",
-  generated: "Generated",
-  edited: "Edited",
-  accepted: "Accepted",
-  rejected: "Rejected",
-  approved: "Approved",
-};
-
-/** Primary one-line description */
-function getPrimaryDescription(event: ReviewEvent): string {
+/**
+ * Primary one-line description.
+ *
+ * Takes the translator rather than reading a module-scope record: a `const`
+ * holding these strings would be evaluated once per process and freeze the
+ * first-seen locale for every later request (spec 070 FR-003).
+ */
+function getPrimaryDescription(
+  event: ReviewEvent,
+  t: (key: string, values?: Record<string, string>) => string
+): string {
   const data = event.data ?? {};
   if (isReviewCorrectionData(data)) {
     return event.type === "approved"
-      ? "Correction accepted"
-      : "Correction rejected";
+      ? t("correctionAccepted")
+      : t("correctionRejected");
   }
   switch (event.type) {
     case "created":
-      return "Document created";
+      return t("documentCreated");
     case "generated":
-      return data.model ? `via ${data.model}` : "Translation generated";
+      return data.model
+        ? t("generatedVia", { model: String(data.model) })
+        : t("translationGenerated");
     case "accepted":
-      return "Applied fix";
+      return t("appliedFix");
     case "rejected":
-      return data.ruleId ? `Dismissed: ${data.ruleId}` : "Dismissed suggestion";
+      return data.ruleId
+        ? t("dismissedRule", { rule: String(data.ruleId) })
+        : t("dismissedSuggestion");
     case "edited":
-      return "Segment edited";
+      return t("segmentEdited");
     case "approved":
-      return "Segment approved";
+      return t("segmentApproved");
     default:
       return event.type;
   }
@@ -114,6 +95,8 @@ function getSecondaryDetail(event: ReviewEvent): string | null {
 }
 
 export function ReviewEventRow({ event }: ReviewEventRowProps) {
+  const t = useTranslations("reviewEvent");
+  const format = useFormatter();
   const secondaryDetail = getSecondaryDetail(event);
   // `segmentId` on a review-correction event is a `paragraphId`, not a real
   // `Segment.id` — never render it through the segment pill/copy affordance.
@@ -134,10 +117,10 @@ export function ReviewEventRow({ event }: ReviewEventRowProps) {
         {/* Type badge + primary description */}
         <div className="flex items-baseline gap-1.5 leading-tight">
           <span className="shrink-0 text-[9px] font-bold tracking-wider text-foreground-faint uppercase">
-            {TYPE_LABELS[event.type]}
+            {t(`types.${event.type}`)}
           </span>
           <p className="truncate text-[12px] font-medium text-foreground">
-            {getPrimaryDescription(event)}
+            {getPrimaryDescription(event, t)}
           </p>
         </div>
 
@@ -151,7 +134,10 @@ export function ReviewEventRow({ event }: ReviewEventRowProps) {
         {/* Timestamp + segment pill */}
         <div className="mt-0.5 flex items-center gap-1.5">
           <span className="text-[10px] text-foreground-faint">
-            {formatRelativeTime(event.timestamp)}
+            {/* next-intl's Intl.RelativeTimeFormat wrapper, replacing the
+                hand-built "m ago" / "h ago" / "d ago" suffix table that could
+                only ever produce English (T-09). */}
+            {format.relativeTime(new Date(event.timestamp))}
           </span>
           {showSegmentPill && (
             <span className="rounded bg-background-tertiary px-1.5 py-0.5 font-mono text-[10px] leading-none text-foreground-muted">
@@ -167,8 +153,8 @@ export function ReviewEventRow({ event }: ReviewEventRowProps) {
           type="button"
           onClick={() => navigator.clipboard.writeText(event.segmentId!)}
           className="hidden shrink-0 items-center self-center p-1 text-foreground-faint transition-colors group-hover:flex hover:text-foreground-muted"
-          aria-label="Copy segment ID"
-          title="Copy segment ID"
+          aria-label={t("copySegmentId")}
+          title={t("copySegmentId")}
         >
           <svg
             className="h-3 w-3"

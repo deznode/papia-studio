@@ -13,7 +13,8 @@
  * paths) and the Glossary↔Dictionary metaphor swap.
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, fireEvent, cleanup, screen } from "@testing-library/react";
+import { fireEvent, cleanup, screen } from "@testing-library/react";
+import { renderIntl } from "@/test/intl";
 
 import { PanelIconStrip } from "../PanelIconStrip";
 
@@ -33,7 +34,7 @@ const defaultProps = {
 
 describe("PanelIconStrip — mode-invariant chrome", () => {
   it("renders 7 buttons in fixed order: Proofread, Issues, History, Review Log, Glossary, Dictionary, Translation Memory", () => {
-    const { container } = render(<PanelIconStrip {...defaultProps} />);
+    const { container } = renderIntl(<PanelIconStrip {...defaultProps} />);
     const labels = Array.from(container.querySelectorAll("button"))
       .map((b) => b.getAttribute("aria-label") ?? "")
       .filter(Boolean);
@@ -49,7 +50,7 @@ describe("PanelIconStrip — mode-invariant chrome", () => {
   });
 
   it("renders a hairline separator between the Proofread slot and the shared knowledge group", () => {
-    const { getByTestId, container } = render(
+    const { getByTestId, container } = renderIntl(
       <PanelIconStrip {...defaultProps} />
     );
     const sep = getByTestId("panel-strip-separator");
@@ -67,7 +68,7 @@ describe("PanelIconStrip — mode-invariant chrome", () => {
   });
 
   it("shows an Issues badge (warning pill) when checkSummary.total > 0", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <PanelIconStrip
         {...defaultProps}
         issuesSummary={{
@@ -88,7 +89,7 @@ describe("PanelIconStrip — mode-invariant chrome", () => {
   // while IssuesPanel's header rendered destructive for the same document.
   // The old fixture here carried `errors: 1` and still asserted warning.
   it("escalates the Issues badge to destructive when errors are present", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <PanelIconStrip
         {...defaultProps}
         issuesSummary={{
@@ -107,7 +108,7 @@ describe("PanelIconStrip — mode-invariant chrome", () => {
   });
 
   it("shows a primary-pill Proofread badge with proofreadProposalCount", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <PanelIconStrip {...defaultProps} proofreadProposalCount={4} />
     );
     const badge = container.querySelector(".text-primary-foreground");
@@ -116,14 +117,14 @@ describe("PanelIconStrip — mode-invariant chrome", () => {
   });
 
   it("hides badges when their counts are 0", () => {
-    const { container } = render(<PanelIconStrip {...defaultProps} />);
+    const { container } = renderIntl(<PanelIconStrip {...defaultProps} />);
     const badges = container.querySelectorAll(".rounded-full");
     expect(badges.length).toBe(0);
   });
 
   it("dispatches onTogglePanel('proofread') when the Proofread button is clicked", () => {
     const onToggle = vi.fn();
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderIntl(
       <PanelIconStrip {...defaultProps} onTogglePanel={onToggle} />
     );
     fireEvent.click(getByLabelText("Toggle Proofread panel"));
@@ -132,7 +133,7 @@ describe("PanelIconStrip — mode-invariant chrome", () => {
 
   it("dispatches onTogglePanel('issues') when the Issues button is clicked", () => {
     const onToggle = vi.fn();
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderIntl(
       <PanelIconStrip {...defaultProps} onTogglePanel={onToggle} />
     );
     fireEvent.click(getByLabelText("Toggle Issues"));
@@ -140,7 +141,7 @@ describe("PanelIconStrip — mode-invariant chrome", () => {
   });
 
   it("highlights the active panel (flat vertical bar + primary wash + text-primary)", () => {
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderIntl(
       <PanelIconStrip {...defaultProps} activePanel="proofread" />
     );
     const btn = getByLabelText("Toggle Proofread panel");
@@ -155,7 +156,7 @@ describe("PanelIconStrip — mode-invariant chrome", () => {
     // in the strip now follows the lucide stroke-only convention.
     // Regression guard for accidental reintroduction of fill='currentColor'
     // hand-rolled paths.
-    const { container } = render(<PanelIconStrip {...defaultProps} />);
+    const { container } = renderIntl(<PanelIconStrip {...defaultProps} />);
     const svgs = container.querySelectorAll("button svg");
     expect(svgs.length).toBe(7);
     for (const svg of Array.from(svgs)) {
@@ -177,7 +178,7 @@ describe("PanelIconStrip dual active", () => {
   };
 
   it("marks both primary and secondary icons pressed", () => {
-    render(
+    renderIntl(
       <PanelIconStrip
         {...base}
         activePanel="issues"
@@ -202,7 +203,7 @@ describe("PanelIconStrip dual active", () => {
   });
 
   it("defaults to single-active when no secondary is passed", () => {
-    render(<PanelIconStrip {...base} activePanel="issues" />);
+    renderIntl(<PanelIconStrip {...base} activePanel="issues" />);
     expect(
       screen
         .getByRole("button", { name: /Toggle Glossary/ })

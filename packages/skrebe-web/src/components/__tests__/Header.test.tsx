@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi, afterEach, beforeEach } from "vitest";
-import { cleanup, render, screen, fireEvent } from "@testing-library/react";
+import { cleanup, screen, fireEvent } from "@testing-library/react";
+import { renderIntl } from "@/test/intl";
 import type { DocumentBundle } from "@papia/text-core";
 import { Header } from "../Header";
 
@@ -62,7 +63,7 @@ const minimalProps = {
 describe("Header — mode chip", () => {
   it("renders the mode chip as a clickable button when onConvertMode is provided", () => {
     const onConvertMode = vi.fn();
-    render(
+    renderIntl(
       <Header
         {...minimalProps}
         mode="bilingual"
@@ -77,20 +78,20 @@ describe("Header — mode chip", () => {
   });
 
   it("renders the mode chip as a static badge when onConvertMode is omitted (FS mode)", () => {
-    render(<Header {...minimalProps} mode="monolingual" />);
+    renderIntl(<Header {...minimalProps} mode="monolingual" />);
     expect(screen.queryByRole("button", { name: /monolingual/i })).toBeNull();
     expect(screen.getByTestId("monolingual-badge")).toBeTruthy();
   });
 
   it("shows the Check button in monolingual mode (spec 2026-06-03 D3)", () => {
-    render(
+    renderIntl(
       <Header {...minimalProps} mode="monolingual" onRunChecks={vi.fn()} />
     );
     expect(screen.getByRole("button", { name: /check/i })).toBeTruthy();
   });
 
   it("Check button has a tooltip", () => {
-    render(
+    renderIntl(
       <Header {...minimalProps} mode="monolingual" onRunChecks={vi.fn()} />
     );
     const checkBtn = screen.getByRole("button", { name: /check/i });
@@ -98,7 +99,7 @@ describe("Header — mode chip", () => {
   });
 
   it("shows the Proofread action in bilingual mode (spec 2026-06-03 D3)", () => {
-    render(
+    renderIntl(
       <Header
         {...minimalProps}
         mode="bilingual"
@@ -109,7 +110,9 @@ describe("Header — mode chip", () => {
   });
 
   it("Export button shows 'Export' in both modes (no 'Save & share' variant)", () => {
-    const { rerender } = render(<Header {...minimalProps} mode="bilingual" />);
+    const { rerender } = renderIntl(
+      <Header {...minimalProps} mode="bilingual" />
+    );
     // Both aria-label and visible text are "Export Markdown" post-C1 sweep.
     expect(screen.getByRole("button", { name: /^export/i })).toBeTruthy();
     // Should NOT find a "Save & share" button anywhere
@@ -121,7 +124,7 @@ describe("Header — mode chip", () => {
   });
 
   it("Export button has a tooltip", () => {
-    render(<Header {...minimalProps} mode="bilingual" />);
+    renderIntl(<Header {...minimalProps} mode="bilingual" />);
     const exportBtn = screen.getByRole("button", { name: /^export/i });
     expect(exportBtn.getAttribute("title")).toBe("Download as Markdown");
   });
@@ -148,7 +151,7 @@ describe("Header — mode chip", () => {
     // anymore. Page-level coverage of the actual confirm flow lives
     // in Playwright smoke (D5c).
     const onConvertMode = vi.fn();
-    render(
+    renderIntl(
       <Header
         {...minimalProps}
         mode="bilingual"
@@ -184,7 +187,7 @@ describe("mobile OverflowMenu", () => {
 
   it("renders 'Source view' item when isMonolingual && onToggleSourceView", () => {
     const onToggleSourceView = vi.fn();
-    render(
+    renderIntl(
       <Header
         {...minimalProps}
         mode="monolingual"
@@ -197,7 +200,7 @@ describe("mobile OverflowMenu", () => {
   });
 
   it("does not render 'Source view' item when bilingual", () => {
-    render(
+    renderIntl(
       <Header
         {...minimalProps}
         mode="bilingual"
@@ -210,7 +213,7 @@ describe("mobile OverflowMenu", () => {
   });
 
   it("renders 'Convert to Bilingual' when mode is monolingual + onConvertMode wired", () => {
-    render(
+    renderIntl(
       <Header {...minimalProps} mode="monolingual" onConvertMode={vi.fn()} />
     );
     fireEvent.click(screen.getByLabelText("More actions"));
@@ -219,7 +222,7 @@ describe("mobile OverflowMenu", () => {
   });
 
   it("renders 'Convert to Monolingual' when mode is bilingual + onConvertMode wired", () => {
-    render(
+    renderIntl(
       <Header {...minimalProps} mode="bilingual" onConvertMode={vi.fn()} />
     );
     fireEvent.click(screen.getByLabelText("More actions"));
@@ -235,7 +238,7 @@ describe("mobile OverflowMenu", () => {
     // having NO gate at all, but a defensive duplicate would be a
     // different kind of drift.
     const onConvertMode = vi.fn();
-    render(
+    renderIntl(
       <Header
         {...minimalProps}
         mode="bilingual"
@@ -250,13 +253,13 @@ describe("mobile OverflowMenu", () => {
   });
 
   it("renders neither Convert item when onConvertMode is undefined (FS mode)", () => {
-    render(<Header {...minimalProps} mode="monolingual" />);
+    renderIntl(<Header {...minimalProps} mode="monolingual" />);
     fireEvent.click(screen.getByLabelText("More actions"));
     expect(screen.queryByText(/Convert to/)).toBeNull();
   });
 
   it("does not render ModeChip on mobile branch", () => {
-    render(
+    renderIntl(
       <Header {...minimalProps} mode="monolingual" onConvertMode={vi.fn()} />
     );
     // The desktop chip exposes a button with name "Monolingual" (or

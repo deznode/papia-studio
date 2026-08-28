@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { useTranslations } from "next-intl";
 import type { Version } from "@papia/text-core";
 
 interface VersionRowProps {
@@ -44,6 +45,7 @@ export function VersionRow({
   onRestore,
   onDelete,
 }: VersionRowProps) {
+  const t = useTranslations("versionHistory");
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState(version.message ?? "");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -127,7 +129,7 @@ export function VersionRow({
           />
         ) : (
           <p className="truncate text-[13px] leading-tight font-medium text-foreground">
-            {version.message ?? "Auto-save"}
+            {version.message ?? t("autoSave")}
           </p>
         )}
         <p className="mt-0.5 text-[10px] text-foreground-faint">
@@ -142,8 +144,8 @@ export function VersionRow({
           <button
             onClick={handleStartEdit}
             className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-tertiary hover:text-foreground"
-            title="Rename version"
-            aria-label="Rename version"
+            title={t("rename")}
+            aria-label={t("rename")}
           >
             <svg
               className="h-3.5 w-3.5"
@@ -166,8 +168,8 @@ export function VersionRow({
               onRestore();
             }}
             className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-tertiary hover:text-foreground"
-            title="Restore this version"
-            aria-label="Restore this version"
+            title={t("restore")}
+            aria-label={t("restore")}
           >
             <svg
               className="h-3.5 w-3.5"
@@ -190,8 +192,8 @@ export function VersionRow({
               onDelete();
             }}
             className="rounded p-1 text-foreground-muted transition-colors hover:bg-destructive/10 hover:text-destructive"
-            title="Delete version"
-            aria-label="Delete version"
+            title={t("delete")}
+            aria-label={t("delete")}
           >
             <svg
               className="h-3.5 w-3.5"

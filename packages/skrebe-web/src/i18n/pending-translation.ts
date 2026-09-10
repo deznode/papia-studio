@@ -48,39 +48,20 @@
  * exemption left behind after its namespace is drafted fails the build rather
  * than quietly widening the gate.
  */
-export const PENDING_TRANSLATION_NAMESPACES = [
-  // Wave 2a (T-08). Five of its seven panel names — Issues, Proofread,
-  // History, Review Log, Translation Memory — are among the terms
-  // `term-glossary.md` is still waiting on a ruling for. Drafting them now
-  // would pre-empt that gate. Cleared by T-11.
-  "panels",
-  // Wave 2a (T-08). "Issue" itself is the term `term-glossary.md` calls the
-  // weakest of the twelve — no precedent, and every attested wordlist form
-  // means *trouble* rather than *finding*. Cleared by T-11.
-  "issues",
-  // Wave 2a (T-07). App chrome: nav labels, sidebar, user menu, and the
-  // cross-cutting `common` set. Cleared by T-11.
-  "common",
-  "appNav",
-  "sidebar",
-  "userMenu",
-  "header",
-  "home",
-  "startChooser",
-  "skrebe",
-  // Wave 2a (T-09). Editor writing surface.
-  "splitView",
-  "editorView",
-  "modeConvert",
-  "reviewLog",
-  "versionHistory",
-  "reviewEvent",
-  "translationMemory",
-  "editor",
-  // Server-rendered page metadata — never crosses the RSC boundary, so it is
-  // absent from APP_NAMESPACES, but it still needs a Kriolu value.
-  "skrebeMeta",
-] as const satisfies readonly string[];
+/**
+ * Empty, and that is the point.
+ *
+ * Wave 2a's nineteen namespaces were drafted by T-11 and removed from here in
+ * the same change — which is the contract above working as written: the
+ * register is the drafting task's definition of done, not a parking space.
+ * `messages-parity.test.ts` fails on a stale entry, so this list cannot be
+ * left populated after its copy lands.
+ *
+ * Waves 2b and 2c will repopulate it between their extraction and drafting
+ * halves, for the same reason and under the same rules.
+ */
+export const PENDING_TRANSLATION_NAMESPACES =
+  [] as const satisfies readonly string[];
 
 export type PendingNamespace = (typeof PENDING_TRANSLATION_NAMESPACES)[number];
 

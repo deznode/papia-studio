@@ -93,6 +93,41 @@ function* leaves(value, path = "") {
   }
 }
 
+/**
+ * ICU message syntax removed, with the prose left in place.
+ *
+ * `{count, plural, one {# entrada} other {# entrada}}` is not a sentence. Its
+ * argument names (`count`, `scope`) and category keywords (`plural`, `select`,
+ * `one`, `other`, `=0`) are identifiers from the ICU grammar, not Kriolu
+ * words, and linting them as prose produces findings on the literal string
+ * "count" — one `ALUPEC_ORTHO_C_HARD` per pluralised message, on every catalog
+ * that has one. Spec 070 T-10 converted six messages to ICU and waves 2b/2c
+ * add more, so this is a growing permanent tail, and a gate with known
+ * permanent noise is a gate people learn to skip (see the vocabulary note
+ * above, which exists for the same reason).
+ *
+ * Only the syntax is blanked. **Branch bodies are kept**, because the prose
+ * inside them is precisely what this gate exists to check — a misspelling in
+ * a plural branch must still fail. Simple placeholders are removed first so
+ * that a real word preceding one (`di {item}`) is not mistaken for an ICU
+ * category selector in the pass that follows.
+ */
+function stripIcuSyntax(text) {
+  const blank = (m) => " ".repeat(m.length);
+  return (
+    text
+      // `{item}`, `{query}`, `{model}` — simple argument interpolation.
+      .replace(/\{\s*\w+\s*\}/g, blank)
+      // `{count, plural,` / `{scope, select,` — the argument declaration head.
+      .replace(/\{\s*\w+\s*,\s*(?:plural|select|selectordinal)\s*,/g, blank)
+      // What still precedes a `{` is a category selector by ICU grammar:
+      // `one`, `other`, `=0`, or a `select` key such as `global`.
+      .replace(/(?:=\d+|[A-Za-z_]\w*)\s*(?=\{)/g, blank)
+      // Leftover braces and the plural `#` placeholder.
+      .replace(/[{}#]/g, " ")
+  );
+}
+
 // Read the locale list from the app's own routing config rather than globbing
 // the directory, so a stray file in messages/ is not mistaken for a locale.
 const routingSrc = readFileSync(
@@ -128,7 +163,7 @@ for (const locale of translated) {
     checked++;
     let findings;
     try {
-      findings = linter.lint(text, { userWords });
+      findings = linter.lint(stripIcuSyntax(text), { userWords });
     } catch (error) {
       fail(`linter threw on ${rel} → ${path}: ${error.message}`);
     }

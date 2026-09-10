@@ -220,7 +220,7 @@ Two caveats recorded rather than smoothed over:
 
 ---
 
-## Next
+## Next (superseded by T-11 below — kept for the record)
 
 **T-05's 12 rulings are the gate for everything remaining.** They unblock T-11 (draft
 `kea.json` for 2a), which empties the pending register, which unblocks T-13's review — and the
@@ -232,3 +232,312 @@ go. Whether that is wise depends on how long the register is allowed to grow: ev
 in it is a piece of `/kea` rendering key paths, and the branch cannot ship until it is empty.
 Two more waves of extraction before any drafting would put the entire app surface in that
 state at once.
+
+---
+
+## T-11 — drafting (2026-08-31)
+
+**259 English keys drafted into Kriolu across the 19 namespaces. The pending
+register is empty.** `/kea` no longer renders key paths anywhere on the app
+surface, which was the one thing the extraction half said must not ship.
+
+Every term came from `term-glossary.md` (SETTLED or RULED) or from the shipped,
+Joaquim-reviewed `kea.json`. **Nothing was sourced from the ALUPEC wordlist** —
+see Finding 8 for why that matters and where it is nevertheless worth checking.
+
+### Verification
+
+All fresh, after the final change:
+
+```
+npx tsc --noEmit                     clean
+pnpm lint                            exit 0   18 warnings, 0 errors (= pre-existing baseline)
+pnpm -r test                         exit 0   7 packages
+  skrebe-web   182 files / 1982 tests          (was 181 / 1978 — +1 file, +4 tests)
+pnpm build:web                       exit 0
+lint-message-catalogs                exit 0   346 strings, 0 errors, 3 advisory
+```
+
+The three advisory findings are all `ALUPEC_CALQUE_MAS` on `Mas` — the rule
+asking the drafter to confirm the sense. Confirmed: all three are "More"
+(`header.moreActions`, `panels.morePanels`, `panels.more`), which is `mas` per
+#189's resolved sense. The rule is behaving correctly and should not be
+silenced.
+
+**One `pnpm -r test` run reported `Failed` with 1982/1982 tests passing.** This
+is the teardown flake Waves 0 and 2a both recorded. Characterised rather than
+waved away: four consecutive re-runs of the skrebe-web suite, exit 0 every
+time, zero unhandled rejections. Not a regression from this work.
+
+### Findings
+
+#### 7. CLDR gives `kea` only the `other` plural category — and this found a real bug
+
+`new Intl.PluralRules("kea").select(1)` returns **`other`**, not `one`.
+Kabuverdianu has CLDR plural data and it is single-category, so **every `one {}`
+branch in `kea.json` is unreachable.**
+
+This independently confirms Joaquim's ruling 4 (plural-invariant nouns) from a
+direction the ruling did not rely on — but it also means the `other` branch is
+what renders at count 1, and one message had branches that genuinely differed.
+`translationMemory.clearMessage` carried English's "all # stored translations"
+into `other`, so a one-entry memory read **"Es ta apaga tudu 1 traduson"** —
+"deletes all 1 translation". Dropped `tudu`; the numeral carries the count, which
+is the ruling's own logic. Both branches are now identical, as they are
+everywhere else.
+
+**Waves 2b/2c must know this.** The `one` branch is dead in `kea`, so a
+divergence between branches is invisible to any test that only checks count 2.
+Caught here only because the ICU output was rendered under `kea` and read, which
+T-10's suite deliberately does not do (it asserts English).
+
+#### 8. Five drafted words have `confidence: 0` wordlist records, with no glossary or shipped-copy backing
+
+The AC "no string relies on a `confidence: 0` wordlist entry" was checked
+mechanically rather than asserted. Eleven drafted words coincide with
+confidence-0 records — but coincidence is not reliance, and the distinction
+decides whether this is a finding or noise:
+
+- **`abri`, `odja`, `sta`** — in the shipped, reviewed `kea.json` already
+  ("Abri menu", "Odja modi ki linter ta trabadja", "Inda ka sta prontu").
+- **`importa`** — Trap 5, RULED. **`problema`** — Tier 1 entry 8, RULED, and the
+  glossary explicitly says the ruling _supersedes_ the bad record rather than
+  inheriting from it. **`verdi`** — "Kabu Verdi", a proper noun.
+- **`eru`, `karega`, `dentu`, `fora`, `ultimu`** — **my drafting choices, with
+  neither glossary nor shipped-copy provenance.** These are the five to look at.
+
+None was chosen _because_ the wordlist listed it; the wordlist was not consulted,
+which is the AC's intent and what `term-glossary.md`'s Method section already
+concluded about that source. But five common words now sit in the catalog on my
+judgement alone, and that is exactly what the review gate is for.
+
+#### 9. `header.sourceView` is the raw-markdown view, not the English source pane
+
+"Source view" sits beside `splitView.source` ("Source", the English pane) and
+reads like the same object. It is not: it is the `</>` IDE-mode toggle
+(`Header.tsx:297` renders a `CodeXml` icon; the page comment at
+`editor/[id]/page.tsx:466` calls it "Source view (`</>` IDE-mode) state"), and it
+is only rendered for **monolingual** documents, where there is no English pane at
+all. Drafted as `Vista di kodigu`. Translating it as `Vista di ingles` would have
+been fluent, consistent with ruling 11, and wrong.
+
+#### 10. The ALUPEC gate was linting ICU syntax as prose
+
+`{count, plural, one {…} other {…}}` produced a finding on the literal string
+`"count"` — `ALUPEC_ORTHO_C_HARD`, "ALUPEC has no hard 'c'". Same for `scope`,
+`select`, and `query`. Seventeen of the twenty-four findings on the first run
+were ICU grammar, not copy.
+
+That is a growing permanent tail: T-10 converted six messages to ICU and 2b/2c
+add more. The gate's own docstring says why that matters — it is the argument
+`papia.vocabulary.txt` was created for ("a gate with permanent known noise is a
+gate people learn to skip"). But ICU keywords are not "words this project uses",
+and putting them in a vocabulary file would be a category error under ADR-0025.
+
+Fixed at the source instead: `stripIcuSyntax()` blanks placeholders, argument
+declarations, and category selectors **while keeping branch bodies**, because the
+prose inside a plural branch is exactly what the gate exists to check. Proven
+non-vacuous the same way T-05's fixture was — injecting `konsertu di coreção`
+_inside_ a plural branch still produces `ALUPEC_CHAR_CEDILLA` at error severity
+and exits 1. See Deviations.
+
+#### 11. `Ka atxa` trips the negation rule; `Ka ten` is what the reviewed catalog ships
+
+Six empty-state strings drafted as "Ka atxa ningun problema" raised
+`ALUPEC_NEGATION_KA_POS` ("`ka` should be followed by a verb or TMA marker") —
+the rule does not recognise `atxa` as a verb. Rewritten to `Ka ten ningun …`,
+which clears the warning _and_ matches shipped reviewed copy
+(`howItWorks.steps.check.noForbiddenChars`: "Ka ten letra proibidu"). The
+warning pointed at a weaker phrasing even though its stated reason was wrong.
+
+One genuine **error**-severity finding also landed here:
+`translationMemory.emptyBundleTitle` was "Nada di es dokumentu", and
+`ALUPEC_NEGATION_NPI` correctly requires `ka` in the same sentence as a bare
+`nada`. Now "Ka ten nada di es dokumentu".
+
+### Strings a reviewer should look at first
+
+Ranked by how much of the choice is mine rather than the glossary's:
+
+| String                                                           | Kriolu                           | Why it is on this list                                                                                                                              |
+| ---------------------------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `appNav.dashboard` / `dashboardBrand` / `editor.backToDashboard` | `Inisiu`                         | "Dashboard" has no glossary entry. `Painel prinsipal` was rejected because Trap 1 already spends `painel` on two senses and a third would be worse. |
+| `common.cancel`                                                  | `Kansela`                        | No precedent. Regular borrowing; `Dexa` was the alternative.                                                                                        |
+| `header.saved` / `unsavedChanges`                                | `Gardadu` / `Mudansa ka gardadu` | Bare status chip. Follows ruling 9's logic (adjectival participle, unattached) rather than `ta gardadu`, which Trap 2 bans outright.                |
+| `versionHistory.autoSave`                                        | `Garda otomatiku`                | Reads as "automatic save"; `Otomatiku` alone was shorter but drops what it labels.                                                                  |
+| `reviewLog.filters.generated`                                    | `Jeradu`                         | Plain `j` on the `koriji`/`sujiri`/`rejeita` pattern. Not attested.                                                                                 |
+| `translationMemory.scope`                                        | `Alkansi di memoria`             | "Scope" has no precedent; `Ambitu` was the alternative.                                                                                             |
+| `issues.dismiss` / `reviewEvent.dismissedRule`                   | `Ignora` / `Ignoradu`            | Chosen for consistency across the pair; `Diskarta` was the alternative.                                                                             |
+| `editor.tmPaused`                                                | `Memoria paradu`                 | Compressed from "TM paused" to fit a chip.                                                                                                          |
+| `issues.documentScope`                                           | `Dok`                            | An abbreviation invented here, mirroring English "Doc".                                                                                             |
+| `home.clearSearch`, `translationMemory.clearSearch`              | `Limpa djobe`                    | `djobe` is the settled verb "look up"; using it as a noun is my extension.                                                                          |
+
+### Dialect check
+
+No string was rephrased to avoid a dialect-marked form, because none needed it:
+every Tier-1 and Tier-2 term was already vetted neutral by Joaquim on
+2026-08-27, and the drafting stayed inside that vocabulary. The words carrying
+dialect risk are the ten in the table above — flagged for provenance, which is
+the same review pass. **This is a claim, not a measurement**; the linter has no
+dialect check and I have no way to verify it.
+
+### What is NOT done
+
+- **T-13 (native-speaker review) — the merge gate.** Untouched. This branch does
+  not merge on drafted copy.
+- **Text expansion is asserted, not seen.** `kea-app-surface.test.tsx` pins the
+  five visible mobile-tab labels at or under the longest English label
+  (`Dictionary`, 10 chars), and `PanelIconStrip`'s tooltips are absolutely
+  positioned so they cannot push layout. **Nobody has looked at `/kea` in a
+  browser at 375px.** The AC asks for a check in the layouts with the least
+  slack; what shipped is a length budget standing in for that check.
+- **`panels.reasons.reviewlog`** — Wave 2a's Finding 3 established this string
+  can never render. It has been translated anyway (`Sigi mudansa aseitadu`),
+  because deleting shipped copy is still a product decision. Keep-or-drop
+  remains a call for Joaquim.
+
+---
+
+## Confessions — T-11
+
+### T-11: Draft `kea.json` for Wave 2a
+
+- **Shortcuts**: The text-expansion AC was satisfied with a character-count
+  assertion instead of a rendered check at 375px. It is the right _guard_ — it
+  fails if a future edit lengthens a tab label — but it is not the thing the AC
+  asked for, and a character budget is a poor proxy for rendered width in a
+  proportional font.
+- **Assumptions**: That `Inisiu` reads as "Dashboard" to a Kriolu speaker. It is
+  derived from Portuguese _início_ and means "start", which is what the route
+  is, but "Dashboard" is not "Home" and I chose to translate the function rather
+  than the word. That is a product decision I made silently while drafting.
+- **Assumptions**: That plural-invariance is safe to apply to _every_ count
+  message, not just the "2 proposta" case ruling 4 named. CLDR agrees (Finding 7),
+  so the categories are unreachable anyway — but the ruling covered one noun and
+  I generalised it to eleven.
+- **Uncertainties**: Five words (`eru`, `karega`, `dentu`, `fora`, `ultimu`) have
+  no provenance beyond my judgement and carry bad wordlist records. See Finding 8.
+- **Uncertainties**: `Ka ta pode disfazedu.` is used verbatim in all four
+  destructive dialogs that Wave 2a owns, per ruling 1. The other four in the
+  Tier-1 entry-12 table live in Waves 2b/2c, so the "user meets this sentence
+  eight times, identically" property is only half-established and cannot be
+  verified until 2c lands.
+- **Uncertainties**: `Intl.RelativeTimeFormat("kea")` — Wave 2a flagged this as
+  unverified and it stays unverified. I checked plural data, not relative-time
+  data, and no test asserts Kriolu relative time.
+- **Deviations**: Three, all outside T-11's declared `Files: messages/kea.json`.
+  1. **`scripts/lint-message-catalogs.mjs`** — added `stripIcuSyntax()`. Finding
+     10 has the reasoning. This touches T-03's shipped gate, and it is the
+     deviation most worth a second opinion, because a stripper that removed too
+     much would silently blind the gate. Mitigated by re-running T-05's
+     non-vacuity proof with the violation placed _inside_ a plural branch.
+  2. **`messages/papia.vocabulary.txt`** — added `Cmd` and `Ctrl`. These are
+     literal key names in shortcut hints, not ICU syntax, so they belong here
+     rather than in the stripper — same class as `Code` and `CLI` already listed.
+  3. **`src/__tests__/kea-app-surface.test.tsx`** — new. This closes T-12's AC
+     that was recorded as _blocked, not deferred_ ("at least one 2a component
+     rendered under `kea` asserting Kriolu output"). T-11 removes the blocker by
+     construction, and leaving it unwritten would mean nothing proves the 259
+     strings are reachable — FR-006 put that AC there precisely so "a wave cannot
+     pass with a catalog that is never read". Proven non-vacuous: deleting
+     `panels` from `kea.json` fails 3 of its 4 tests with exactly the
+     `["panels.toggleProofread", "panels.toggle", …]` output
+     `pending-translation.ts` measured.
+
+---
+
+## Next
+
+**T-13 is the merge gate and it is Joaquim's.** Review the `kea.json` diff as one
+artifact; the "Strings a reviewer should look at first" table above is ordered to
+be read top-down if the whole diff is too much in one sitting. Record the
+revision count in this file when it closes — Wave 1's rate was 22 of 85, and 259
+strings drafted against a glossary that did not exist then should produce a
+different number.
+
+Waves 2b (T-14 → T-16) and 2c (T-17 → T-18) are unblocked and unchanged. Their
+extraction halves will repopulate `pending-translation.ts`; Finding 7 is the one
+thing they must read before drafting.
+
+---
+
+## Browser verification — `/kea` at 375px and 1440px (2026-08-31)
+
+Run because the text-expansion AC asks for a check in the layouts with the least
+slack, and a character budget is not that check. Dev server at `localhost:3001`,
+Chromium via `playwright-cli`, a real monolingual document created through the
+Kriolu start chooser.
+
+### The AC is met, and now measured rather than inferred
+
+`MobileTabBar` tab widths at 375×812, same document under both locales:
+
+| Tab |           English |            Kriolu |          |
+| --- | ----------------: | ----------------: | -------- |
+| 1   |  `Proofread` 47px |     `Reviza` 44px | narrower |
+| 2   |     `Issues` 44px |   `Problema` 45px | +1px     |
+| 3   |   `Glossary` 44px |   `Glosariu` 44px | equal    |
+| 4   | `Dictionary` 49px | `Disionariu` 48px | narrower |
+| 5   |       `More` 44px |        `Mas` 44px | equal    |
+|     |         **228px** |         **225px** |          |
+
+No overflow on any tab (`scrollWidth === clientWidth` throughout), every tab at
+or above the 44px tap target. **Kriolu did not expand — it contracted.** No
+string needed shortening, which is the outcome the AC hoped for but could not
+have established from a length budget.
+
+`BottomSheet` header renders `Disionariu` with room to spare. `PanelIconStrip`
+at 1440px resolves all seven labels, including the two long ones
+(`Registu di koreson`, `Memoria di traduson`) — its labels are absolutely-
+positioned hover tooltips, so they cannot push layout regardless.
+
+### Finding 12 — zero `MISSING_MESSAGE`, in either locale
+
+The strongest available evidence that the pending register is genuinely empty:
+the console shows **0** `MISSING_MESSAGE` entries under `kea` across the start
+chooser, editor, mobile tab bar, bottom sheet, and docked panel strip. The
+failure this wave was not allowed to ship is closed, observed rather than
+argued.
+
+### Finding 13 — `ReviewEventRow` floods the console with `IntlError`, in both locales
+
+**New, and not from T-11.** Opening the editor produces ~180–195 console errors:
+
+```
+IntlError: ENVIRONMENT_FALLBACK: The `now` parameter wasn't provided to
+`relativeTime` and there is no global default configured, therefore the current
+time will be used as a fallback.
+    at ReviewEventRow (…)
+```
+
+Counted under **English** too (183 errors, 2830 log lines), so it is
+locale-independent: it comes from T-09's replacement of the hand-built suffix
+table with `Intl.RelativeTimeFormat` (Wave 2a Finding 6), not from this
+catalog. It is a real defect — next-intl wants either a `now` prop or a
+`getMessages`-level default — and it went unseen for a week because Wave 2a's
+verification was tests and builds, with nobody opening the app. Worth its own
+fix; it is not T-11's to make.
+
+### Finding 14 — the two English islands seen on screen are correctly scoped, not misses
+
+Checked rather than assumed, since either could have been an extraction gap:
+
+- `Proofread ▾` in the editor header → `src/components/proofread/ProofreadToolbar.tsx:68`, which is **T-15's declared `Files: proofread/*`** (Wave 2b).
+- "Browser storage — saved to this device" and "Show archived" on the chooser, plus the Dictionary sheet body → `src/components/storage/StorageBar.tsx` and `WordListPanel.tsx`, **T-17's `storage/*`** (2c) and T-15's (2b).
+
+The wave boundary holds exactly where the plan drew it.
+
+### Finding 15 — a pre-existing layout bug, unrelated to locale
+
+The account avatar overlaps the first `MobileTabBar` tab at 375px, partly
+obscuring its label. **Present identically under English**, so it is not a
+text-expansion consequence and not this spec's to fix — but it is now on record,
+because the Kriolu screenshot is the first place anyone would have noticed it and
+the natural reading would be to blame the translation.
+
+### Housekeeping
+
+`next dev` generated `packages/skrebe-web/AGENTS.md` and `CLAUDE.md` as a side
+effect of this run. They are untracked and **not part of T-11**; their own text
+says deleting them only re-creates them. Left in place for a deliberate decision
+rather than swept into this change.

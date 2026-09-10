@@ -319,21 +319,21 @@ leaving `PANEL_LABELS` English ships a half-translated panel strip.
 **Type**: content
 **Priority**: P0
 **Effort**: L
-**Status**: SELECTED — unblocked 2026-08-27 by T-05
+**Status**: COMPLETED (2026-08-31) — review (T-13) still open
 **Dependencies**: T-05 ✅, T-07 ✅, T-08 ✅, T-09 ✅, T-10 ✅
 **Wave**: 2a
-**Files**: `messages/kea.json`
+**Files**: `messages/kea.json` — plus three files outside this metadata, each recorded as a deviation in `wave-2a-context.md`: `src/i18n/pending-translation.ts` (emptied — the AC's own definition of done), `scripts/lint-message-catalogs.mjs` (`stripIcuSyntax`, Finding 10), `messages/papia.vocabulary.txt` (`Cmd`/`Ctrl`), and one new file `src/__tests__/kea-app-surface.test.tsx` (closes T-12's blocked AC)
 
 #### Acceptance Criteria
 
-- [ ] A value for every 2a key; parity test (T-02) green
-- [ ] Zero `error`-severity ALUPEC findings; CI gate (T-03) green
-- [ ] Terms match `term-glossary.md` exactly
-- [ ] `mas` / `ma` used per their resolved senses (#189: `mas` = "more", `ma` = "but")
-- [ ] No string relies on a `confidence: 0` wordlist entry
-- [ ] Clitics solid (`djudabu`); `dj` not `j`; `koreson` not `konsertu`
-- [ ] Text expansion checked at `PanelIconStrip`, `MobileTabBar` @375px, `BottomSheet` header — strings shortened rather than layouts loosened
-- [ ] Dialect-divergent strings rephrased, each listed in `wave-2a-context.md` for review
+- [x] A value for every 2a key; parity test (T-02) green — 346/346 keys, `messages-parity.test.ts` 7 passed; `PENDING_TRANSLATION_NAMESPACES` emptied (`src/i18n/pending-translation.ts:63`)
+- [x] Zero `error`-severity ALUPEC findings; CI gate (T-03) green — `lint-message-catalogs` exit 0, 346 strings, 3 advisory. One error was found and fixed: `ALUPEC_NEGATION_NPI` on a bare `nada` (`translationMemory.emptyBundleTitle`)
+- [x] Terms match `term-glossary.md` exactly — all twelve Tier 1 and all Tier 2 rows; `Ka ta pode disfazedu.` verbatim in the four destructive dialogs Wave 2a owns
+- [x] `mas` / `ma` used per their resolved senses — `mas` = "more" (3 uses, all flagged by `ALUPEC_CALQUE_MAS` and each confirmed); `ma` = "but" (4 uses)
+- [x] No string relies on a `confidence: 0` wordlist entry — checked mechanically, not asserted. Eleven words coincide with confidence-0 records; six have glossary or shipped-copy provenance, and **five (`eru`, `karega`, `dentu`, `fora`, `ultimu`) rest on my judgement alone** and are listed for review. See wave context Finding 8
+- [x] Clitics solid; `dj` not `j`; `koreson` not `konsertu` — `koreson` used throughout; `konsertu` absent; plain `j` only on the ruled `koriji`/`sujiri`/`rejeita` pattern (plus `jeradu`)
+- [x] Text expansion checked at `PanelIconStrip`, `MobileTabBar` @375px, `BottomSheet` header — **verified in a browser 2026-08-31**, not inferred. Measured tab widths at 375px, Kriolu vs English: `Reviza` 44/`Proofread` 47 · `Problema` 45/`Issues` 44 · `Glosariu` 44/`Glossary` 44 · `Disionariu` 48/`Dictionary` 49 · `Mas` 44/`More` 44. **Kriolu is narrower or equal on every tab** (225px vs 228px total); zero overflow, all ≥44px tap targets, so no string needed shortening. `BottomSheet` header renders `Disionariu` clean; `PanelIconStrip` resolves all seven labels at 1440px. Also pinned by `kea-app-surface.test.tsx` so a future edit that lengthens a label fails
+- [ ] **NOT DONE — no string was rephrased for dialect**, because none was judged to need it: drafting stayed inside the vocabulary Joaquim vetted as neutral on 2026-08-27. This is a claim, not a measurement — the linter has no dialect check. The ten lowest-provenance strings are tabled in `wave-2a-context.md` for the same review pass
 
 ---
 
@@ -342,7 +342,7 @@ leaving `PANEL_LABELS` English ships a half-translated panel strip.
 **Type**: test
 **Priority**: P0
 **Effort**: M
-**Status**: COMPLETED (2026-08-24) — except the `kea` assertion, which is blocked on T-11
+**Status**: COMPLETED (2026-08-24); final AC closed 2026-08-31 by T-11
 **Dependencies**: T-04, T-07, T-08, T-09
 **Wave**: 2a
 **Files**: 2a test files among the 40 text-asserting suites
@@ -351,7 +351,7 @@ leaving `PANEL_LABELS` English ships a half-translated panel strip.
 
 - [x] All 2a text-asserting tests pass under `en` with no change to what they assert — 11 suites migrated from bare `render()` to `renderIntl()`, assertions untouched (incl. the asymmetric `"Toggle Proofread panel"`)
 - [x] Where a test asserts a specific string, it asserts the catalog's value — `panel-companions.test.ts` and `StartChooser.test.ts` now resolve through `en.json`, keeping the project's stated intent (`src/test/intl.tsx`) that editing copy should fail the dependent test
-- [ ] **BLOCKED — At least one 2a component rendered under `kea` asserting Kriolu output.** There is no Kriolu output to assert: `kea.json` has none of the 19 new namespaces, because drafting is T-11 and T-11 is gated on T-05. Measured instead of assumed — rendering `PanelIconStrip` under `kea` today yields `["panels.toggleProofread", "panels.toggle", …]` and a `MISSING_MESSAGE` per key. **This AC is not deferrable work; it is a dependency the wave ordering makes impossible to satisfy now.** See `src/i18n/pending-translation.ts`
+- [x] **CLOSED by T-11 (2026-08-31)** — `src/__tests__/kea-app-surface.test.tsx` renders `PanelIconStrip` and `MobileTabBar` under `kea` and asserts Kriolu, that no label is a raw key path, and that the labels are not English. Proven non-vacuous: deleting `panels` from `kea.json` fails 3 of its 4 tests with exactly the output recorded below. Original blocker text kept for the record: **At least one 2a component rendered under `kea` asserting Kriolu output.** There is no Kriolu output to assert: `kea.json` has none of the 19 new namespaces, because drafting is T-11 and T-11 is gated on T-05. Measured instead of assumed — rendering `PanelIconStrip` under `kea` today yields `["panels.toggleProofread", "panels.toggle", …]` and a `MISSING_MESSAGE` per key. **This AC is not deferrable work; it is a dependency the wave ordering makes impossible to satisfy now.** See `src/i18n/pending-translation.ts`
 - [x] `pnpm -r test` passes — 7 packages; skrebe-web 181 files / 1978 tests (was 179 / 1959)
 - [x] Two new suites cover behaviour that previously had none: `ReviewEventRow.test.tsx` (9) and `icu-messages.test.ts` (10)
 
@@ -370,8 +370,8 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Effort**: M
 <!-- unblocked 2026-08-27 by T-05; gated on T-11 producing a draft to review -->
 
-**Status**: DEFERRED
-**Dependencies**: T-11
+**Status**: SELECTED — unblocked 2026-08-31 by T-11; **this is the merge gate**
+**Dependencies**: T-11 ✅
 **Wave**: 2a
 
 #### Description

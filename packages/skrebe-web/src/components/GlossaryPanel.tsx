@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 import type { GlossaryEntry, GlossaryPolicy } from "@papia/text-core";
 import type {
@@ -77,6 +78,7 @@ export function GlossaryPanel({
   isSplitOpen,
   onToggleSplit,
 }: GlossaryPanelProps) {
+  const tPanels = useTranslations("panels");
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [presetOverridePrompt, setPresetOverridePrompt] = useState<{
     entry: GlossaryEntry;
@@ -119,7 +121,7 @@ export function GlossaryPanel({
     >
       {/* Header — hidden when embedded (BottomSheet provides title + actions) */}
       {!embedded && (
-        <PanelHeader title="Glossary" count={glossary.length}>
+        <PanelHeader title={tPanels("glossary")} count={glossary.length}>
           {canSplit && onToggleSplit && (
             <PanelSplitButton
               isActive={!!isSplitOpen}
@@ -129,7 +131,10 @@ export function GlossaryPanel({
           <PanelIconButton onClick={onAdd} label="Add glossary entry">
             <Plus className="h-4 w-4" aria-hidden="true" />
           </PanelIconButton>
-          <PanelCloseButton onClick={onToggleExpanded} />
+          <PanelCloseButton
+            onClick={onToggleExpanded}
+            label={tPanels("collapse", { panel: tPanels("glossary") })}
+          />
         </PanelHeader>
       )}
 

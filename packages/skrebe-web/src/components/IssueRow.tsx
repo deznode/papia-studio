@@ -110,7 +110,9 @@ export function IssueRow({
         {/* Severity shape: circle=error, triangle=warning, square=info */}
         <div
           className="mt-0.5 shrink-0"
-          aria-label={`${annotation.severity} severity`}
+          aria-label={t("severityLabel", {
+            severity: annotation.severity ?? "info",
+          })}
         >
           <SeverityIcon severity={annotation.severity} />
         </div>
@@ -260,7 +262,7 @@ export function IssueRow({
           </p>
           {candidates.length > 0 ? (
             <p className="px-1 pt-1 pb-0.5 text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
-              Suggestions
+              {t("suggestions")}
             </p>
           ) : null}
           {candidates.map((candidate, i) => (
@@ -284,14 +286,12 @@ export function IssueRow({
                     void navigator.clipboard
                       .writeText(candidate.text)
                       .then(() => {
-                        toast.success(
-                          `Copied "${candidate.text}" — paste where needed`
-                        );
+                        toast.success(t("copied", { text: candidate.text }));
                       });
                   }}
                   className="shrink-0 rounded px-2 py-0.5 text-[10px] font-medium text-foreground-muted transition-colors hover:bg-background-tertiary"
                 >
-                  Copy
+                  {t("copy")}
                 </button>
               ) : (
                 onApplyCandidate && (
@@ -303,7 +303,7 @@ export function IssueRow({
                     }}
                     className="shrink-0 rounded px-2 py-0.5 text-[10px] font-medium text-primary transition-colors hover:bg-primary/10"
                   >
-                    Apply
+                    {t("apply")}
                   </button>
                 )
               )}
@@ -320,7 +320,7 @@ export function IssueRow({
               }}
               className="mt-1 w-full rounded py-1.5 text-center text-[11px] font-medium text-primary transition-colors hover:bg-primary/10"
             >
-              Get AI suggestions
+              {t("getAiSuggestions")}
             </button>
           )}
 
@@ -343,7 +343,7 @@ export function IssueRow({
                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                 />
               </svg>
-              Loading suggestions…
+              {t("loadingSuggestions")}
             </div>
           )}
         </div>

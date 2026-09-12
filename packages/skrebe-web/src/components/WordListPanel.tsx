@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import type { UserWord, WordCorrection } from "@/lib/storage/db";
 import type { Dialect, DictEntry } from "@papia/text-core";
 import { createDefaultRegistry } from "@papia/text-core";
@@ -79,6 +80,7 @@ export function WordListPanel({
   isSplitOpen,
   onToggleSplit,
 }: WordListPanelProps) {
+  const tPanels = useTranslations("panels");
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<PanelTab>("my-words");
   const [searchQuery, setSearchQuery] = useState("");
@@ -137,7 +139,7 @@ export function WordListPanel({
     >
       {/* Header — hidden when embedded (BottomSheet provides title + actions) */}
       {!embedded && (
-        <PanelHeader title="Dictionary" count={words.length}>
+        <PanelHeader title={tPanels("wordlist")} count={words.length}>
           {canSplit && onToggleSplit && (
             <PanelSplitButton
               isActive={!!isSplitOpen}
@@ -147,7 +149,10 @@ export function WordListPanel({
           <PanelIconButton onClick={onAdd} label="Add word (Cmd+K)">
             <Plus className="h-4 w-4" aria-hidden="true" />
           </PanelIconButton>
-          <PanelCloseButton onClick={onToggleExpanded} />
+          <PanelCloseButton
+            onClick={onToggleExpanded}
+            label={tPanels("collapse", { panel: tPanels("wordlist") })}
+          />
         </PanelHeader>
       )}
 

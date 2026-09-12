@@ -3619,7 +3619,7 @@ export default function EditorPage() {
             <BottomSheet
               open={isTMExpanded}
               onClose={toggleTMPanel}
-              title={`Translation Memory${tmCount > 0 ? ` · ${tmCount}` : ""}`}
+              title={`${tPanels("tm")}${tmCount > 0 ? ` · ${tmCount}` : ""}`}
             >
               <TranslationMemoryPanel
                 entries={tmEntries}

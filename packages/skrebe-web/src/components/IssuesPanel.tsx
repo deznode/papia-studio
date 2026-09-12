@@ -162,7 +162,10 @@ export function IssuesPanel({
               onClick={onToggleSplit}
             />
           )}
-          <PanelCloseButton onClick={onToggleExpanded} />
+          <PanelCloseButton
+            onClick={onToggleExpanded}
+            label={tPanels("collapse", { panel: tPanels("issues") })}
+          />
         </PanelHeader>
       )}
 
@@ -245,9 +248,12 @@ export function IssuesPanel({
 
       {/* Footer */}
       <PanelFooter
-        label={`${filteredAnnotations.length} of ${annotations.length} issues`}
+        label={t("footerCount", {
+          filtered: filteredAnnotations.length,
+          total: annotations.length,
+        })}
       >
-        {!embedded && <PanelKbdHint keys="F8" action="next" />}
+        {!embedded && <PanelKbdHint keys="F8" action={t("nextHint")} />}
       </PanelFooter>
     </Wrapper>
   );

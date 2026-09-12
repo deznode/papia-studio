@@ -99,7 +99,10 @@ export function VersionHistoryPanel({
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
             </PanelIconButton>
-            <PanelCloseButton onClick={onToggleExpanded} />
+            <PanelCloseButton
+              onClick={onToggleExpanded}
+              label={tPanels("collapse", { panel: tPanels("history") })}
+            />
           </PanelHeader>
         )}
 
@@ -138,11 +141,13 @@ export function VersionHistoryPanel({
                 {t("empty")}
               </p>
               <p className="mt-1 text-[11px] text-foreground-faint">
-                Press{" "}
-                <kbd className="rounded border border-border bg-background-tertiary px-1 py-0.5 text-[9px]">
-                  &#8984;S
-                </kbd>{" "}
-                to save a version
+                {t.rich("emptyHint", {
+                  kbd: (chunks) => (
+                    <kbd className="rounded border border-border bg-background-tertiary px-1 py-0.5 text-[9px]">
+                      {chunks}
+                    </kbd>
+                  ),
+                })}
               </p>
             </div>
           ) : (
@@ -166,7 +171,9 @@ export function VersionHistoryPanel({
 
         {/* Footer */}
         <PanelFooter label={t("versionCount", { count: versions.length })}>
-          {!embedded && <PanelKbdHint keys="⌘⇧H" action="toggle" />}
+          {!embedded && (
+            <PanelKbdHint keys="⌘⇧H" action={tPanels("toggleHint")} />
+          )}
         </PanelFooter>
       </Wrapper>
 
@@ -231,7 +238,9 @@ function DeleteVersionDialog({
 
       {/* Dialog card */}
       <div className="relative w-96 max-w-[90vw] rounded-lg border border-border bg-background p-6 shadow-xl">
-        <h3 className="text-sm font-bold text-foreground">Delete Version?</h3>
+        <h3 className="text-sm font-bold text-foreground">
+          {t("deleteTitle")}
+        </h3>
 
         <div className="mt-3 space-y-2">
           <div className="flex items-center gap-2">

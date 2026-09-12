@@ -330,7 +330,7 @@ export function SplitView({
             title={t("addSourcePane")}
           >
             <span aria-hidden="true">+</span>
-            <span>Add English source</span>
+            <span>{t("addSourceLabel")}</span>
           </button>
         )}
         {targetHeaderActions}
@@ -354,7 +354,7 @@ export function SplitView({
           title={t("addTargetPane")}
         >
           <span aria-hidden="true">+</span>
-          <span>Add Kriolu translation</span>
+          <span>{t("addTargetLabel")}</span>
         </button>
       )}
     </div>

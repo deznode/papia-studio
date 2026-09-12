@@ -81,13 +81,21 @@ export function PanelIconButton({
   );
 }
 
-/** The collapse affordance every panel header ends with. */
+/**
+ * The collapse affordance every panel header ends with.
+ *
+ * `label` is **required**. It used to default to the English literal
+ * "Collapse panel", which `PanelIconButton` puts on both `title` and
+ * `aria-label` — so five of seven call sites silently shipped an English
+ * tooltip and accessible name to every locale. A required prop turns that
+ * into a compile error instead of a rendering defect.
+ */
 export function PanelCloseButton({
   onClick,
-  label = "Collapse panel",
+  label,
 }: {
   onClick: () => void;
-  label?: string;
+  label: string;
 }) {
   return (
     <PanelIconButton onClick={onClick} label={label}>

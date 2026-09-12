@@ -350,6 +350,15 @@ which clears the warning _and_ matches shipped reviewed copy
 (`howItWorks.steps.check.noForbiddenChars`: "Ka ten letra proibidu"). The
 warning pointed at a weaker phrasing even though its stated reason was wrong.
 
+> **Correction, 2026-09-12.** The determiner in those six strings was drafted
+> `ningun` and shipped that way in T-11. Joaquim ruled `ninhun`, and the
+> catalog now reads `Ka ten ninhun …`. The drafted spelling was invisible to
+> the very rule this section is about: `STRICT_NPI` holds `ningen`, `nada` and
+> `ninhun`, so `Ten ningun problema` (no `ka`) linted clean, while
+> `Ten ninhun problema` now raises `ALUPEC_NEGATION_NPI` at error severity.
+> Note `ningen` (nobody, pronoun) and `ninhun` (no/none, determiner) are
+> different words. See `wave-2a-extraction-gap.md`, decision 2.
+
 One genuine **error**-severity finding also landed here:
 `translationMemory.emptyBundleTitle` was "Nada di es dokumentu", and
 `ALUPEC_NEGATION_NPI` correctly requires `ka` in the same sentence as a bare

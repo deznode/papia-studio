@@ -394,7 +394,7 @@ function OverflowMenu({
                 }}
                 className={variantButtonClass(variant === "Sotavento")}
               >
-                Sotavento
+                {t("sotavento")}
               </button>
               <button
                 onClick={() => {
@@ -403,7 +403,7 @@ function OverflowMenu({
                 }}
                 className={variantButtonClass(variant === "Barlavento")}
               >
-                Barlavento
+                {t("barlavento")}
               </button>
             </div>
           </div>
@@ -764,13 +764,13 @@ export function Header({
             onClick={() => onVariantChange("Sotavento")}
             className={variantButtonClass(variant === "Sotavento")}
           >
-            Sotavento
+            {t("sotavento")}
           </button>
           <button
             onClick={() => onVariantChange("Barlavento")}
             className={variantButtonClass(variant === "Barlavento")}
           >
-            Barlavento
+            {t("barlavento")}
           </button>
         </div>
       </div>
@@ -807,7 +807,7 @@ export function Header({
                     d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
                   />
                 </svg>
-                Check my Kriolu
+                {t("checkMyKriolu")}
                 {checkSummary && checkSummary.total > 0 && (
                   <CheckSummaryBadge summary={checkSummary} />
                 )}

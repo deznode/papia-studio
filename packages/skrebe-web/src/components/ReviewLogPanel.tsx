@@ -95,7 +95,10 @@ export function ReviewLogPanel({
               onClick={onToggleSplit}
             />
           )}
-          <PanelCloseButton onClick={onToggleExpanded} />
+          <PanelCloseButton
+            onClick={onToggleExpanded}
+            label={tPanels("collapse", { panel: tPanels("reviewlog") })}
+          />
         </PanelHeader>
       )}
 
@@ -168,7 +171,9 @@ export function ReviewLogPanel({
 
       {/* Footer */}
       <PanelFooter label={t("eventCount", { count: events.length })}>
-        {!embedded && <PanelKbdHint keys="⌘⇧R" action="toggle" />}
+        {!embedded && (
+          <PanelKbdHint keys="⌘⇧R" action={tPanels("toggleHint")} />
+        )}
       </PanelFooter>
     </Wrapper>
   );

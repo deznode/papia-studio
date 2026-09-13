@@ -374,6 +374,13 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Dependencies**: T-11 ✅
 **Wave**: 2a
 
+> **2026-09-13 — the extraction gap that surfaced after T-11 is closed.**
+> `wave-2a-extraction-gap.md` records slices 1–7, verified in Chromium under
+> `/kea`, 0 console errors, both review stages closed. Read its
+> "Drafts … that want a ruling" table before the diff. Two rows bind other
+> work: `glossaryPolicy.*` (`Meste` / `Debe` / `Ka uza` / `Prifiri`, which
+> Wave 2b's `SegmentedPolicy` inherits) and `purmeru` vs the shipped `primeru`.
+
 #### Description
 
 **Merge gate.** Wave 2a does not merge on drafted copy.
@@ -418,6 +425,12 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Dependencies**: T-14
 **Wave**: 2b
 **Files**: `proofread/*`, `proofread/mobile/*`, `Dictionary/WordEntryModal.tsx`, `Dictionary/GlossaryEntryModal.tsx`, `GlossaryPanel.tsx`, `WordListPanel.tsx`, `AlternativesPopover.tsx`, `AnnotationTooltip.tsx`, `InlineDiff.tsx`
+
+> **Moved into Wave 2a, 2026-09-13 (ruling):** `GlossaryPanel.tsx`, `WordListPanel.tsx` and the
+> CodeMirror tooltip labels in `AnnotationTooltip.tsx` (`createTooltipDOM`) are extracted and drafted.
+> What is left for this task in those files: `POS_LABELS` (T-14's `dictionary-constants.ts` split),
+> `formatRuleName`, and the dead `AnnotationTooltip` React component, which was left as-is by ruling. The new
+> `glossaryPolicy` namespace exists for `SegmentedPolicy` to reuse, not to redefine.
 
 #### Acceptance Criteria
 

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import type { Version } from "@papia/text-core";
+import { useLocaleFormat } from "@/hooks/useLocaleFormat";
 import type { DiffSegment } from "@papia/skrebe-editor";
 import { Plus } from "lucide-react";
 import { VersionRow } from "./VersionRow";
@@ -214,6 +215,7 @@ function DeleteVersionDialog({
 }) {
   const t = useTranslations("versionHistory");
   const tCommon = useTranslations("common");
+  const format = useLocaleFormat();
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -226,7 +228,10 @@ function DeleteVersionDialog({
   }, [onCancel]);
 
   const label = version.message ?? t("autoSave");
-  const timestamp = new Date(version.timestamp).toLocaleString();
+  const timestamp = format.dateTime(version.timestamp, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">

@@ -66,6 +66,9 @@ export const APP_NAMESPACES = [
   "userMenu", // UserMenu
   "panels", // PanelIconStrip, MobileTabBar, OpenBesideChooser, PanelDock, PanelSplitButton
   "issues", // IssuesPanel, IssueRow
+  "glossaryPanel", // GlossaryPanel
+  "glossaryPolicy", // GlossaryPanel policy chips (Wave 2b composers reuse it)
+  "wordListPanel", // WordListPanel
 ] as const satisfies readonly Namespace[];
 
 /**

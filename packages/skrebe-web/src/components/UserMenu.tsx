@@ -80,23 +80,27 @@ export function QuotaBadge({
 }: {
   isAuthenticated: boolean;
 }): ReactNode {
+  const t = useTranslations("userMenu");
   const quota = useQuota();
   const [byok] = useState(() => hasAnyApiKey());
 
   if (byok) {
     return (
-      <span className="text-[9px] text-success tabular-nums">Unlimited</span>
+      <span className="text-[9px] text-success tabular-nums">
+        {t("quotaUnlimited")}
+      </span>
     );
   }
 
   if (!quota) return null;
 
-  const used = quota.limit - quota.remaining;
-  const period = isAuthenticated ? "today" : "this hour";
-
   return (
     <span className="text-[9px] text-foreground-faint tabular-nums">
-      {used}/{quota.limit} {period}
+      {t("quotaUsage", {
+        used: quota.limit - quota.remaining,
+        limit: quota.limit,
+        period: isAuthenticated ? "day" : "hour",
+      })}
     </span>
   );
 }

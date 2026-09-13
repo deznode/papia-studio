@@ -15,6 +15,7 @@ import {
   startCopyKeyForMode,
 } from "@/components/StartChooser";
 import { useStorageMode } from "@/components/storage/StorageModeProvider";
+import { useLocaleFormat } from "@/hooks/useLocaleFormat";
 
 /**
  * Spec 050 refactor / W1 — audit-E5: small mode chip on each draft
@@ -77,6 +78,7 @@ export function Home({
   const t = useTranslations("home");
   const tCommon = useTranslations("common");
   const tStart = useTranslations("startChooser");
+  const format = useLocaleFormat();
   const [searchQuery, setSearchQuery] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [chooserOpen, setChooserOpen] = useState(false);
@@ -204,14 +206,16 @@ export function Home({
                       d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
                     />
                   </svg>
-                  {new Date(bundle.updatedAt).toLocaleDateString(undefined, {
+                  {format.dateTime(bundle.updatedAt, {
                     month: "short",
                     day: "numeric",
                     year: "numeric",
                   })}
                 </div>
                 <div className="rounded border border-border bg-background px-2 py-0.5 text-[10px] font-bold tracking-tighter text-foreground-faint uppercase">
-                  {bundle.sourcePreview?.length || 0} chars
+                  {tCommon("charCount", {
+                    count: bundle.sourcePreview?.length || 0,
+                  })}
                 </div>
               </div>
             </div>

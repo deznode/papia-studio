@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReviewEvent } from "@papia/text-core";
-import { useTranslations, useFormatter } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useLocaleFormat } from "@/hooks/useLocaleFormat";
 
 interface ReviewEventRowProps {
   event: ReviewEvent;
@@ -96,7 +97,7 @@ function getSecondaryDetail(event: ReviewEvent): string | null {
 
 export function ReviewEventRow({ event }: ReviewEventRowProps) {
   const t = useTranslations("reviewEvent");
-  const format = useFormatter();
+  const format = useLocaleFormat();
   const secondaryDetail = getSecondaryDetail(event);
   // `segmentId` on a review-correction event is a `paragraphId`, not a real
   // `Segment.id` — never render it through the segment pill/copy affordance.
@@ -134,10 +135,10 @@ export function ReviewEventRow({ event }: ReviewEventRowProps) {
         {/* Timestamp + segment pill */}
         <div className="mt-0.5 flex items-center gap-1.5">
           <span className="text-[10px] text-foreground-faint">
-            {/* next-intl's Intl.RelativeTimeFormat wrapper, replacing the
-                hand-built "m ago" / "h ago" / "d ago" suffix table that could
-                only ever produce English (T-09). */}
-            {format.relativeTime(new Date(event.timestamp))}
+            {/* Intl.RelativeTimeFormat over the kea → pt-CV chain, replacing
+                the hand-built "m ago" / "h ago" / "d ago" suffix table that
+                could only ever produce English (T-09). */}
+            {format.relativeTime(event.timestamp)}
           </span>
           {showSegmentPill && (
             <span className="rounded bg-background-tertiary px-1.5 py-0.5 font-mono text-[10px] leading-none text-foreground-muted">

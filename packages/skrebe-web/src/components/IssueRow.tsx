@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import type { Annotation, SuggestionCandidate } from "@papia/text-core";
-import { SOURCE_LABELS, SOURCE_BADGE_CLASSES } from "@/lib/suggestion-source";
+import { SOURCE_BADGE_CLASSES } from "@/lib/suggestion-source";
 
 interface IssueRowProps {
   /** The annotation to display */
@@ -273,7 +273,7 @@ export function IssueRow({
               <span
                 className={`inline-flex shrink-0 items-center rounded px-1.5 py-0.5 text-[9px] font-bold uppercase ${SOURCE_BADGE_CLASSES[candidate.source]}`}
               >
-                {SOURCE_LABELS[candidate.source]}
+                {t(`sources.${candidate.source}`)}
               </span>
               <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-foreground">
                 {candidate.text}

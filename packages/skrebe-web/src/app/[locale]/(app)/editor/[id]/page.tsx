@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useTranslations } from "next-intl";
+import { useLocaleFormat } from "@/hooks/useLocaleFormat";
+import { useLintTooltipLabels } from "@/hooks/useLintTooltipLabels";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import type {
@@ -212,6 +214,8 @@ const TM_SKIP_KEYS: Record<TMIngestionSkipReason, string> = {
 export default function EditorPage() {
   const t = useTranslations("editor");
   const tPanels = useTranslations("panels");
+  const tCommon = useTranslations("common");
+  const format = useLocaleFormat();
   const params = useParams();
   const router = useRouter();
   const bundleId = params.id as string;
@@ -977,6 +981,8 @@ export default function EditorPage() {
     glossary: glossaryContext,
     userWords: userWordContext,
   });
+  // The lint hover tooltip is CodeMirror DOM; its copy reaches it by bridge.
+  useLintTooltipLabels();
 
   // Handlers
   // W7 §10b — mode must be chosen explicitly at creation time via the
@@ -3401,22 +3407,26 @@ export default function EditorPage() {
                     d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
                   />
                 </svg>
-                Modified{" "}
-                {new Date(bundle.meta.updatedAt).toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
+                {t("modifiedAt", {
+                  time: format.dateTime(bundle.meta.updatedAt, {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }),
                 })}
               </span>
               <span className="h-3 w-px bg-border"></span>
               <span className="flex items-center gap-1.5 tracking-wider uppercase">
                 {bundle.source === undefined
                   ? "—"
-                  : `${bundle.source.text.length} chars`}
+                  : tCommon("charCount", { count: bundle.source.text.length })}
               </span>
               <span className="flex items-center gap-1.5 font-bold tracking-wider text-primary uppercase">
                 {bundle.target === undefined
                   ? "—"
-                  : `${bundle.target.text.split(/\s+/).filter(Boolean).length} Kriolu Words`}
+                  : t("kriolWordCount", {
+                      count: bundle.target.text.split(/\s+/).filter(Boolean)
+                        .length,
+                    })}
               </span>
               {/* W1 / audit-E2: APPROVED + TM PAUSED are translation-flow
                   segments — hide them in monolingual mode so the status
@@ -3427,7 +3437,10 @@ export default function EditorPage() {
                   <span
                     className={`flex items-center gap-1.5 font-bold tracking-wider uppercase ${approvedCount === totalCount ? "text-success" : ""}`}
                   >
-                    {approvedCount}/{totalCount} approved
+                    {t("approvedCount", {
+                      approved: approvedCount,
+                      total: totalCount,
+                    })}
                   </span>
                 </>
               )}

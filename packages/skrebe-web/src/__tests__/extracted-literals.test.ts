@@ -28,6 +28,27 @@ const EXTRACTED: ReadonlyArray<[file: string, literal: string]> = [
   // Reachable only by opening a dialog from a populated version list, so it is
   // guarded here rather than through a render test.
   ["src/components/VersionHistoryPanel.tsx", ">Delete Version?<"],
+  // Slices 5 and 6. `Home` and `SkrebeApp` pull in the storage stack, so they
+  // are guarded here too.
+  ["src/components/Home.tsx", "} chars"],
+  ["src/components/Home.tsx", "toLocaleDateString("],
+  ["src/app/[locale]/(app)/skrebe/SkrebeApp.tsx", "Loading…"],
+  ["src/app/[locale]/(app)/skrebe/SkrebeApp.tsx", "Already using folder"],
+  ["src/app/[locale]/(app)/skrebe/SkrebeApp.tsx", "Could not reopen"],
+  ["src/app/[locale]/(app)/editor/[id]/page.tsx", "Modified{"],
+  ["src/app/[locale]/(app)/editor/[id]/page.tsx", "} chars`"],
+  ["src/app/[locale]/(app)/editor/[id]/page.tsx", "Kriolu Words"],
+  ["src/app/[locale]/(app)/editor/[id]/page.tsx", "} approved"],
+  ["src/app/[locale]/(app)/editor/[id]/page.tsx", "toLocaleTimeString("],
+  ["src/components/EditorView.tsx", "`Translated: "],
+  ["src/components/EditorView.tsx", "Make a draft<"],
+  ["src/components/EditorView.tsx", "Skrebe reads your English"],
+  // Reachable only from a populated version list's delete dialog.
+  ["src/components/VersionHistoryPanel.tsx", "toLocaleString()"],
+  // Slice 7: the module-scope source-label record, gone from both consumers.
+  ["src/lib/suggestion-source.ts", '"Memory"'],
+  ["src/components/IssueRow.tsx", "SOURCE_LABELS"],
+  ["src/components/AnnotationTooltip.tsx", "SOURCE_LABELS"],
 ];
 
 describe("literals that were reaching /kea readers are gone", () => {
@@ -49,14 +70,40 @@ const MUST_HAVE_CALLERS = [
   "emptyHint",
   "footerCount",
   "severityLabel",
+  "quotaUnlimited",
+  "quotaUsage",
+  "newButton",
+  "charCount",
+  "reopenPermissionDenied",
+  "alreadyUsingFolder",
+  "alreadyUsingCurrentFolder",
+  "modifiedAt",
+  "kriolWordCount",
+  "approvedCount",
+  "tmTranslatedMixed",
+  "tmTranslatedOnly",
+  "makeDraft",
+  "makeDraftDescription",
+  "tooltipSuggestion",
+  "tooltipApplyFix",
+  "tooltipAlternatives",
+  "tooltipGetAiAlternatives",
 ] as const;
 
 describe("no key ships without a caller", () => {
   for (const key of MUST_HAVE_CALLERS) {
     it(`${key} is referenced from src/`, () => {
+      // A translator call specifically — `t(`, `tPanels(`, `t.rich(` — so a
+      // comment or an unrelated `foo("key"` cannot satisfy the guard.
       const hits = execFileSync(
         "grep",
-        ["-rl", `("${key}"`, "src", "--include=*.tsx", "--include=*.ts"],
+        [
+          "-rlE",
+          `\\bt([A-Z][A-Za-z]*)?(\\.rich)?\\("${key}"`,
+          "src",
+          "--include=*.tsx",
+          "--include=*.ts",
+        ],
         { encoding: "utf8" }
       )
         .trim()

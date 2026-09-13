@@ -164,7 +164,11 @@
     "settings": "Konfigurason",
     "monolingual": "Na un lingua so",
     "bilingual": "Na dos lingua",
-    "presetUpdates": "{count, plural, one {# atualizason di paketi disponivel} other {# atualizason di paketi disponivel}}"
+    "presetUpdates": "{count, plural, one {# atualizason di paketi disponivel} other {# atualizason di paketi disponivel}}",
+    "loading": "Ta karega…",
+    "charCount": "{count, plural, one {# letra} other {# letra}}",
+    "import": "Importa",
+    "export": "Esporta"
   },
   "appNav": {
     "mainNavigation": "Navegason prinsipal",
@@ -198,7 +202,9 @@
     "settings": "Konfigurason",
     "theme": "Tema",
     "signIn": "Entra",
-    "signOut": "Sai"
+    "signOut": "Sai",
+    "quotaUnlimited": "Sen limiti",
+    "quotaUsage": "{used}/{limit} {period, select, day {oji} other {es ora li}}"
   },
   "header": {
     "saving": "Ta garda…",
@@ -249,12 +255,16 @@
     "fsBilingualDisabled": "Dokumentu na dos lingua ka ta funsiona na modu di pasta. Muda pa memoria di navegador.",
     "fsUnsupported": "Es navegador ka ta abri pasta. Tenta Chrome ou Edge na komputador.",
     "openFolder": "Abri pasta…",
-    "newOptions": "Opson di dokumentu nobu"
+    "newOptions": "Opson di dokumentu nobu",
+    "newButton": "Nobu"
   },
   "skrebe": {
     "unknownError": "Eru diskonhesidu",
     "importFailed": "Ka konsigi importa fitxeru: {message}",
-    "folderPermissionDenied": "Ka konsigi abri pasta. Bu ka da permison."
+    "folderPermissionDenied": "Ka konsigi abri pasta. Bu ka da permison.",
+    "reopenPermissionDenied": "Ka konsigi abri “{name}” otu bes. Bu ka da permison — abri pasta manualmenti.",
+    "alreadyUsingFolder": "Ja bu sta ta uza pasta: {name}",
+    "alreadyUsingCurrentFolder": "Ja bu sta ta uza es pasta"
   },
   "skrebeMeta": {
     "title": "Skrebe",
@@ -284,7 +294,11 @@
     "aiDraft": "Raskunhu di IA",
     "translating": "Ta traduzi…",
     "aiDraftTooltip": "Faze un raskunhu na Kriolu di ingles",
-    "translationFailed": "Ka konsigi traduzi"
+    "translationFailed": "Ka konsigi traduzi",
+    "tmTranslatedMixed": "Traduzidu: {tm} di memoria, {llm} di IA",
+    "tmTranslatedOnly": "{count, plural, one {Traduzidu: # frazi di memoria} other {Traduzidu: # frazi di memoria}}",
+    "makeDraft": "Faze un raskunhu",
+    "makeDraftDescription": "Skrebe ta le bu testu na ingles i ta faze un purmeru raskunhu na Kriolu — bu ta reviza i limpa kada linha."
   },
   "modeConvert": {
     "monolingual": "Na un lingua so",
@@ -417,7 +431,10 @@
     "removePaneConfirm": "Tira painel",
     "convertToMonoTitle": "Muda pa un lingua so?",
     "convertToMonoMessage": "Bu ta perde konteudu di painel di ingles pa senpri. Ka ta pode disfazedu.",
-    "convertToMonoConfirm": "Muda pa un lingua so"
+    "convertToMonoConfirm": "Muda pa un lingua so",
+    "modifiedAt": "Mudadu {time}",
+    "kriolWordCount": "{count, plural, one {# palavra na Kriolu} other {# palavra na Kriolu}}",
+    "approvedCount": "{approved}/{total} aprovadu"
   },
   "issues": {
     "filters": {
@@ -450,7 +467,67 @@
     "collapseFinding": "Fitxa detalhi",
     "expandFinding": "Abri detalhi",
     "documentScope": "Dok",
-    "lineNumber": "L{line}"
+    "lineNumber": "L{line}",
+    "tooltipSuggestion": "Sujeston:",
+    "tooltipApplyFix": "Aplika koreson",
+    "tooltipAlternatives": "Otu opson",
+    "tooltipGetAiAlternatives": "Pidi otu opson di IA",
+    "sources": {
+      "tm": "Memoria",
+      "alupec": "ALUPEC",
+      "glossary": "Glosariu",
+      "ai": "IA"
+    }
+  },
+  "glossaryPanel": {
+    "addEntry": "Djunta entrada na glosariu",
+    "emptyTitle": "Ka ten entrada na glosariu",
+    "emptyBody": "Djunta termu pa manten traduson igual",
+    "addFirst": "Djunta purmeru entrada",
+    "entryCount": "{count, plural, one {# entrada} other {# entrada}}",
+    "importTitle": "Importa glosariu",
+    "exportTitle": "Esporta glosariu",
+    "overrideTitle": "Muda entrada di paketi?",
+    "overrideMessage": "Es entrada ta ben di “{name}”. Muda so na es dokumentu?",
+    "overrideConfirm": "Muda",
+    "anySource": "(kualker)",
+    "originGlobal": "Global",
+    "presetTooltip": "{name} v{version} — instaladu {date}",
+    "editEntry": "Edita entrada",
+    "deleteEntry": "Apaga entrada"
+  },
+  "glossaryPolicy": {
+    "must": "Meste",
+    "should": "Debe",
+    "avoid": "Ka uza",
+    "prefer": "Prifiri"
+  },
+  "wordListPanel": {
+    "addWord": "Djunta palavra (Cmd+K)",
+    "tabMyWords": "Nha palavra",
+    "tabBrowse": "Djobe",
+    "searchMyWords": "Djobe nha palavra…",
+    "searchDictionary": "Djobe disionariu…",
+    "emptyNoMatch": "Ka ten rezultadu",
+    "emptyNoMatchHint": "Tenta otu palavra",
+    "emptyNone": "Inda bu ka djunta ninhun palavra",
+    "emptyNoneHint": "Palavra ki bu djunta ka ta parse komo eru",
+    "addFirst": "Djunta purmeru palavra",
+    "browseEmpty": "Ka ten entrada na disionariu",
+    "browseEmptyHint": "Skrebe pa djobe na disionariu di Peace Corps",
+    "footerFiltered": "{filtered} di {total}",
+    "wordCount": "{count, plural, one {# palavra} other {# palavra}}",
+    "entryCount": "{count, plural, one {# entrada} other {# entrada}}",
+    "importTitle": "Importa disionariu",
+    "exportTitle": "Esporta disionariu",
+    "editWord": "Edita palavra",
+    "deleteWord": "Apaga palavra",
+    "edited": "Editadu",
+    "dialects": {
+      "badiu": "Badiu",
+      "sanpajudu": "Sanpajudu",
+      "common": "Komun"
+    }
   },
   "panels": {
     "issues": "Problema",

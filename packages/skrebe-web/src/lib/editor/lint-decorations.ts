@@ -19,7 +19,10 @@ import {
   type Annotation,
   type SuggestionCandidate,
 } from "@papia/text-core";
-import { createTooltipDOM } from "../../components/AnnotationTooltip";
+import {
+  createTooltipDOM,
+  type TooltipLabels,
+} from "../../components/AnnotationTooltip";
 
 /**
  * StateEffect to update annotations in the editor
@@ -240,6 +243,28 @@ export const suggestionBridge = {
   ): void => {},
   applyPrimaryFix: (_annotation: Annotation): void => {},
   addToWordList: (_word: string): void => {},
+  /**
+   * Tooltip copy, resolved from the catalog by `useLintTooltipLabels`.
+   *
+   * The defaults are the catalog key paths, which is what next-intl itself
+   * renders for a missing message: visibly wrong if the page never wires this,
+   * rather than silently English on a Kriolu page.
+   */
+  labels: {
+    suggestion: "issues.tooltipSuggestion",
+    applyFix: "issues.tooltipApplyFix",
+    addToDictionary: "issues.addToDictionary",
+    alternatives: "issues.tooltipAlternatives",
+    loadingSuggestions: "issues.loadingSuggestions",
+    getAiAlternatives: "issues.tooltipGetAiAlternatives",
+    apply: "issues.apply",
+    sources: {
+      tm: "issues.sources.tm",
+      alupec: "issues.sources.alupec",
+      glossary: "issues.sources.glossary",
+      ai: "issues.sources.ai",
+    },
+  } as TooltipLabels,
 };
 
 /**
@@ -288,7 +313,9 @@ export const lintTooltip = hoverTooltip(
           ? () => suggestionBridge.applyPrimaryFix(annotation)
           : undefined;
 
-        dom.appendChild(createTooltipDOM(annotation, onApplyFix));
+        dom.appendChild(
+          createTooltipDOM(annotation, suggestionBridge.labels, onApplyFix)
+        );
         return { dom };
       },
     };

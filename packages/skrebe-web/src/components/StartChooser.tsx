@@ -348,7 +348,7 @@ export function StartChooserTrigger({
         className="inline-flex h-[38px] items-center gap-2 rounded-l-md bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover"
       >
         <Plus className="h-4 w-4" aria-hidden="true" strokeWidth={2.2} />
-        New
+        {t("newButton")}
       </button>
       <button
         type="button"

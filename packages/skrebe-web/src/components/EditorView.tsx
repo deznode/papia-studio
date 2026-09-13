@@ -288,8 +288,11 @@ export function EditorView({
       if (tmResult && tmResult.tmHits > 0) {
         const msg =
           tmResult.llmHits > 0
-            ? `Translated: ${tmResult.tmHits} from memory, ${tmResult.llmHits} from AI`
-            : `Translated: ${tmResult.tmHits} sentences from memory`;
+            ? t("tmTranslatedMixed", {
+                tm: tmResult.tmHits,
+                llm: tmResult.llmHits,
+              })
+            : t("tmTranslatedOnly", { count: tmResult.tmHits });
         toast.success(msg);
       }
 
@@ -425,13 +428,12 @@ export function EditorView({
        * and stays in control of, not something the AI delivers. The
        * action label stays a single-imperative call so the curator can
        * scan the button without reading the description. */}
-      <span className="text-sm font-bold">Make a draft</span>
+      <span className="text-sm font-bold">{t("makeDraft")}</span>
       <span
         className="max-w-[18rem] text-center text-xs text-foreground-muted"
         data-testid="make-a-draft-desc"
       >
-        Skrebe reads your English source and writes a first Kriolu draft — you
-        review and polish every line.
+        {t("makeDraftDescription")}
       </span>
     </button>
   );

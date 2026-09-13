@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/PanelHeader";
 import { PanelFooter } from "@/components/ui/PanelFooter";
 import { PanelSplitButton } from "@/components/PanelSplitButton";
+import { useLocaleFormat } from "@/hooks/useLocaleFormat";
 
 interface GlossaryPanelProps {
   glossary: (GlossaryEntry | EffectiveGlossaryEntry)[];
@@ -37,30 +38,12 @@ interface GlossaryPanelProps {
   onToggleSplit?: () => void;
 }
 
-function formatInstalledAt(ms: number): string {
-  try {
-    return new Date(ms).toLocaleDateString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  } catch {
-    return new Date(ms).toISOString().slice(0, 10);
-  }
-}
-
-const POLICY_STYLES: Record<
-  GlossaryPolicy,
-  { bg: string; text: string; label: string }
-> = {
-  must: { bg: "bg-destructive/10", text: "text-destructive", label: "Must" },
-  should: { bg: "bg-warning/10", text: "text-warning", label: "Should" },
-  avoid: {
-    bg: "bg-foreground-faint/10",
-    text: "text-foreground-muted",
-    label: "Avoid",
-  },
-  prefer: { bg: "bg-primary/10", text: "text-primary", label: "Prefer" },
+/** Chip colours only — the label resolves from `glossaryPolicy.<policy>`. */
+const POLICY_STYLES: Record<GlossaryPolicy, { bg: string; text: string }> = {
+  must: { bg: "bg-destructive/10", text: "text-destructive" },
+  should: { bg: "bg-warning/10", text: "text-warning" },
+  avoid: { bg: "bg-foreground-faint/10", text: "text-foreground-muted" },
+  prefer: { bg: "bg-primary/10", text: "text-primary" },
 };
 
 export function GlossaryPanel({
@@ -79,6 +62,8 @@ export function GlossaryPanel({
   onToggleSplit,
 }: GlossaryPanelProps) {
   const tPanels = useTranslations("panels");
+  const t = useTranslations("glossaryPanel");
+  const tCommon = useTranslations("common");
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [presetOverridePrompt, setPresetOverridePrompt] = useState<{
     entry: GlossaryEntry;
@@ -128,7 +113,7 @@ export function GlossaryPanel({
               onClick={onToggleSplit}
             />
           )}
-          <PanelIconButton onClick={onAdd} label="Add glossary entry">
+          <PanelIconButton onClick={onAdd} label={t("addEntry")}>
             <Plus className="h-4 w-4" aria-hidden="true" />
           </PanelIconButton>
           <PanelCloseButton
@@ -158,16 +143,16 @@ export function GlossaryPanel({
               </svg>
             </div>
             <p className="text-sm font-medium text-foreground-muted">
-              No glossary entries
+              {t("emptyTitle")}
             </p>
             <p className="mt-1 mb-4 text-[11px] text-foreground-faint">
-              Add terms to ensure consistent translation
+              {t("emptyBody")}
             </p>
             <button
               onClick={onAdd}
               className="rounded-md bg-primary px-3 py-1.5 text-[11px] font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary-hover"
             >
-              Add First Entry
+              {t("addFirst")}
             </button>
           </div>
         ) : (
@@ -187,34 +172,34 @@ export function GlossaryPanel({
       </div>
 
       {/* Footer */}
-      <PanelFooter
-        label={`${glossary.length} entr${glossary.length !== 1 ? "ies" : "y"}`}
-      >
+      <PanelFooter label={t("entryCount", { count: glossary.length })}>
         <div className="flex items-center gap-2">
           <button
             onClick={onImport}
             disabled={isImporting}
             className="text-[10.5px] font-medium text-foreground-faint transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
-            title="Import glossary"
+            title={t("importTitle")}
           >
-            {isImporting ? "Importing…" : "Import"}
+            {isImporting ? tCommon("importing") : tCommon("import")}
           </button>
           <span className="text-foreground-faint">|</span>
           <button
             onClick={onExport}
             className="text-[10.5px] font-medium text-foreground-faint transition-colors hover:text-foreground"
-            title="Export glossary"
+            title={t("exportTitle")}
           >
-            Export
+            {tCommon("export")}
           </button>
         </div>
       </PanelFooter>
 
       {presetOverridePrompt && (
         <ConfirmDialog
-          title="Override preset entry?"
-          message={`This entry comes from "${presetOverridePrompt.presetName}". Override in this document?`}
-          confirmLabel="Override"
+          title={t("overrideTitle")}
+          message={t("overrideMessage", {
+            name: presetOverridePrompt.presetName,
+          })}
+          confirmLabel={t("overrideConfirm")}
           onConfirm={() => {
             const { entry } = presetOverridePrompt;
             setPresetOverridePrompt(null);
@@ -247,9 +232,15 @@ function GlossaryRow({
   onDelete: () => void;
   embedded?: boolean;
 }) {
+  const t = useTranslations("glossaryPanel");
+  const tPolicy = useTranslations("glossaryPolicy");
+  const format = useLocaleFormat();
   const policy = POLICY_STYLES[entry.policy];
   const origin: EntryOrigin =
     "_origin" in entry ? entry._origin : { kind: "bundle" };
+
+  const installedAt = (ms: number) =>
+    format.dateTime(ms, { year: "numeric", month: "short", day: "numeric" });
 
   return (
     <div
@@ -265,22 +256,26 @@ function GlossaryRow({
           {/* Source term */}
           <div className="flex items-center gap-2">
             <span className="truncate text-[12px] font-bold text-foreground">
-              {entry.source || "(any)"}
+              {entry.source || t("anySource")}
             </span>
             <span
               className={`rounded px-1.5 py-0.5 text-[9px] font-bold ${policy.bg} ${policy.text}`}
             >
-              {policy.label}
+              {tPolicy(entry.policy)}
             </span>
             {origin.kind === "global" && (
               <span className="rounded border border-primary/15 bg-primary/8 px-1.5 py-0.5 text-[9px] font-medium text-primary">
-                Global
+                {t("originGlobal")}
               </span>
             )}
             {origin.kind === "preset" && (
               <span
                 className="rounded border border-foreground-faint/15 bg-foreground-faint/8 px-1.5 py-0.5 text-[9px] font-medium text-foreground-muted"
-                title={`${origin.presetName} v${origin.installedVersion} — installed ${formatInstalledAt(origin.installedAt)}`}
+                title={t("presetTooltip", {
+                  name: origin.presetName,
+                  version: origin.installedVersion,
+                  date: installedAt(origin.installedAt),
+                })}
               >
                 {origin.presetName.length > 20
                   ? `${origin.presetName.slice(0, 19)}…`
@@ -320,7 +315,7 @@ function GlossaryRow({
                 onEdit();
               }}
               className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-tertiary hover:text-foreground"
-              title="Edit entry"
+              title={t("editEntry")}
             >
               <svg
                 className="h-3.5 w-3.5"
@@ -342,7 +337,7 @@ function GlossaryRow({
                 onDelete();
               }}
               className="rounded p-1 text-foreground-muted transition-colors hover:bg-destructive/10 hover:text-destructive"
-              title="Delete entry"
+              title={t("deleteEntry")}
             >
               <svg
                 className="h-3.5 w-3.5"

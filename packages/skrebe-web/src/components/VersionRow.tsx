@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import type { Version } from "@papia/text-core";
+import { useLocaleFormat } from "@/hooks/useLocaleFormat";
 
 interface VersionRowProps {
   version: Version;
@@ -11,30 +12,6 @@ interface VersionRowProps {
   onRename: (message: string) => void;
   onRestore: () => void;
   onDelete: () => void;
-}
-
-/** Time thresholds for relative formatting (in seconds) */
-const TIME_UNITS = [
-  { threshold: 3600, divisor: 60, suffix: "m ago" },
-  { threshold: 86400, divisor: 3600, suffix: "h ago" },
-  { threshold: 2592000, divisor: 86400, suffix: "d ago" },
-] as const;
-
-/** Format a timestamp as relative time (e.g., "2 hours ago") */
-function formatRelativeTime(timestamp: string): string {
-  const seconds = Math.floor(
-    (Date.now() - new Date(timestamp).getTime()) / 1000
-  );
-
-  if (seconds < 60) return "just now";
-
-  for (const { threshold, divisor, suffix } of TIME_UNITS) {
-    if (seconds < threshold) {
-      return `${Math.floor(seconds / divisor)}${suffix}`;
-    }
-  }
-
-  return new Date(timestamp).toLocaleDateString();
 }
 
 export function VersionRow({
@@ -46,6 +23,7 @@ export function VersionRow({
   onDelete,
 }: VersionRowProps) {
   const t = useTranslations("versionHistory");
+  const format = useLocaleFormat();
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState(version.message ?? "");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -133,7 +111,7 @@ export function VersionRow({
           </p>
         )}
         <p className="mt-0.5 text-[10px] text-foreground-faint">
-          {formatRelativeTime(version.timestamp)}
+          {format.relativeTime(version.timestamp)}
         </p>
       </div>
 

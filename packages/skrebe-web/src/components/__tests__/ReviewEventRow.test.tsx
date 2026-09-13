@@ -10,7 +10,7 @@
  * The timestamps are computed from a fixed `now` passed into each case rather
  * than from the clock, so these do not depend on when the suite runs.
  */
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import { cleanup, screen } from "@testing-library/react";
 import { renderIntl } from "@/test/intl";
 import { ReviewEventRow } from "../ReviewEventRow";
@@ -84,6 +84,33 @@ describe("ReviewEventRow", () => {
     const text = container.textContent ?? "";
     expect(text).toMatch(/minutes? ago/);
     expect(text).not.toMatch(/\dm ago/);
+  });
+
+  it("renders relative time in Kriolu under kea", () => {
+    const { container } = renderIntl(
+      <ReviewEventRow event={eventAt(7200)} />,
+      "kea"
+    );
+    expect(container.textContent).toContain("a ten 2 ora");
+    expect(container.textContent).not.toMatch(/hours? ago/);
+  });
+
+  /**
+   * Wave 2a Finding 13: `format.relativeTime(date)` without a `now` raised an
+   * `ENVIRONMENT_FALLBACK` IntlError per row — ~180 console errors on opening
+   * the editor, in both locales.
+   */
+  it("does not raise next-intl's missing-now warning", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      renderIntl(<ReviewEventRow event={eventAt(7200)} />);
+      const messages = spy.mock.calls.map((args) => String(args[0]));
+      expect(
+        messages.filter((m) => m.includes("ENVIRONMENT_FALLBACK"))
+      ).toEqual([]);
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   /**

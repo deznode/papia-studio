@@ -228,9 +228,7 @@ export default function SkrebeApp() {
     if (!handle) return;
     const granted = await requestSavedDirPermission(handle);
     if (!granted) {
-      toast.error(
-        `Could not reopen "${handle.name}". Permission was denied — open the folder manually.`
-      );
+      toast.error(t("reopenPermissionDenied", { name: handle.name }));
       void clearSavedDirHandle();
       savedDirectoryHandleRef.current = null;
       setSavedDirectoryName(null);
@@ -249,15 +247,18 @@ export default function SkrebeApp() {
       <div className="flex h-screen w-screen items-center justify-center bg-background">
         <div className="flex items-center gap-3 text-foreground-muted">
           <Spinner className="h-5 w-5" />
-          Loading…
+          {tCommon("loading")}
         </div>
       </div>
     );
   }
 
+  // Authored here, rendered as a tooltip in `Home` and `StartChooser`.
   const openFolderDisabledReason =
     fsAvailable && mode === "fs"
-      ? `Already using folder: ${directoryName ?? "current"}`
+      ? directoryName
+        ? t("alreadyUsingFolder", { name: directoryName })
+        : t("alreadyUsingCurrentFolder")
       : undefined;
 
   const openFolderHandler = fsAvailable ? handleOpenFolder : undefined;

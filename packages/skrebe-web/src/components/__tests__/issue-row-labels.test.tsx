@@ -84,6 +84,18 @@ describe("IssueRow — the expanded body reads the catalog", () => {
     expect(container.textContent).not.toContain("Apply");
   });
 
+  it("labels the candidate source badge in Kriolu", () => {
+    const { container } = expanded(
+      <IssueRow
+        annotation={annotation()}
+        onClick={vi.fn()}
+        candidates={[{ text: "ku", source: "tm" }]}
+      />
+    );
+    expect(container.textContent).toContain(t("sources.tm"));
+    expect(container.textContent).not.toContain("Memory");
+  });
+
   it("labels the Copy action in Kriolu on preservation findings", () => {
     const { container } = expanded(
       <IssueRow

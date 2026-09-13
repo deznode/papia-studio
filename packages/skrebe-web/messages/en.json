@@ -155,7 +155,11 @@
     "settings": "Settings",
     "monolingual": "Monolingual",
     "bilingual": "Bilingual",
-    "presetUpdates": "{count, plural, one {# preset update available} other {# preset updates available}}"
+    "presetUpdates": "{count, plural, one {# preset update available} other {# preset updates available}}",
+    "loading": "Loading…",
+    "charCount": "{count, plural, one {# char} other {# chars}}",
+    "import": "Import",
+    "export": "Export"
   },
   "appNav": {
     "mainNavigation": "Main navigation",
@@ -189,7 +193,9 @@
     "settings": "Settings",
     "theme": "Theme",
     "signIn": "Sign in",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "quotaUnlimited": "Unlimited",
+    "quotaUsage": "{used}/{limit} {period, select, day {today} other {this hour}}"
   },
   "header": {
     "saving": "Saving…",
@@ -240,12 +246,16 @@
     "fsBilingualDisabled": "Bilingual documents are not supported in folder mode. Switch to browser storage.",
     "fsUnsupported": "Folder access isn\u2019t supported in this browser. Try Chrome or Edge on desktop.",
     "openFolder": "Open folder…",
-    "newOptions": "New options"
+    "newOptions": "New options",
+    "newButton": "New"
   },
   "skrebe": {
     "unknownError": "Unknown error",
     "importFailed": "Failed to import file: {message}",
-    "folderPermissionDenied": "Could not open folder. Permission was denied."
+    "folderPermissionDenied": "Could not open folder. Permission was denied.",
+    "reopenPermissionDenied": "Could not reopen \"{name}\". Permission was denied — open the folder manually.",
+    "alreadyUsingFolder": "Already using folder: {name}",
+    "alreadyUsingCurrentFolder": "Already using folder: current"
   },
   "skrebeMeta": {
     "title": "Skrebe",
@@ -275,7 +285,11 @@
     "aiDraft": "AI Draft",
     "translating": "Translating…",
     "aiDraftTooltip": "Generate Kriolu draft from source",
-    "translationFailed": "Translation failed"
+    "translationFailed": "Translation failed",
+    "tmTranslatedMixed": "Translated: {tm} from memory, {llm} from AI",
+    "tmTranslatedOnly": "{count, plural, one {Translated: # sentence from memory} other {Translated: # sentences from memory}}",
+    "makeDraft": "Make a draft",
+    "makeDraftDescription": "Skrebe reads your English source and writes a first Kriolu draft — you review and polish every line."
   },
   "modeConvert": {
     "monolingual": "Monolingual",
@@ -408,7 +422,10 @@
     "removePaneConfirm": "Remove pane",
     "convertToMonoTitle": "Convert to Monolingual?",
     "convertToMonoMessage": "Source pane content will be permanently deleted. This cannot be undone.",
-    "convertToMonoConfirm": "Convert to Monolingual"
+    "convertToMonoConfirm": "Convert to Monolingual",
+    "modifiedAt": "Modified {time}",
+    "kriolWordCount": "{count, plural, one {# Kriolu Word} other {# Kriolu Words}}",
+    "approvedCount": "{approved}/{total} approved"
   },
   "issues": {
     "filters": {
@@ -441,7 +458,67 @@
     "collapseFinding": "Collapse finding",
     "expandFinding": "Expand finding",
     "documentScope": "Doc",
-    "lineNumber": "L{line}"
+    "lineNumber": "L{line}",
+    "tooltipSuggestion": "Suggestion:",
+    "tooltipApplyFix": "Apply fix",
+    "tooltipAlternatives": "Alternatives",
+    "tooltipGetAiAlternatives": "Get AI alternatives",
+    "sources": {
+      "tm": "Memory",
+      "alupec": "ALUPEC",
+      "glossary": "Glossary",
+      "ai": "AI"
+    }
+  },
+  "glossaryPanel": {
+    "addEntry": "Add glossary entry",
+    "emptyTitle": "No glossary entries",
+    "emptyBody": "Add terms to ensure consistent translation",
+    "addFirst": "Add First Entry",
+    "entryCount": "{count, plural, one {# entry} other {# entries}}",
+    "importTitle": "Import glossary",
+    "exportTitle": "Export glossary",
+    "overrideTitle": "Override preset entry?",
+    "overrideMessage": "This entry comes from \"{name}\". Override in this document?",
+    "overrideConfirm": "Override",
+    "anySource": "(any)",
+    "originGlobal": "Global",
+    "presetTooltip": "{name} v{version} — installed {date}",
+    "editEntry": "Edit entry",
+    "deleteEntry": "Delete entry"
+  },
+  "glossaryPolicy": {
+    "must": "Must",
+    "should": "Should",
+    "avoid": "Avoid",
+    "prefer": "Prefer"
+  },
+  "wordListPanel": {
+    "addWord": "Add word (Cmd+K)",
+    "tabMyWords": "My Words",
+    "tabBrowse": "Browse",
+    "searchMyWords": "Search my words…",
+    "searchDictionary": "Search dictionary…",
+    "emptyNoMatch": "No matching words",
+    "emptyNoMatchHint": "Try a different search term",
+    "emptyNone": "No custom words yet",
+    "emptyNoneHint": "Add words to bypass spell checker",
+    "addFirst": "Add First Word",
+    "browseEmpty": "No dictionary entries",
+    "browseEmptyHint": "Type to search the Peace Corps dictionary",
+    "footerFiltered": "{filtered} of {total}",
+    "wordCount": "{count, plural, one {# word} other {# words}}",
+    "entryCount": "{count, plural, one {# entry} other {# entries}}",
+    "importTitle": "Import dictionary",
+    "exportTitle": "Export dictionary",
+    "editWord": "Edit word",
+    "deleteWord": "Delete word",
+    "edited": "Edited",
+    "dialects": {
+      "badiu": "Badiu",
+      "sanpajudu": "Sanpajudu",
+      "common": "Common"
+    }
   },
   "panels": {
     "issues": "Issues",

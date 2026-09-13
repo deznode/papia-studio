@@ -379,7 +379,7 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 > `/kea`, 0 console errors, both review stages closed. Read its
 > "Drafts … that want a ruling" table before the diff. Two rows bind other
 > work: `glossaryPolicy.*` (`Meste` / `Debe` / `Ka uza` / `Prifiri`, which
-> Wave 2b's `SegmentedPolicy` inherits) and `purmeru` vs the shipped `primeru`.
+> Wave 2b's `SegmentedPolicy` inherits) and `purmeru` vs the shipped `primeru` (ruled 2026-09-13: `primeru`, applied).
 
 #### Description
 

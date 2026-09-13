@@ -298,7 +298,7 @@
     "tmTranslatedMixed": "Traduzidu: {tm} di memoria, {llm} di IA",
     "tmTranslatedOnly": "{count, plural, one {Traduzidu: # frazi di memoria} other {Traduzidu: # frazi di memoria}}",
     "makeDraft": "Faze un raskunhu",
-    "makeDraftDescription": "Skrebe ta le bu testu na ingles i ta faze un purmeru raskunhu na Kriolu — bu ta reviza i limpa kada linha."
+    "makeDraftDescription": "Skrebe ta le bu testu na ingles i ta faze un primeru raskunhu na Kriolu — bu ta reviza i limpa kada linha."
   },
   "modeConvert": {
     "monolingual": "Na un lingua so",
@@ -410,7 +410,7 @@
     "importDictionaryFailed": "Ka konsigi importa disionariu: {message}",
     "noIssuesFound": "Ka ten ninhun problema.",
     "nothingToProofread": "Ka ten nada pa reviza — dokumentu sta sen nada.",
-    "placeCursorFirst": "Mete kursor dentu di un paragrafu purmeru.",
+    "placeCursorFirst": "Mete kursor dentu di un paragrafu primeru.",
     "proposalStale": "Proposta ja bedju — pasa otu bes pa atualiza.",
     "cannotLocateParagraph": "Ka konsigi atxa paragrafu di es nota.",
     "paragraphPolished": "Paragrafu limpadu",
@@ -483,7 +483,7 @@
     "addEntry": "Djunta entrada na glosariu",
     "emptyTitle": "Ka ten entrada na glosariu",
     "emptyBody": "Djunta termu pa manten traduson igual",
-    "addFirst": "Djunta purmeru entrada",
+    "addFirst": "Djunta primeru entrada",
     "entryCount": "{count, plural, one {# entrada} other {# entrada}}",
     "importTitle": "Importa glosariu",
     "exportTitle": "Esporta glosariu",
@@ -512,7 +512,7 @@
     "emptyNoMatchHint": "Tenta otu palavra",
     "emptyNone": "Inda bu ka djunta ninhun palavra",
     "emptyNoneHint": "Palavra ki bu djunta ka ta parse komo eru",
-    "addFirst": "Djunta purmeru palavra",
+    "addFirst": "Djunta primeru palavra",
     "browseEmpty": "Ka ten entrada na disionariu",
     "browseEmptyHint": "Skrebe pa djobe na disionariu di Peace Corps",
     "footerFiltered": "{filtered} di {total}",

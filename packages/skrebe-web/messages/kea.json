@@ -16,7 +16,7 @@
   "hero": {
     "eyebrow": "Kabuverdianu · ALUPEC",
     "headingLines": ["Bu ta papia.", "Nu ta skrebe."],
-    "lead": "Kriolu skrebedu di modi ki nu ta papia — na ALUPEC, ortografia ki nu faze pa nos lingua. Papia Studio e un grupu di feramenta di grasa ki ta djudabu skrebe dretu — papia, skrebe, ku un lista di palavra ki nos tudu ta partilha.",
+    "lead": "Kriolu skrebedu di manera ki nu ta papia — na ALUPEC, ortografia ki nu faze pa nos lingua. Papia Studio e un grupu di feramenta ki ta djudabu skrebe na Kriolu — papia, skrebe, ku un lista di palavras ki nos tudu ta partilha.",
     "primaryCta": "Abri Skrebe",
     "secondaryCta": "Odja modi ki linter ta trabadja →",
     "reassurance": "Sen konta. Sen txabi di API. Bu testu ta fika na bu navegador."
@@ -60,7 +60,7 @@
     "dictionary": {
       "eyebrow": "DISIONARIU",
       "verb": "Djobe",
-      "line": "Un so lista di palavra tras di tudu feramenta na studiu."
+      "line": "Un so lista di palavras tras di tudu feramenta na studiu."
     }
   },
   "howItWorks": {
@@ -91,7 +91,7 @@
     "featured": {
       "skrebe": {
         "name": "Skrebe",
-        "description": "Un editor markdown ki ta faze raskunhu na Kriolu di bu ingles, dipos ta reviza ALUPEC djuntu ku bo — linter na linha, koreson rapidu, ku un lista di palavra partilhadu.",
+        "description": "Un editor markdown ki ta faze raskunhu na Kriolu di bu ingles, dipos ta reviza ALUPEC djuntu ku bo — linter na linha, koreson rapidu, ku un lista di palavras partilhadu.",
         "action": "Kumesa ta skrebe",
         "secondaryAction": "Un volta di 60 sugundu →"
       },
@@ -109,7 +109,7 @@
     "supporting": {
       "dictionary": {
         "name": "Disionariu",
-        "description": "Lista di palavra Kriolu ki tudu feramenta ta le.",
+        "description": "Lista di palavras Kriolu ki tudu feramenta ta le.",
         "action": "Djobe →"
       },
       "marketplace": {
@@ -139,7 +139,7 @@
     "contribute": {
       "eyebrow": "DJUDANU MIDJORA",
       "heading": "Kriolu e nos. Nu skrebe.",
-      "body": "Kada koreson aseitadu ta volta pa lista di palavra partilhadu. Sujiri un koreson, djunta un palavra, ou mandanu un gravason — palavra pa palavra.",
+      "body": "Kada koreson aseitadu ta volta pa lista di palavras partilhadu. Sujiri un koreson, djunta un palavra, ou mandanu un gravason — palavra pa palavra.",
       "primaryCta": "Sujiri un koreson",
       "secondaryCta": "GitHub →"
     }

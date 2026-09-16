@@ -345,8 +345,10 @@ restyle:
 > `copied` keeps its shorter form by ruling: the dropped English tail is not
 > needed in a copy toast, and the wordlist's "Cheat" gloss for `kopia` was
 > ruled a defective record rather than a sense collision (tracked separately as
-> wordlist cleanup). The `SOURCE_LABELS` item below is still open and still its
-> own piece.
+> wordlist cleanup). **The `SOURCE_LABELS` paragraph below is stale** — slice 7
+> closed it: the map is deleted from both consumers, `AnnotationTooltip` reads
+> `labels.sources[...]` from the injected bridge, and `extracted-literals.test.ts`
+> guards both files. Nothing in this section is open.
 
 | Item                                                                   | Where it goes                                                                                                                       |
 | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
@@ -632,7 +634,7 @@ dropping the English tail "— paste where needed" rather than inventing a
 rendering for _paste_; the English and Kriolu therefore carry different
 information, which is a copy decision, not an oversight.
 
-**Deliberately split out: the shared source-label map.** `SOURCE_LABELS`
+**Deliberately split out: the shared source-label map.** ~~_Superseded — slice 7 closed this; kept for the reasoning._~~ `SOURCE_LABELS`
 (`lib/suggestion-source.ts`) renders "Memory" and "Glossary" as badges, and has
 two consumers. One is `IssueRow`. The other is `AnnotationTooltip`, which sets
 `badge.textContent` imperatively and is called from `lint-decorations.ts` —

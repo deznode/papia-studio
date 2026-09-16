@@ -262,7 +262,7 @@
     "unknownError": "Eru diskonhesidu",
     "importFailed": "Ka konsigi importa fitxeru: {message}",
     "folderPermissionDenied": "Ka konsigi abri pasta. Bu ka da permison.",
-    "reopenPermissionDenied": "Ka konsigi abri “{name}” otu bes. Bu ka da permison — abri pasta manualmenti.",
+    "reopenPermissionDenied": "Ka konsigi abri “{name}” otu bes. Bu ka da permison — abri pasta.",
     "alreadyUsingFolder": "Ja bu sta ta uza pasta: {name}",
     "alreadyUsingCurrentFolder": "Ja bu sta ta uza es pasta"
   },
@@ -463,7 +463,7 @@
     "copied": "“{text}” kopiadu",
     "severityLabel": "{severity, select, error {Eru} warning {Avizu} other {Informason}}",
     "footerCount": "{filtered} di {total} problema",
-    "nextHint": "Proximu",
+    "nextHint": "Prosimu",
     "collapseFinding": "Fitxa detalhi",
     "expandFinding": "Abri detalhi",
     "documentScope": "Dok",

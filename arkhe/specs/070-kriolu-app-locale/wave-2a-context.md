@@ -550,3 +550,106 @@ the natural reading would be to blame the translation.
 effect of this run. They are untracked and **not part of T-11**; their own text
 says deleting them only re-creates them. Left in place for a deliberate decision
 rather than swept into this change.
+
+---
+
+## T-13 — native-speaker review, session 1 (2026-09-15)
+
+Joaquim ruled on the **23 strings the extraction record had itself flagged** as
+weak, unattested, or carrying a meaning the English does not. This is the first
+of two sessions; the remaining ~307 Wave 2a strings are swept namespace by
+namespace next.
+
+**Outcome: 3 revisions in 23 (13%).** Wave 1's comparable rate was 22 in 85
+(26%), so the flagged set came back at half Wave 1's revision rate — worth
+reading as a check on the drafting, not as a claim that the unflagged remainder
+is safe. It has not been reviewed yet.
+
+| Verdict         | Count | Keys                                                                                                                                                                                                          |
+| --------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Keep as drafted | 20    | incl. all four `glossaryPolicy.*`, the `glossaryPanel.override*` trio, `common.charCount`, `issues.copied`, `issues.tooltipAlternatives`, `wordListPanel.tabBrowse`, `header.sotavento` / `header.barlavento` |
+| Revised         | 3     | `issues.nextHint`, `skrebe.reopenPermissionDenied`, `wordListPanel.emptyNoneHint` (English side)                                                                                                              |
+
+### The three revisions
+
+1. **`issues.nextHint`: `Proximu` → `Prosimu`.** The one string T-11 recorded as
+   wholly invented. Corrected spelling, same word.
+
+2. **`skrebe.reopenPermissionDenied`: the `manualmenti` adverb is dropped.**
+   Now ends `— abri pasta.` Ruling on the `-menti` pattern: **`otomatikamenti`
+   stands, but the pattern is not to be multiplied by coinage.** No reflexive or
+   emphatic form ("yourself") is attested anywhere — `mesmu`, `kabesa` and
+   `propi` are absent from both the 3,198-entry wordlist and the catalog — so
+   every alternative rendering would have been a fresh coinage. Dropping the
+   adverb was the only option that invents nothing; the contrast with automatic
+   reopening is already carried by the preceding sentence.
+
+3. **`wordListPanel.emptyNoneHint`: the _English_ changed, not the Kriolu.**
+   `"Add words to bypass spell checker"` → `"Words you add are not flagged as
+errors"`. The Kriolu rewrite was ruled the better description of what the
+   feature does, and the catalog has **no noun for "spell checker"** anywhere, so
+   restoring the literal English would have required coining one. Aligning the
+   English instead makes the two catalogs agree.
+   The assertion in `extraction-gap-slices-5-6.test.tsx:268` moved with it.
+   The replacement deliberately avoids an apostrophe: that test compares
+   rendered markup, where an escaped entity would silently never match.
+
+### Rulings worth carrying forward
+
+- **`glossaryPolicy.*` is settled: `Meste` / `Debe` / `Ka uza` / `Prifiri`.**
+  Wave 2b's `SegmentedPolicy` inherits these four as-is. The mixed form (two
+  modals, a negated phrase, a verb) was ruled acceptable because the control is
+  a segmented toggle, not prose. `evita` was offered as a single-word
+  replacement for `Ka uza` — its confidence-0 gloss-leakage record being a
+  defect in the record, not evidence against the word — and declined.
+- **`muda`'s polysemy is accepted.** It now carries convert, rename, change,
+  override and modified across 18 sites. Context disambiguates; do not split
+  the senses in later waves without a new ruling.
+- **`kopiadu` stands.** The wordlist's confidence-1.0 gloss of `kopia` as
+  **"Cheat"** was ruled a bad record rather than a real sense collision. That
+  record is a wordlist cleanup, tracked separately — it is not a copy defect.
+
+### Two couplings the ruling set created, both since resolved
+
+Flagged because approving parts of a coupled set independently is how a dialog
+ends up disagreeing with its own button:
+
+- `overrideTitle` went to discuss while `overrideMessage` and `overrideConfirm`
+  were approved — and all three contain `Muda`. Accepting the polysemy released
+  all three unchanged.
+- `Otu opson` shares its wording with `issues.tooltipGetAiAlternatives`
+  (`Pidi otu opson di IA`). Keeping it held both.
+
+### Method note — attestation chips are a prompt, not a verdict
+
+The review surfaced each draft's wordlist attestation. That list is a **partial
+dictionary, not a lexicon**: `dokumentu`, `pasta`, `otu` and `dia` are all
+absent from it yet appear in Wave 1 copy already approved. **Present is strong
+evidence; absent is weak evidence.** Sessions 2+ should read the chips the same
+way.
+
+Two of T-11's own justifications were also found to be **circular** — `Meste`
+was defended as "in shipped copy" and `manualmenti` as patterned on
+`otomatikamenti`, but the only other occurrence of each (`startChooser.leadFs`
+and `translationMemory.emptyBody`) is itself unreviewed Wave 2a draft. Both
+ended up ruled on their own merits.
+
+### Gates after the revisions
+
+```
+messages-parity.test.ts            7 passed (7)
+lint-message-catalogs              430 strings clean, exit 0
+tsc --noEmit                       exit 0
+pnpm test (skrebe-web)             189 files, 2081 tests passed
+pnpm lint (repo root)              exit 0
+```
+
+The three `ALUPEC_CALQUE_MAS` advisories on `header.moreActions`,
+`panels.morePanels` and `panels.more` are pre-existing and correct — all three
+are "More", which per the #189 resolution is the right sense of `mas`.
+
+### Still open
+
+**T-13 is not closed.** Session 1 covered only the flagged 23. The remaining
+~307 Wave 2a strings across 20 namespaces (`common` through `panels`) have not
+been reviewed, and Wave 2a does not merge on drafted copy.

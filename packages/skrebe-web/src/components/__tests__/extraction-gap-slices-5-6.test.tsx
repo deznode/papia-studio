@@ -265,7 +265,7 @@ describe("WordListPanel under kea", () => {
       "Browse",
       "Search my words…",
       "No custom words yet",
-      "Add words to bypass spell checker",
+      "Words you add are not flagged as errors",
       "Add First Word",
       "0 words",
       "Import dictionary",

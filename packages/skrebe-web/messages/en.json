@@ -502,7 +502,7 @@
     "emptyNoMatch": "No matching words",
     "emptyNoMatchHint": "Try a different search term",
     "emptyNone": "No custom words yet",
-    "emptyNoneHint": "Add words to bypass spell checker",
+    "emptyNoneHint": "Words you add are not flagged as errors",
     "addFirst": "Add First Word",
     "browseEmpty": "No dictionary entries",
     "browseEmptyHint": "Type to search the Peace Corps dictionary",

@@ -370,7 +370,7 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Effort**: M
 <!-- unblocked 2026-08-27 by T-05; gated on T-11 producing a draft to review -->
 
-**Status**: SELECTED — unblocked 2026-08-31 by T-11; **this is the merge gate**
+**Status**: IN PROGRESS — session 1 of 2 complete (2026-09-15); **this is the merge gate**
 **Dependencies**: T-11 ✅
 **Wave**: 2a
 
@@ -387,9 +387,10 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 
 #### Acceptance Criteria
 
-- [ ] Joaquim reviews the 2a `kea.json` diff as one artifact
-- [ ] Revisions applied; parity and ALUPEC gates re-run green
-- [ ] Revision count and notable corrections recorded in `wave-2a-context.md` (Wave 1's rate was 22 of 85 — the comparable figure is worth tracking)
+- [x] **Session 1 (2026-09-15) — the 23 flagged strings.** Reviewed as one artifact; 3 revisions in 23 (13%), against Wave 1's 22 in 85 (26%)
+- [x] Revisions applied; parity (7/7), ALUPEC lint (430 clean, exit 0), `tsc` (0), `pnpm test` (2081) and repo `pnpm lint` (0) all re-run green
+- [x] Revision count and notable corrections recorded in `wave-2a-context.md` § _T-13 — native-speaker review, session 1_
+- [ ] **Session 2 — the remaining ~307 strings** across 20 namespaces (`common` through `panels`), swept namespace by namespace. Wave 2a does not merge until this closes.
 
 ---
 

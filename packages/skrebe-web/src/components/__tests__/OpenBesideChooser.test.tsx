@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { screen, fireEvent, cleanup } from "@testing-library/react";
+import { renderIntl } from "@/test/intl";
 import { OpenBesideChooser } from "@/components/OpenBesideChooser";
 
 afterEach(cleanup);
 
 describe("OpenBesideChooser", () => {
   it("names the primary and offers only its companions", () => {
-    render(
+    renderIntl(
       <OpenBesideChooser primary="issues" onPick={vi.fn()} onClose={vi.fn()} />
     );
     expect(screen.getByText("OPEN BESIDE")).toBeTruthy();
@@ -20,7 +21,7 @@ describe("OpenBesideChooser", () => {
   });
 
   it("offers actions when a reference panel is primary", () => {
-    render(
+    renderIntl(
       <OpenBesideChooser
         primary="glossary"
         onPick={vi.fn()}
@@ -33,7 +34,7 @@ describe("OpenBesideChooser", () => {
 
   it("fires onPick with the chosen companion key", () => {
     const onPick = vi.fn();
-    render(
+    renderIntl(
       <OpenBesideChooser primary="issues" onPick={onPick} onClose={vi.fn()} />
     );
     fireEvent.click(screen.getByRole("button", { name: /Dictionary/ }));
@@ -42,7 +43,7 @@ describe("OpenBesideChooser", () => {
 
   it("fires onClose from the header close button", () => {
     const onClose = vi.fn();
-    render(
+    renderIntl(
       <OpenBesideChooser primary="issues" onPick={vi.fn()} onClose={onClose} />
     );
     fireEvent.click(screen.getByRole("button", { name: /close/i }));

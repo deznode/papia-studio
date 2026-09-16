@@ -28,6 +28,7 @@
  */
 
 import { useId, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import {
   Pen,
   Languages,
@@ -55,9 +56,6 @@ interface ChoiceCardProps {
   adapterMode?: StorageMode;
 }
 
-const FS_BILINGUAL_DISABLED_REASON =
-  "Bilingual documents are not supported in folder mode. Switch to browser storage.";
-
 /**
  * One of the two equal "starting points". The two-pane preview is the
  * payload — a plain text menu can't show that bilingual = side-by-side
@@ -76,14 +74,15 @@ export function ChoiceCard({
   size = "modal",
   adapterMode = "idb",
 }: ChoiceCardProps) {
+  const t = useTranslations("startChooser");
   const isMono = mode === "monolingual";
   const disabled = !isMono && adapterMode === "fs";
-  const disabledReason = disabled ? FS_BILINGUAL_DISABLED_REASON : undefined;
+  // Resolved here, not at module scope: a `const` holding a translated string
+  // is evaluated once per process and freezes the first-seen locale (FR-003).
+  const disabledReason = disabled ? t("fsBilingualDisabled") : undefined;
   const Icon = isMono ? Pen : Languages;
-  const title = isMono ? "Kriolu draft" : "English → Kriolu translation";
-  const description = isMono
-    ? "Write and polish Kriolu directly. One pane, with proofread review. No English source."
-    : "Start from an English source and draft the Kriolu beside it, line by line.";
+  const title = isMono ? t("monoTitle") : t("bilingualTitle");
+  const description = isMono ? t("monoDescription") : t("bilingualDescription");
 
   // Modal: tight pair, compact padding. Hero: full-bleed empty state, larger preview + breathing room.
   const sizing = size === "hero" ? "p-7 min-h-[260px]" : "p-5 min-h-[220px]";
@@ -189,8 +188,13 @@ interface StartChooserProps {
 }
 
 /**
- * The one description of what picking a mode commits you to (spec 065 FR-002 /
- * finding `P0-3`).
+ * The `startChooser` catalog key for the one description of what picking a
+ * mode commits you to (spec 065 FR-002 / finding `P0-3`).
+ *
+ * Spec 070 T-07 turned this from a function returning the sentence into one
+ * returning its key. The invariant it exists to protect is unchanged — both
+ * surfaces still resolve the *same* message — and moving the copy to the
+ * catalog is what lets the Kriolu version inherit that guarantee too.
  *
  * Exported and shared because the modal and the empty-state hero in `Home.tsx`
  * previously carried hand-written copy that said opposite things — the modal
@@ -198,14 +202,11 @@ interface StartChooserProps {
  * you can't switch between the two later". The hero was the wrong one, and
  * neither was storage-mode aware.
  */
-export function startCopyForMode(adapterMode: StorageMode): string {
-  return adapterMode === "fs"
-    ? "Pick how you want to begin. In a folder, drafts are Kriolu-only — bilingual documents need browser storage."
-    : "Pick how you want to begin. You can convert between the two later from the document header, though switching to Kriolu-only drops the English source.";
+export function startCopyKeyForMode(
+  adapterMode: StorageMode
+): "leadFs" | "leadIdb" {
+  return adapterMode === "fs" ? "leadFs" : "leadIdb";
 }
-
-const DEFAULT_FS_UNSUPPORTED_REASON =
-  "Folder access isn't supported in this browser. Try Chrome or Edge on desktop.";
 
 /**
  * The modal. Two equal cards + a secondary footer that hosts the previous
@@ -222,6 +223,8 @@ export function StartChooser({
   openFolderDisabledReason,
   adapterMode = "idb",
 }: StartChooserProps): ReactNode {
+  const t = useTranslations("startChooser");
+  const tCommon = useTranslations("common");
   const titleId = useId();
   const descId = useId();
 
@@ -232,7 +235,7 @@ export function StartChooser({
 
   const folderDisabled = !onOpenFolder || Boolean(openFolderDisabledReason);
   const folderTitle = folderDisabled
-    ? (openFolderDisabledReason ?? DEFAULT_FS_UNSUPPORTED_REASON)
+    ? (openFolderDisabledReason ?? t("fsUnsupported"))
     : undefined;
 
   return (
@@ -248,13 +251,13 @@ export function StartChooser({
         className="text-base font-bold text-foreground"
         data-testid="start-chooser-title"
       >
-        Start a document
+        {t("heading")}
       </h2>
       <p
         id={descId}
         className="mt-1.5 text-[12px] leading-relaxed text-foreground-muted"
       >
-        {startCopyForMode(adapterMode)}
+        {t(startCopyKeyForMode(adapterMode))}
       </p>
 
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
@@ -297,7 +300,7 @@ export function StartChooser({
           data-testid="start-chooser-open-folder"
         >
           <FolderOpen className="h-4 w-4" aria-hidden="true" />
-          Open folder…
+          {t("openFolder")}
         </button>
         <button
           type="button"
@@ -314,7 +317,7 @@ export function StartChooser({
           ) : (
             <Upload className="h-4 w-4" aria-hidden="true" />
           )}
-          {isImporting ? "Importing…" : "Import .papia.json…"}
+          {isImporting ? tCommon("importing") : tCommon("importPapiaJson")}
         </button>
       </div>
     </Modal>
@@ -334,20 +337,22 @@ export function StartChooserTrigger({
 }: {
   onClick: () => void;
 }): ReactNode {
+  const t = useTranslations("startChooser");
+  const tHome = useTranslations("home");
   return (
     <div className="hidden sm:inline-flex" data-testid="new-bundle-trigger">
       <button
         type="button"
-        aria-label="New document"
+        aria-label={tHome("newDocument")}
         onClick={onClick}
         className="inline-flex h-[38px] items-center gap-2 rounded-l-md bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover"
       >
         <Plus className="h-4 w-4" aria-hidden="true" strokeWidth={2.2} />
-        New
+        {t("newButton")}
       </button>
       <button
         type="button"
-        aria-label="New options"
+        aria-label={t("newOptions")}
         onClick={onClick}
         className="inline-flex h-[38px] items-center rounded-r-md border-l border-primary-foreground/25 bg-primary px-2 text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover"
       >

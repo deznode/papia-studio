@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useCallback, type RefObject } from "react";
+import { useTranslations } from "next-intl";
 import {
   LANGUAGE,
   type DocumentBundle,
@@ -99,6 +100,7 @@ function TabBar({
   onRemoveSource?: () => void;
   onRemoveTarget?: () => void;
 }) {
+  const t = useTranslations("splitView");
   const removeIcon = (
     <svg
       className="h-3.5 w-3.5"
@@ -132,14 +134,14 @@ function TabBar({
               : "text-foreground-faint hover:text-foreground-muted"
           }`}
         >
-          Source
+          {t("source")}
         </button>
         {onRemoveSource && (
           <button
             type="button"
             onClick={onRemoveSource}
-            aria-label="Remove English source pane"
-            title="Remove English source pane"
+            aria-label={t("removeSourcePane")}
+            title={t("removeSourcePane")}
             className="mr-2 flex h-5 w-5 shrink-0 items-center justify-center rounded text-foreground-faint transition-colors hover:bg-destructive/10 hover:text-destructive"
           >
             {removeIcon}
@@ -159,14 +161,14 @@ function TabBar({
               : "text-foreground-faint hover:text-foreground-muted"
           }`}
         >
-          Kriolu
+          {t("kriolu")}
         </button>
         {onRemoveTarget && (
           <button
             type="button"
             onClick={onRemoveTarget}
-            aria-label="Remove Kriolu translation pane"
-            title="Remove Kriolu translation pane"
+            aria-label={t("removeTargetPane")}
+            title={t("removeTargetPane")}
             className="mr-2 flex h-5 w-5 shrink-0 items-center justify-center rounded text-foreground-faint transition-colors hover:bg-destructive/10 hover:text-destructive"
           >
             {removeIcon}
@@ -202,6 +204,7 @@ export function SplitView({
   onTargetViewEpochChange,
   onTargetSelectionChange,
 }: SplitViewProps) {
+  const t = useTranslations("splitView");
   const isMonolingual = mode === "monolingual";
   const [dividerPosition, setDividerPosition] = useState(50);
   const [activeTab, setActiveTab] = useState<"source" | "target">("target");
@@ -312,7 +315,7 @@ export function SplitView({
     <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-4">
       <div className="flex min-w-0 items-center gap-3 overflow-hidden">
         <span className="text-[10px] font-bold tracking-[0.2em] whitespace-nowrap text-primary uppercase">
-          Kriolu
+          {t("kriolu")}
         </span>
         <span className="shrink-0 rounded-md border border-primary/10 bg-primary/5 px-1.5 py-0.5 text-[9px] font-black tracking-wider text-primary">
           {variant?.toUpperCase() || "SOTAVENTO"}
@@ -324,10 +327,10 @@ export function SplitView({
             type="button"
             onClick={() => onTogglePane("addSource")}
             className="flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-[10px] font-semibold tracking-wide whitespace-nowrap text-foreground-muted transition-all hover:border-border hover:bg-background-secondary hover:text-foreground"
-            title="Add an English source pane to translate from"
+            title={t("addSourcePane")}
           >
             <span aria-hidden="true">+</span>
-            <span>Add English source</span>
+            <span>{t("addSourceLabel")}</span>
           </button>
         )}
         {targetHeaderActions}
@@ -340,7 +343,7 @@ export function SplitView({
     <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-border bg-background-secondary px-4">
       <div className="flex min-w-0 items-center gap-2 overflow-hidden">
         <span className="text-[10px] font-bold tracking-[0.2em] whitespace-nowrap text-foreground-faint uppercase">
-          Source
+          {t("source")}
         </span>
       </div>
       {onTogglePane && (
@@ -348,10 +351,10 @@ export function SplitView({
           type="button"
           onClick={() => onTogglePane("addTarget")}
           className="flex shrink-0 items-center gap-1 rounded-md border border-primary/20 bg-primary/5 px-2 py-0.5 text-[10px] font-semibold tracking-wide whitespace-nowrap text-primary transition-all hover:border-primary/40 hover:bg-primary/10"
-          title="Add a Kriolu translation pane"
+          title={t("addTargetPane")}
         >
           <span aria-hidden="true">+</span>
-          <span>Add Kriolu translation</span>
+          <span>{t("addTargetLabel")}</span>
         </button>
       )}
     </div>
@@ -390,7 +393,7 @@ export function SplitView({
       {!hasTargetText && !targetEmptyAction && (
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
           <p className="text-sm font-medium text-foreground-faint">
-            Start writing in Kriolu…
+            {t("startWritingKriolu")}
           </p>
         </div>
       )}
@@ -428,15 +431,15 @@ export function SplitView({
                 />
               </svg>
               <p className="text-sm font-medium text-foreground-faint">
-                Paste or type your English source text
+                {t("pasteSourceHeading")}
               </p>
               <p className="mt-1 text-xs text-foreground-faint/70">
-                This pane holds the original text for translation
+                {t("pasteSourceHint")}
               </p>
             </>
           ) : (
             <p className="text-sm font-medium text-foreground-faint">
-              Start writing in English…
+              {t("startWritingEnglish")}
             </p>
           )}
         </div>
@@ -517,7 +520,7 @@ export function SplitView({
                     />
                   </svg>
                   <p className="text-sm font-medium text-foreground-faint">
-                    Paste or type your English source text
+                    {t("pasteSourceHeading")}
                   </p>
                 </div>
               )}
@@ -614,17 +617,14 @@ export function SplitView({
         <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-border bg-background-secondary px-4">
           <div className="flex min-w-0 items-center gap-2 overflow-hidden">
             <span className="text-[10px] font-bold tracking-[0.2em] whitespace-nowrap text-foreground-faint uppercase">
-              Source Content
+              {t("sourceContent")}
             </span>
           </div>
           <div className="flex shrink-0 items-center gap-3">
             <span className="font-mono text-[9px] font-bold tracking-widest whitespace-nowrap text-foreground-faint">
-              READ ONLY
+              {t("readOnly")}
             </span>
-            {renderRemovePaneButton(
-              "removeSource",
-              "Remove English source pane"
-            )}
+            {renderRemovePaneButton("removeSource", t("removeSourcePane"))}
           </div>
         </div>
         {sourceEditor(true)}
@@ -634,7 +634,7 @@ export function SplitView({
       <div
         role="separator"
         aria-orientation="vertical"
-        aria-label="Resize source and target panes"
+        aria-label={t("resizePanes")}
         aria-valuenow={Math.round(dividerPosition)}
         aria-valuemin={MIN_PANE_PCT}
         aria-valuemax={MAX_PANE_PCT}
@@ -653,7 +653,7 @@ export function SplitView({
         <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-4">
           <div className="flex min-w-0 items-center gap-3 overflow-hidden">
             <span className="text-[10px] font-bold tracking-[0.2em] whitespace-nowrap text-primary uppercase">
-              Kriolu Translation
+              {t("kriolueTranslation")}
             </span>
             <div className="h-3 w-px shrink-0 bg-border"></div>
             <span className="shrink-0 rounded-md border border-primary/10 bg-primary/5 px-1.5 py-0.5 text-[9px] font-black tracking-wider text-primary">
@@ -662,10 +662,7 @@ export function SplitView({
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {targetHeaderActions}
-            {renderRemovePaneButton(
-              "removeTarget",
-              "Remove Kriolu translation pane"
-            )}
+            {renderRemovePaneButton("removeTarget", t("removeTargetPane"))}
           </div>
         </div>
         <div className="relative flex-1 overflow-hidden">

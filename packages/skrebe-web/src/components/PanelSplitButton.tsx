@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Columns2 } from "lucide-react";
 
 /**
@@ -15,13 +16,15 @@ export function PanelSplitButton({
   isActive: boolean;
   onClick: () => void;
 }) {
+  const t = useTranslations("panels");
+  const label = t("splitButton");
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={isActive}
-      aria-label="Open a panel beside this one"
-      title="Open a panel beside this one"
+      aria-label={label}
+      title={label}
       className={`rounded-md p-1.5 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
         isActive
           ? "bg-[oklch(from_var(--primary)_l_c_h_/_0.1)] text-primary"

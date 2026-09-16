@@ -2,7 +2,14 @@ import type { ReactNode } from "react";
 
 export interface SidebarNavItem {
   id: string;
-  label: string;
+  /**
+   * Key under the `appNav` namespace, not a display string — resolved by
+   * `Sidebar` at render (spec 070 FR-003). Unlike `NAV_ITEMS`, this list is
+   * built by a function rather than frozen at module scope, so a literal here
+   * would not have cached across requests; it is a key for consistency with
+   * `nav-items.ts` and so both nav surfaces read one set of catalog entries.
+   */
+  labelKey: string;
   shortcut?: string;
   icon: ReactNode;
   type: "button" | "link";
@@ -22,7 +29,7 @@ export function getSidebarNavItems(
   return [
     {
       id: "new-document",
-      label: "New Document",
+      labelKey: "newDocument",
       shortcut: "\u2318N",
       icon: (
         <svg
@@ -44,7 +51,7 @@ export function getSidebarNavItems(
     },
     {
       id: "dashboard",
-      label: "Dashboard",
+      labelKey: "dashboard",
       icon: (
         <svg
           className="h-4 w-4"
@@ -66,7 +73,7 @@ export function getSidebarNavItems(
     },
     {
       id: "papia-asr",
-      label: "Papia",
+      labelKey: "papia",
       icon: (
         <svg
           className="h-4 w-4"
@@ -87,7 +94,7 @@ export function getSidebarNavItems(
     },
     {
       id: "dictionary",
-      label: "Dictionary",
+      labelKey: "dictionary",
       icon: (
         <svg
           className="h-4 w-4"
@@ -108,7 +115,7 @@ export function getSidebarNavItems(
     },
     {
       id: "marketplace",
-      label: "Marketplace",
+      labelKey: "marketplace",
       icon: (
         <svg
           className="h-4 w-4"

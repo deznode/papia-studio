@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type RefObject } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Languages } from "lucide-react";
 import {
@@ -250,6 +251,7 @@ export function EditorView({
   onTargetViewEpochChange,
   onTargetSelectionChange,
 }: EditorViewProps) {
+  const t = useTranslations("editorView");
   const [isTranslating, setIsTranslating] = useState(false);
   const [tmGutterData, setTmGutterData] = useState<TMGutterDecoration[]>([]);
   // Set right before `onTargetChange(translation)` to swallow the sync echo
@@ -286,8 +288,11 @@ export function EditorView({
       if (tmResult && tmResult.tmHits > 0) {
         const msg =
           tmResult.llmHits > 0
-            ? `Translated: ${tmResult.tmHits} from memory, ${tmResult.llmHits} from AI`
-            : `Translated: ${tmResult.tmHits} sentences from memory`;
+            ? t("tmTranslatedMixed", {
+                tm: tmResult.tmHits,
+                llm: tmResult.llmHits,
+              })
+            : t("tmTranslatedOnly", { count: tmResult.tmHits });
         toast.success(msg);
       }
 
@@ -342,7 +347,8 @@ export function EditorView({
         },
       });
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Translation failed";
+      const message =
+        err instanceof Error ? err.message : t("translationFailed");
       toast.error(message);
     } finally {
       setIsTranslating(false);
@@ -355,8 +361,8 @@ export function EditorView({
     <button
       onClick={handleAutoTranslate}
       disabled={isDisabled}
-      aria-label="AI Draft"
-      title="Generate Kriolu draft from source"
+      aria-label={t("aiDraft")}
+      title={t("aiDraftTooltip")}
       className={`flex items-center gap-2 rounded-md border px-3 py-1 text-[10px] font-bold whitespace-nowrap transition-all ${
         isDisabled
           ? "cursor-not-allowed border-border bg-background-tertiary text-foreground-faint"
@@ -381,12 +387,12 @@ export function EditorView({
               d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
             />
           </svg>
-          <span className="hidden lg:inline">Translating…</span>
+          <span className="hidden lg:inline">{t("translating")}</span>
         </>
       ) : (
         <>
           <Languages className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>AI Draft</span>
+          <span>{t("aiDraft")}</span>
         </>
       )}
     </button>
@@ -422,13 +428,12 @@ export function EditorView({
        * and stays in control of, not something the AI delivers. The
        * action label stays a single-imperative call so the curator can
        * scan the button without reading the description. */}
-      <span className="text-sm font-bold">Make a draft</span>
+      <span className="text-sm font-bold">{t("makeDraft")}</span>
       <span
         className="max-w-[18rem] text-center text-xs text-foreground-muted"
         data-testid="make-a-draft-desc"
       >
-        Skrebe reads your English source and writes a first Kriolu draft — you
-        review and polish every line.
+        {t("makeDraftDescription")}
       </span>
     </button>
   );

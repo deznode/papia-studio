@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { nextWidthFromDrag } from "@/lib/editor/panel-width";
 
 interface PanelDockProps {
@@ -29,6 +30,7 @@ export function PanelDock({
   onWidthChange,
   children,
 }: PanelDockProps) {
+  const t = useTranslations("panels");
   const dragRef = useRef<{ startX: number; startWidth: number } | null>(null);
   const [dragWidth, setDragWidth] = useState<number | null>(null);
 
@@ -92,7 +94,7 @@ export function PanelDock({
         <div
           role="separator"
           aria-orientation="vertical"
-          aria-label="Resize panel"
+          aria-label={t("resize")}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}

@@ -1,20 +1,21 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { screen, fireEvent, cleanup } from "@testing-library/react";
+import { renderIntl } from "@/test/intl";
 import { PanelSplitButton } from "@/components/PanelSplitButton";
 
 afterEach(cleanup);
 
 describe("PanelSplitButton", () => {
   it("renders a button labelled 'open a panel beside'", () => {
-    render(<PanelSplitButton isActive={false} onClick={vi.fn()} />);
+    renderIntl(<PanelSplitButton isActive={false} onClick={vi.fn()} />);
     expect(
       screen.getByRole("button", { name: /open a panel beside/i })
     ).toBeTruthy();
   });
 
   it("reflects isActive via aria-pressed", () => {
-    const { rerender } = render(
+    const { rerender } = renderIntl(
       <PanelSplitButton isActive={false} onClick={vi.fn()} />
     );
     expect(
@@ -33,7 +34,7 @@ describe("PanelSplitButton", () => {
 
   it("fires onClick when clicked", () => {
     const onClick = vi.fn();
-    render(<PanelSplitButton isActive={false} onClick={onClick} />);
+    renderIntl(<PanelSplitButton isActive={false} onClick={onClick} />);
     fireEvent.click(
       screen.getByRole("button", { name: /open a panel beside/i })
     );

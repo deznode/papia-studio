@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useTranslations } from "next-intl";
 import type { Version } from "@papia/text-core";
+import { useLocaleFormat } from "@/hooks/useLocaleFormat";
 import type { DiffSegment } from "@papia/skrebe-editor";
 import { Plus } from "lucide-react";
 import { VersionRow } from "./VersionRow";
@@ -49,6 +51,8 @@ export function VersionHistoryPanel({
   onDeleteVersion,
   embedded = false,
 }: VersionHistoryPanelProps) {
+  const t = useTranslations("versionHistory");
+  const tPanels = useTranslations("panels");
   const [restoreTarget, setRestoreTarget] = useState<Version | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Version | null>(null);
 
@@ -89,11 +93,17 @@ export function VersionHistoryPanel({
       >
         {/* Header — hidden when embedded (BottomSheet provides title + actions) */}
         {!embedded && (
-          <PanelHeader title="History" count={versions.length}>
-            <PanelIconButton onClick={onCreateSnapshot} label="Create snapshot">
+          <PanelHeader title={tPanels("history")} count={versions.length}>
+            <PanelIconButton
+              onClick={onCreateSnapshot}
+              label={t("createSnapshot")}
+            >
               <Plus className="h-4 w-4" aria-hidden="true" />
             </PanelIconButton>
-            <PanelCloseButton onClick={onToggleExpanded} />
+            <PanelCloseButton
+              onClick={onToggleExpanded}
+              label={tPanels("collapse", { panel: tPanels("history") })}
+            />
           </PanelHeader>
         )}
 
@@ -101,10 +111,10 @@ export function VersionHistoryPanel({
         {selectedVersionId && (targetDiff || sourceDiff) && (
           <div className="max-h-[320px] shrink-0 space-y-3 overflow-y-auto border-b border-border px-3 py-3">
             {targetDiff && (
-              <InlineDiff segments={targetDiff} label="Target (Kriolu)" />
+              <InlineDiff segments={targetDiff} label={t("targetDiffLabel")} />
             )}
             {sourceDiff && (
-              <InlineDiff segments={sourceDiff} label="Source (English)" />
+              <InlineDiff segments={sourceDiff} label={t("sourceDiffLabel")} />
             )}
           </div>
         )}
@@ -129,14 +139,16 @@ export function VersionHistoryPanel({
                 </svg>
               </div>
               <p className="text-sm font-medium text-foreground-muted">
-                No versions yet
+                {t("empty")}
               </p>
               <p className="mt-1 text-[11px] text-foreground-faint">
-                Press{" "}
-                <kbd className="rounded border border-border bg-background-tertiary px-1 py-0.5 text-[9px]">
-                  &#8984;S
-                </kbd>{" "}
-                to save a version
+                {t.rich("emptyHint", {
+                  kbd: (chunks) => (
+                    <kbd className="rounded border border-border bg-background-tertiary px-1 py-0.5 text-[9px]">
+                      {chunks}
+                    </kbd>
+                  ),
+                })}
               </p>
             </div>
           ) : (
@@ -159,10 +171,10 @@ export function VersionHistoryPanel({
         </div>
 
         {/* Footer */}
-        <PanelFooter
-          label={`${versions.length} version${versions.length !== 1 ? "s" : ""}`}
-        >
-          {!embedded && <PanelKbdHint keys="⌘⇧H" action="toggle" />}
+        <PanelFooter label={t("versionCount", { count: versions.length })}>
+          {!embedded && (
+            <PanelKbdHint keys="⌘⇧H" action={tPanels("toggleHint")} />
+          )}
         </PanelFooter>
       </Wrapper>
 
@@ -201,6 +213,9 @@ function DeleteVersionDialog({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const t = useTranslations("versionHistory");
+  const tCommon = useTranslations("common");
+  const format = useLocaleFormat();
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -212,8 +227,11 @@ function DeleteVersionDialog({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onCancel]);
 
-  const label = version.message ?? "Auto-save";
-  const timestamp = new Date(version.timestamp).toLocaleString();
+  const label = version.message ?? t("autoSave");
+  const timestamp = format.dateTime(version.timestamp, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -225,7 +243,9 @@ function DeleteVersionDialog({
 
       {/* Dialog card */}
       <div className="relative w-96 max-w-[90vw] rounded-lg border border-border bg-background p-6 shadow-xl">
-        <h3 className="text-sm font-bold text-foreground">Delete Version?</h3>
+        <h3 className="text-sm font-bold text-foreground">
+          {t("deleteTitle")}
+        </h3>
 
         <div className="mt-3 space-y-2">
           <div className="flex items-center gap-2">
@@ -238,8 +258,7 @@ function DeleteVersionDialog({
         </div>
 
         <p className="mt-4 text-[12px] leading-relaxed text-foreground-muted">
-          This version will be permanently deleted. This action cannot be
-          undone.
+          {t("deleteConfirm")}
         </p>
 
         <div className="mt-5 flex items-center justify-end gap-2">
@@ -247,13 +266,13 @@ function DeleteVersionDialog({
             onClick={onCancel}
             className="rounded-md border border-border px-3 py-1.5 text-[11px] font-bold text-foreground-muted transition-all hover:bg-background-tertiary hover:text-foreground"
           >
-            Cancel
+            {tCommon("cancel")}
           </button>
           <button
             onClick={onConfirm}
             className="rounded-md bg-destructive px-4 py-1.5 text-[11px] font-bold text-primary-foreground shadow-sm transition-all hover:bg-destructive/90"
           >
-            Delete
+            {tCommon("delete")}
           </button>
         </div>
       </div>

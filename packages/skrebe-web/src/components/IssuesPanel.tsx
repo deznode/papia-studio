@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { useTranslations } from "next-intl";
 import type {
   Annotation,
   CheckSummary,
@@ -115,15 +116,22 @@ export function IssuesPanel({
 
   const badgeSeverity = useMemo(() => getBadgeSeverity(summary), [summary]);
 
+  const t = useTranslations("issues");
+  const tPanels = useTranslations("panels");
+
   const filterOptions: {
     value: SeverityFilter;
     label: string;
     count?: number;
   }[] = [
-    { value: "all", label: "All", count: summary?.total ?? 0 },
-    { value: "error", label: "Errors", count: summary?.errors ?? 0 },
-    { value: "warning", label: "Warnings", count: summary?.warnings ?? 0 },
-    { value: "info", label: "Info", count: summary?.info ?? 0 },
+    { value: "all", label: t("filters.all"), count: summary?.total ?? 0 },
+    { value: "error", label: t("filters.error"), count: summary?.errors ?? 0 },
+    {
+      value: "warning",
+      label: t("filters.warning"),
+      count: summary?.warnings ?? 0,
+    },
+    { value: "info", label: t("filters.info"), count: summary?.info ?? 0 },
   ];
 
   const Wrapper = embedded ? "div" : "aside";
@@ -141,7 +149,7 @@ export function IssuesPanel({
       {/* Header — hidden when embedded (BottomSheet provides title) */}
       {!embedded && (
         <PanelHeader
-          title="Issues"
+          title={tPanels("issues")}
           badge={
             summary && summary.total > 0 ? (
               <IssuesBadge count={summary.total} severity={badgeSeverity} />
@@ -154,7 +162,10 @@ export function IssuesPanel({
               onClick={onToggleSplit}
             />
           )}
-          <PanelCloseButton onClick={onToggleExpanded} />
+          <PanelCloseButton
+            onClick={onToggleExpanded}
+            label={tPanels("collapse", { panel: tPanels("issues") })}
+          />
         </PanelHeader>
       )}
 
@@ -237,9 +248,12 @@ export function IssuesPanel({
 
       {/* Footer */}
       <PanelFooter
-        label={`${filteredAnnotations.length} of ${annotations.length} issues`}
+        label={t("footerCount", {
+          filtered: filteredAnnotations.length,
+          total: annotations.length,
+        })}
       >
-        {!embedded && <PanelKbdHint keys="F8" action="next" />}
+        {!embedded && <PanelKbdHint keys="F8" action={t("nextHint")} />}
       </PanelFooter>
     </Wrapper>
   );
@@ -248,13 +262,6 @@ export function IssuesPanel({
 /**
  * Empty state component shown when no issues match the filter
  */
-const FILTER_LABELS: Record<SeverityFilter, string> = {
-  all: "issues",
-  error: "errors",
-  warning: "warnings",
-  info: "info",
-};
-
 function EmptyState({
   filter,
   totalAnnotations,
@@ -262,6 +269,8 @@ function EmptyState({
   filter: SeverityFilter;
   totalAnnotations: number;
 }) {
+  const t = useTranslations("issues");
+
   if (totalAnnotations === 0) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
@@ -280,9 +289,9 @@ function EmptyState({
             />
           </svg>
         </div>
-        <p className="text-sm font-medium text-foreground">No issues found</p>
+        <p className="text-sm font-medium text-foreground">{t("emptyClean")}</p>
         <p className="mt-1 text-[11px] text-foreground-muted">
-          Your Kriolu text passes all quality checks
+          {t("emptyCleanHint")}
         </p>
       </div>
     );
@@ -305,11 +314,14 @@ function EmptyState({
           />
         </svg>
       </div>
+      {/* One complete sentence per filter rather than "No {noun} found" with
+          the noun spliced in: the frame around the noun is English-specific,
+          and a translated noun would not necessarily fit it. */}
       <p className="text-sm font-medium text-foreground-muted">
-        No {FILTER_LABELS[filter]} found
+        {t(`emptyFiltered.${filter}`)}
       </p>
       <p className="mt-1 text-[11px] text-foreground-faint">
-        Try selecting a different filter
+        {t("emptyFilteredHint")}
       </p>
     </div>
   );

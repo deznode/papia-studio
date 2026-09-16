@@ -1,0 +1,508 @@
+# Term glossary — Kriolu renderings for the Skrebe app surface
+
+**Spec:** 070-kriolu-app-locale · **Task:** T-05 · **Status:** **RULED** by Joaquim 2026-08-27 — drafting may start
+**Unblocks:** T-11 (Wave 2a `kea.json`), T-16 (Wave 2b), T-18 (Wave 2c)
+
+> **Binding.** Every form below marked SETTLED or RULED is the form Waves 2a, 2b and 2c draft
+> against. A drafter who wants a different word changes this file first, so the change is
+> visible in one diff rather than distributed across three reviews.
+
+---
+
+## What this file is for
+
+649 strings are about to be drafted into Kriolu across three waves and three separate
+reviews. Without a fixed term list, _paragraph_ acquires one rendering in Wave 2a, another
+in Wave 2b, and a third in Wave 2c — and because each wave is reviewed as its own diff, **no
+single diff ever shows the divergence.** That failure is invisible at review time and
+expensive afterwards.
+
+So the terms are settled here, once, before drafting starts.
+
+**This file is not normative policy.** It does not go in `papia.glossary.json`; it is a
+spec artifact governing how _Skrebe's own interface_ is written. It says nothing about how a
+user's documents should be translated.
+
+---
+
+## Method, and one thing that did not work
+
+Three sources fed this list, in descending order of authority:
+
+1. **Shipped `kea.json`** (spec 068, 86 strings, reviewed by Joaquim 2026-08-11). Where a
+   term already appears in reviewed copy, it is settled and quoted here verbatim. This is the
+   strongest evidence available and it covers 8 of the 12 required terms.
+2. **Recorded rulings** — the general rules Joaquim stated during that review (clitics, `j`
+   vs `dj`, the passive prohibition, v→b being lexical, and a list of words that lint clean
+   but are simply wrong).
+3. **The empirical string inventory** — every copy-bearing string in the 86 files, counted by
+   how many files it appears in. That count, not intuition, decided which terms beyond the
+   required 12 earn an entry.
+
+**What did not work: the project's own wordlist.** `alupec-wordlist.json` is 3,198 entries of
+everyday speech and carries essentially no interface vocabulary. Querying it for these terms
+returns actively misleading results:
+
+| Term      | What the wordlist returns      | Why it is wrong                               |
+| --------- | ------------------------------ | --------------------------------------------- |
+| Save      | `disroka`, `popa`              | "Save" as in _rescue_ — not storing a file    |
+| Accept    | `dimiti`                       | Actually _dismiss / resign_                   |
+| Reject    | `ngeta`, `rajeta`, `rikiza`    | Attested, but rural badiu register            |
+| Problem   | `nkrenka`, `kastigu`, `xatisa` | "Problem" as in _trouble_, not a lint finding |
+| Panel     | `ekran`, `vidrasa`, `reidi`    | Screen / windowpane / mosquito screen         |
+| Paragraph | _no entry_                     | —                                             |
+| Document  | _no entry_                     | —                                             |
+
+**Do not wire the wordlist into this decision later.** It is the right source for the words a
+translator looks up and the wrong source for the words a toolbar uses. Recording this so the
+mistake is made once.
+
+---
+
+## How to read an entry
+
+- **SETTLED** — already in reviewed, shipped copy. Quoted with its source string. Use as-is.
+- **RULED** — no precedent existed; Joaquim ruled on 2026-08-27. Binding, with the rejected
+  alternatives kept so the choice is auditable rather than merely recorded.
+- **RULING NEEDED** — none remain. All twelve are closed.
+
+Every proposed form has been checked against the ALUPEC linter (see Verification, below).
+A clean lint says the orthography is legal and says **nothing** about whether the word is
+right — which is exactly why this file needs a human.
+
+---
+
+## Tier 1 — the twelve required terms
+
+### 1. paragraph → `paragrafu` · SETTLED
+
+> `howItWorks.heading`: "Tres pasu, **un paragrafu** di kada bes"
+
+The proofread surface is paragraph-addressed throughout ("Matches for this paragraph",
+"Place the cursor inside a paragraph first.", "Source and target have different paragraph
+count"), so this term carries more weight than its frequency suggests.
+
+### 2. proposal → `proposta` · RULED 2026-08-27
+
+The reviewable unit produced by a proofread run — "Accept all proposals", "All proposals
+resolved.", "2 proposals", "Proposal accepted".
+
+**Recommended: `proposta`.** The obvious alternative, `sujeston` (from `sujiri`, which
+Joaquim kept), is **already spoken for**: `kea.json` uses "Sujiri un koreson" for _Suggest a
+fix_, which is the dictionary-suggestion flow. Proofread proposals and dictionary suggestions
+are different objects living in different panels; collapsing them onto one Kriolu noun would
+lose a distinction the English UI makes.
+
+**Ruled: `proposta`, plural invariant.** "2 proposals" → **`2 proposta`**. The numeral carries
+the count, so the noun is not marked.
+
+⚠️ **This binds T-10's ICU `plural` blocks.** The `one` and `other` categories take the _same_
+noun form. A drafter who writes `propostas` in the `other` branch — because that is what a
+plural branch looks like in English and Portuguese — is reproducing Portuguese. The branch
+still exists (ICU requires the category); only the noun stays unchanged.
+
+### 3. glossary → `glosariu` · SETTLED
+
+> `howItWorks.steps.check.body`: "konflitu di **glosariu**"
+> `glossaryPrefers`: " · **glosariu** ta prifiri "
+
+### 4. dictionary → `disionariu` · SETTLED
+
+> `tools.supporting.dictionary.name`: "**Disionariu**" · `verbs.dictionary.eyebrow`: "**DISIONARIU**"
+
+### 5. panel → `painel` · SETTLED, but see the trap below
+
+> `howItWorks.steps.draft.body`: "Kriolu ta entra na **painel** di direita"
+
+The seven dockable right-rail surfaces: Issues, Proofread, History, Glossary, Dictionary,
+Review Log, Translation Memory (`PANEL_LABELS`, `panel-companions.ts:48`).
+
+**Trap 1 ruled: `painel` covers _pane_ as well.** The shipped landing string above describes a
+split-view _pane_, and under this ruling it is correct as written — no tightening pass is owed.
+The cost of the merge is stated in Trap 1; read it before drafting the split-view strings.
+
+### 6. draft → `raskunhu` (noun) / `faze un raskunhu` (verb) · SETTLED
+
+> `verbs.skrebe.line`: "**Faze un raskunhu** di ingles" · `howItWorks.steps.draft.title`: "**Faze un raskunhu**"
+
+Explicitly kept by Joaquim after being questioned. "AI Draft" (the button) → **`Raskunhu di
+IA`**; `IA` was also explicitly kept.
+
+### 7. document → `dokumentu` · SETTLED
+
+> `howItWorks.steps.paste.body`: "**dokumentu** na un lingua so e normal"
+> `docsBand.articles.translateFirst`: "Traduzi un **dokumentu** kompletu"
+
+### 8. issue → `Problema` · RULED 2026-08-27
+
+One linter or glossary finding. "No issues found.", "3 of 40 issues", "Dismiss issue", and
+the panel label "Issues" with a severity-coloured count badge.
+
+**Ruled: `problema`**, panel label **`Problema`** — transparent, and short enough to sit
+beside an icon in the strip.
+
+**No accent.** `prubléma` was on the table and was not taken; the acute does not belong here.
+The wordlist's `problema` record is `confidence: 0.0` and mistyped `adj` — a bad record, and
+this ruling supersedes it rather than inheriting from it.
+
+**Rejected:** `Kuza pa koriji` ("things to fix"), which matches the panel's own stated purpose
+(`COMPANION_REASONS.issues` is literally "See what to fix") but is too long for a strip label.
+`nkrenka` / `kastigu` / `xatisa` all mean _trouble_ rather than _finding_ and do not fit a lint
+result.
+
+### 9. accept → `aseita` · SETTLED (verb), participle needs a check
+
+> `docsBand.contribute.body`: "Kada koreson **aseitadu** ta volta pa lista di palavra partilhadu"
+
+The adjectival participle `aseitadu` is already shipped and reviewed, so "Correction
+accepted" → **`Koreson aseitadu`** follows directly.
+
+**Ruled: the bare status chips are `Aseitadu` / `Rejeitadu`.** The shipped adjectival
+participle extends to the unattached chip in `ReviewEventRow`, where there is no noun to agree
+with.
+
+**Rejected:** `Aseitu` / `Rejeitu` (shorter, but breaks with the shipped form), `Bu aseita` /
+`Bu rejeita` (active with a named subject, too long for a chip), and `Sin` / `Nau` (loses which
+action was taken). `seta` — Accept, verb, wordlist confidence 1.0 — was considered and not
+taken: `aseita` has shipped copy behind it and pairs with `rejeita` in entry 10.
+
+### 10. reject → `rejeita` · RULED 2026-08-27
+
+**Ruled: `rejeita`**, chiefly because it pairs morphologically with `aseita`, and these
+two words sit next to each other as buttons: `[Aseita tudu]` / `[Rejeita tudu]`. A pair drawn
+from different roots reads as two unrelated actions rather than one choice.
+
+Plain `j`, not `dj` — same pattern as `koriji` and `sujiri`.
+
+**Rejected:** `ngeta` / `rajeta` / `rikiza` are attested at confidence 1.0 but marked _badiu_,
+and this catalog is neutral-dialect. `nega` and `rekuza` are _refuse_ and _deny_ — closer to
+declining a request than to discarding a suggestion. `dexa` ("leave / let go") is discard-shaped
+and dialect-neutral but loses the `aseita`/`rejeita` symmetry, which is the whole point.
+
+### 11. save → `garda` · SETTLED
+
+> `howItWorks.sub`: "nu ka ta **garda** nada na servidor"
+
+Explicitly not `disroka` or `popa`, which are save-as-_rescue_ (see Method).
+
+⚠️ **"All changes saved" is a passive and needs care — see Trap 2.**
+
+### 12. undo → **there is no Undo command in this UI** · RULED 2026-08-27
+
+This is the most important finding in the file, and it changes what the entry should be.
+
+I searched for an Undo affordance and found none — no button, no menu item, no shortcut
+label. Every occurrence of "undo" in the app is the **participle inside a destructive-confirm
+warning**:
+
+| String                                                                      | Where                              |
+| --------------------------------------------------------------------------- | ---------------------------------- |
+| "This action cannot be undone."                                             | `Home.tsx:398`                     |
+| "Source pane content will be permanently deleted. This cannot be undone."   | `editor/[id]/page.tsx:3718`        |
+| "This permanently deletes all N stored translations. This can't be undone." | `TranslationMemoryPanel.tsx:269`   |
+| "…always undo this action."                                                 | `RestoreDialog.tsx:50`             |
+| "…undone."                                                                  | `VersionHistoryPanel.tsx:242`      |
+| "Delete all stored translations. This cannot be undone."                    | `TranslationMemorySection.tsx:170` |
+| "Removes corrections + community words. Cannot be undone."                  | `BulkPane.tsx:130`                 |
+| "Corrections in other collections are unaffected. This can't be undone."    | `DictionaryWorkbench.tsx:855`      |
+
+So what needs ruling is **a fixed phrase, not a verb** — and it is the phrase standing
+between a user and eight irreversible actions, which makes it the highest-consequence
+sentence in the whole catalog.
+
+**Ruled: `Ka ta pode disfazedu.`**
+
+This is the fixed phrase for all eight destructive dialogs listed above. Use it **verbatim**;
+do not paraphrase it per dialog. A user meets this sentence eight times in the product, and
+eight variants of it would read as eight different warnings.
+
+⚠️ **This ruling narrows Trap 2, deliberately.** `disfazedu` is `ta` + participle — the shape
+the 2026-08-11 review rejected in `ta publikadu` / `ta skrebedu` / `ta mostradu`. The
+contradiction was put to Joaquim explicitly on 2026-08-27 and the form was kept. The
+distinction that survives is:
+
+- **Banned** — the verbal passive with a _suppressed human agent_, where an active sentence
+  naming the subject was available. "Changes are saved", "your work is published". Somebody
+  saves; somebody publishes; say who.
+- **Licensed here** — an _impersonal modal statement about an action's reversibility_. There is
+  no agent to name, because nobody undoes it. That is why this one phrase reads differently
+  from the constructions the rule was written against.
+
+**Drafters: this is a licensed exception for one fixed phrase, not a general permission.**
+Trap 2 stands everywhere else — `ta gardadu`, `ta rejeitadu`, `ta rezolvidu`, `ta mostradu`
+remain wrong. If you find yourself reaching for a second `-du` passive, you are outside the
+exception.
+
+**Rejected:** `Ka ten volta.` ("there is no going back", active and idiomatic) and
+`Bu ka ta pode disfaze es.` (active with named subject, matching the reviewed
+"Nu ka ta publika nada" pattern). Both were offered; neither was taken.
+
+If a real Undo command is ever added, the verb would be **`disfaze`** — but nothing in this
+catalog needs it today.
+
+---
+
+## Tier 2 — recurring terms
+
+Not required by T-05, but each of these appears in **four or more** of the 86 copy-bearing
+files. Left unsettled, they diverge exactly the way the required twelve would.
+
+| English            | Kriolu                | Status  | Evidence / note                                                                                                                                                          |
+| ------------------ | --------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| fix, correction    | `koreson`             | SETTLED | Joaquim's ruling: `konsertu` → `koreson`. "koreson rapidu", "Sujiri un koreson"                                                                                          |
+| word               | `palavra`             | SETTLED | `kea.json`, 4 occurrences                                                                                                                                                |
+| word list          | `lista di palavra`    | SETTLED | `kea.json`, 4 occurrences                                                                                                                                                |
+| open / close       | `abri` / `fitxa`      | SETTLED | "Abri menu", "Fitxa menu", "Abri Skrebe"                                                                                                                                 |
+| translate          | `traduzi`             | SETTLED | "Traduzi un dokumentu kompletu"                                                                                                                                          |
+| translated         | `traduzidu`           | SETTLED | `docsFallback.body`: "inda ka sta traduzidu"                                                                                                                             |
+| monolingual        | `na un lingua so`     | SETTLED | `kea.json` already says "dokumentu **na un lingua so** e normal"                                                                                                         |
+| bilingual          | `na dos lingua`       | RULED   | Counterpart to the settled monolingual phrase. **`lingua` unmarked** — not `linguas`. `bilingi` rejected: breaks symmetry with the settled wording                       |
+| suggest            | `sujiri`              | SETTLED | Kept by Joaquim; plain `j`                                                                                                                                               |
+| proofread          | `Reviza`              | RULED   | See Trap 3 — paired with `Registu di koreson` for Review Log                                                                                                             |
+| translation (noun) | `traduson`            | RULED   | Regular `-ção` → `-son`, consistent with `koreson` / `gravason`                                                                                                          |
+| source / target    | `ingles` / `Kriolu`   | RULED   | **Name the languages wherever the string allows it.** Fall back to `orijinal` / `traduson` only where the string must stay language-agnostic                             |
+| change (noun)      | `mudansa`             | RULED   | `muda` is attested conf 1.0 as the verb; the noun is not attested                                                                                                        |
+| delete             | `apaga`               | RULED   | Grounded in `apagador` (eraser). `disprega` / `distampa` are physical removal                                                                                            |
+| version            | `verson`              | RULED   | No precedent                                                                                                                                                             |
+| history            | `istoriku`            | RULED   | No precedent. Panel label "History"                                                                                                                                      |
+| translation memory | `memoria di traduson` | RULED   | No precedent. Panel label, and "All memory"                                                                                                                              |
+| entry              | `entrada`             | RULED   | "Add glossary entry", "Delete this entry"                                                                                                                                |
+| collection         | `koleson`             | RULED   | Near-homograph with `koreson` **accepted** — see Trap 4                                                                                                                  |
+| settings           | `konfigurason`        | RULED   | Verb `konfigura` already shipped: "Konfigura bu txabi di API"                                                                                                            |
+| folder             | `pasta`               | RULED   | No precedent                                                                                                                                                             |
+| import / export    | `importa` / `esporta` | RULED   | Both **keep** the initial vowel, following the `eskolha` precedent — see Trap 5                                                                                          |
+| untitled           | `Sen titulu`          | DEFAULT | ⚠️ **Not ruled.** Joaquim: "it is just a placeholder." `Sen titulu` adopted by default; syncopation (`Sen titlu`) left open. Safe to change without re-opening this file |
+
+All fourteen RULED rows were decided by Joaquim on 2026-08-27 in one sitting, alongside the
+Tier 1 twelve — which is the point of the file: one reviewer, one pass, one set of terms for
+all three waves.
+
+**Dialect names stay as proper nouns**, unchanged: Badiu (Sotavento), Sanpajudu (Barlavento).
+
+---
+
+## Standing traps
+
+Five places where a reasonable choice quietly breaks something. **All five were ruled on
+2026-08-27.** Each keeps its original analysis, because the ruling is only auditable next to
+the cost it accepted.
+
+### Trap 1 — `panel` and `pane` · RULED: one word, `painel`, for both
+
+The UI distinguishes them sharply:
+
+- **panel** — a dockable right-rail surface. "Collapse panel", "Toggle Proofread panel".
+- **pane** — one half of the split view. "Add a Kriolu translation pane", "Remove the English
+  source pane?", "Remove pane".
+
+"Remove pane" and "Collapse panel" are different actions on different objects. If both become
+`painel`, the two become indistinguishable.
+
+Worse: **the reviewed landing string already uses `painel` for what the app calls a _pane_** —
+"Kriolu ta entra na painel di direita" describes the split view's right half, not a dockable
+panel.
+
+**Ruled: `painel` for both.** The collision is accepted, not overlooked — it was put with its
+cost and taken anyway.
+
+Two consequences drafters must know:
+
+1. **The shipped landing string is correct as written.** "Kriolu ta entra na painel di direita"
+   needs no tightening pass. That debt is cancelled.
+2. **`Remove pane` and `Collapse panel` are no longer distinguishable by their noun.** Where
+   both objects appear in the same view, disambiguate with the _verb and the object's own
+   name_ rather than by inventing a second noun — "Tira painel di ingles" (remove the English
+   pane) against "Fitxa painel" (collapse the panel). Do not reach for `ladu` or `banda` in one
+   string to fix a local ambiguity; that reintroduces the split this ruling closed, in one
+   place only, which is worse than the collision.
+
+**Rejected:** `ladu` for pane (already in reviewed copy compatibly — "un linter na bu **ladu**"),
+`banda` for pane, and reassigning `painel` to _pane_ with a new word for the seven dockable
+panels.
+
+### Trap 2 — the passive participle keeps reappearing, and it is banned — with one licensed exception
+
+Joaquim's rule: **`ta` + past participle is not a Kriolu passive.** `ta publikadu`, `ta
+skrebedu`, `ta mostradu` are all wrong; rewrite active and name the subject.
+
+The app surface is full of exactly this construction:
+
+- "All changes saved" · "How often changes are saved automatically"
+- "Correction accepted" · "Correction rejected" · "Proposal accepted"
+- "All proposals resolved." · "Applied fix"
+- every "cannot be undone" in Trap-12's table
+
+An **adjectival** participle attached to a noun is fine — "Kada koreson **aseitadu**" is
+shipped and reviewed. What is banned is the `ta` + participle **verbal** passive. Drafters in
+Waves 2a–2c must not mechanically extend the shipped `aseitadu` pattern into `ta gardadu`,
+`ta rejeitadu`, `ta rezolvidu`.
+
+⚠️ **One exception, ruled 2026-08-27: `Ka ta pode disfazedu.`** — the fixed "cannot be undone"
+phrase (Tier 1 entry 12). Joaquim was shown that it is the banned construction and kept it. The
+line the ruling draws:
+
+|              |                                                                                                                                                                                     |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Banned**   | Verbal passive with a _suppressed human agent_, where an active sentence naming the subject was available — "changes are saved", "your work is published". Somebody saves; say who. |
+| **Licensed** | The one fixed phrase `Ka ta pode disfazedu.`, an _impersonal modal statement about reversibility_. No agent exists to name, because nobody undoes it.                               |
+
+**This does not generalise.** `ta gardadu`, `ta rejeitadu`, `ta rezolvidu`, `ta mostradu`
+remain wrong. A second `-du` passive appearing anywhere in Waves 2a–2c is outside the
+exception, and reviewers should treat it as a finding.
+
+**This is not checkable by the linter.** Every wrong form above lints clean — and so does the
+licensed one, which is exactly why the boundary has to be written down rather than enforced.
+
+### Trap 3 — `proofread` and `review` · RULED: `Reviza` / `Registu di koreson`
+
+- **Proofread** — the AI spelling/grammar pass. A command, a panel, and a set of proposals.
+- **Review** — the human accept/reject audit trail. "Review Log", "Needs review", `ReviewEventRow`.
+
+`reviza` is the natural word for both, and they appear as two separate icons in the same
+panel strip. They cannot share a label.
+
+**Ruled:** Proofread → **`Reviza`**; Review Log → **`Registu di koreson`** ("record of
+corrections"), which is also literally what the panel lists. The two strip icons now carry
+labels that share no word.
+
+**Rejected:** `Istoriku di desizon` for Review Log (accurate, but collides with `istoriku` =
+history, which is its own panel), flipping Proofread to an agent noun `Korijidor`, and
+disambiguating Proofread as `Reviza ALUPEC` with a bare `Registu`.
+
+### Trap 4 — `koleson` and `koreson` differ by one letter · RULED: collision accepted
+
+"Collection" (`koleson`) and "correction" (`koreson`) both appear in the Dictionary workbench,
+sometimes in the same sentence: "Corrections in other collections are unaffected."
+
+**Ruled: `koleson` stands.** The regular `-ção` → `-son` derivation is kept, consistent with
+`koreson` and `gravason`; readers disambiguate from context. `grupu`, `lista` and `konjuntu`
+were offered as distinct alternatives and declined.
+
+**What this asks of drafters.** The near-homograph is now a known hazard, not a defect. In the
+handful of strings where both nouns land together, prefer restructuring the sentence over
+stacking them — name the collection rather than saying "other collections" where the string
+allows it. `DictionaryWorkbench.tsx:855` ("Corrections in other collections are unaffected.
+This can't be undone.") is the specific string to write carefully; it is also one of the eight
+carrying the Tier 1 entry-12 phrase.
+
+### Trap 5 — import/export initial vowels · RULED: `importa` / `esporta`
+
+Kriolu drops the initial vowel in some Portuguese borrowings and keeps it in others, and this
+is lexical: `skrebe` (escrever) drops it, but `eskolha` — Joaquim's explicit correction of
+`skolha` — keeps it. The cells were left blank rather than guessed, because nothing derives the
+answer. Both verbs appear across six files ("Import dictionary", "Import glossary", "Export
+Markdown", "Export failed").
+
+**Ruled: `importa` / `esporta`** — both **keep** the initial vowel, following the `eskolha`
+precedent rather than the `skrebe` one.
+
+**Rejected:** `sporta` (dropping it on the export side only), `inporta` (writing the nasal as
+spoken), and sidestepping the borrowings with native `traze` / `manda`.
+
+---
+
+## Rulings — Joaquim, 2026-08-27
+
+All twelve requested rulings are closed. This table is the authority; the entries above carry
+the reasoning.
+
+| #   | Question                                                              | Ruling                                                                               |
+| --- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| 1   | "This cannot be undone." — fixed phrase for eight destructive dialogs | **`Ka ta pode disfazedu.`** — verbatim, every dialog. Narrows Trap 2; see entry 12   |
+| 2   | Trap 1 — `painel` = panel or pane?                                    | **`painel` for both.** Collision accepted; landing string is correct as shipped      |
+| 3   | issue                                                                 | **`problema`**, panel label **`Problema`**. No accent                                |
+| 4   | proposal + plural                                                     | **`proposta`**, plural **invariant** — "2 proposta"                                  |
+| 5   | reject                                                                | **`rejeita`** — pairs with `aseita`                                                  |
+| 6   | Trap 3 — Proofread vs Review Log                                      | **`Reviza`** / **`Registu di koreson`**                                              |
+| 7   | Trap 4 — does `koleson` move?                                         | **No.** `koleson` stands beside `koreson`                                            |
+| 8   | Trap 5 — import / export                                              | **`importa` / `esporta`** — both keep the initial vowel                              |
+| 9   | Bare "Accepted" / "Rejected" chips                                    | **`Aseitadu` / `Rejeitadu`**                                                         |
+| 10  | bilingual                                                             | **`na dos lingua`** — `lingua` unmarked                                              |
+| 11  | Remaining Tier 2 RULING rows                                          | **All accepted as proposed**, plus source/target → name the languages where possible |
+| 12  | Revisit anything SETTLED?                                             | **No — all eight Tier 1 SETTLED terms stand**                                        |
+
+### The two rulings that went against the recommendation
+
+Recorded because a file that only preserves the recommendations it got is not a record of a
+review.
+
+**Ruling 1 (`Ka ta pode disfazedu.`)** was raised as contradicting Joaquim's own 2026-08-11
+prohibition on `ta` + participle, offered three active alternatives, and kept anyway. Trap 2
+was narrowed to describe the boundary that survives — suppressed-agent passive banned,
+impersonal modal about reversibility licensed for this one phrase — rather than left to
+contradict the catalog it governs.
+
+**Ruling 2 (`painel` for both)** accepts a collision the file recommended against. It cancels
+the tightening debt on the shipped landing string, and moves the burden to the split-view
+strings, where "remove pane" and "collapse panel" must be told apart by verb and object rather
+than by noun. Trap 1 says how.
+
+### The one item not ruled
+
+**`untitled`.** Joaquim: _"it is just a placeholder."_ Read as: not worth a ruling, rather than
+`Sen titulu` being correct. It is adopted as the default so drafting is not blocked, marked
+DEFAULT rather than RULED in the Tier 2 table, and may be changed later without re-opening
+this file. The syncopation question (`Sen titulu` vs `Sen titlu`) stays open.
+
+---
+
+## Verification
+
+The ALUPEC linter was run over every proposed Kriolu form in this file (extracted to a
+Kriolu-only fixture, since linting the document whole would flag its English):
+
+<!-- verification:begin -->
+
+Re-run 2026-08-27, after the twelve rulings landed, over **50 ruled forms** — every SETTLED and
+RULED entry in this file plus the two disambiguated split-view strings Trap 1 now requires:
+
+```
+$ pnpm exec papia lint <50 ruled Kriolu forms>
+✓ 0 problems                                                          exit 0
+```
+
+**Proven non-vacuous.** A clean run on a file this short is worth nothing unless the checker is
+demonstrably reading it, so the same fixture was re-run with `konsertu di coreção` appended:
+
+```
+$ pnpm exec papia lint <fixture + injected violation>
+  51:17  error    ALUPEC_CHAR_CEDILLA   Use 's' instead of 'ç' in ALUPEC
+  51:18  warning  ALUPEC_CHAR_TILDE_A   Consider using 'an' instead of 'ã'
+  51:13  warning  ALUPEC_ORTHO_C_HARD   ALUPEC has no hard 'c' — use 'k'
+✖ 1 error(s), 2 warning(s)                                            exit 1
+```
+
+Zero `error`-severity findings on the real fixture. **T-05 orthography criterion met.**
+
+⚠️ **`disfazedu` lints clean.** The highest-consequence ruling in this file — the one that
+required narrowing Trap 2 because it reproduces a construction Joaquim himself banned — passes
+the linter without comment. So does every form the ruling rejected. The gate saw nothing.
+
+The 2026-08-23 run made the same point from the other side: its injected line contained
+**`konsertu`**, the exact word Joaquim ruled wrong and replaced with `koreson`, and the linter
+said nothing about it — all three findings came from the Portuguese `coreção` beside it.
+
+Both runs demonstrate the same thing. **A word can be perfectly legal ALUPEC and still be the
+wrong word**, and no amount of green in this block substitutes for the review gate above it.
+
+<!-- verification:end -->
+
+**What a clean lint does and does not prove.** It proves the orthography is legal ALUPEC — no
+`ç`/`ã`/`õ`/`ñ`, no hard `c`, correct digraphs, correct word-final vowels. It proves nothing
+about register, grammar, idiom, or whether a word means what I think it means. Every single
+word Joaquim corrected during the 068 review (`konsertu`, `medjora`, `navigador`,
+`ferramenta`, `risibi`) **passed the linter with zero errors.** That is the entire reason this
+file had a review gate rather than a lint gate — and why the gate is now closed by a human
+ruling, not by the green run above.
+
+---
+
+## Provenance
+
+| Source                                              | Used for                                            |
+| --------------------------------------------------- | --------------------------------------------------- |
+| `packages/skrebe-web/messages/kea.json`             | All SETTLED entries, quoted verbatim                |
+| Joaquim's 2026-08-11 review rulings                 | Passive prohibition, `j`/`dj`, v→b, corrected words |
+| `extraction-audit.md` + string inventory (86 files) | Which Tier 2 terms earn an entry (≥4 files)         |
+| `packages/text-core/.../alupec-wordlist.json`       | Checked and largely rejected — see Method           |
+| `src/lib/editor/panel-companions.ts:48`             | The canonical seven panel labels                    |

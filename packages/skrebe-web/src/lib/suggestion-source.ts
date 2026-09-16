@@ -1,12 +1,8 @@
 import type { SuggestionCandidate } from "@papia/text-core";
 
-/** Badge label for each suggestion source type */
-export const SOURCE_LABELS: Record<SuggestionCandidate["source"], string> = {
-  tm: "Memory",
-  alupec: "ALUPEC",
-  glossary: "Glossary",
-  ai: "AI",
-};
+// Badge labels are copy and resolve from `issues.sources.*` — in `IssueRow`
+// directly, and in the CodeMirror tooltip via `useLintTooltipLabels`. Only the
+// locale-free styling lives here.
 
 /** Tailwind classes for suggestion source badges */
 export const SOURCE_BADGE_CLASSES: Record<

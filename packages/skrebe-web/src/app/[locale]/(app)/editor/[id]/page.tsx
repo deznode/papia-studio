@@ -1,6 +1,9 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useTranslations } from "next-intl";
+import { useLocaleFormat } from "@/hooks/useLocaleFormat";
+import { useLintTooltipLabels } from "@/hooks/useLintTooltipLabels";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import type {
@@ -111,7 +114,7 @@ import { showIdbDeepLinkFallbackToast } from "@/lib/project/idb-deep-link-fallba
 // autosave loop, useEffectiveGlossary, useSuggestions, useProofread, chrome).
 import {
   useSkrebeController,
-  tmIngestionSkipMessage,
+  type TMIngestionSkipReason,
 } from "@papia/skrebe-editor";
 import { TranslationMemoryService } from "@/lib/storage/translation-memory";
 // Deep-link auto-reopen (from main): saved-handle reopen + FS-mode flip.
@@ -189,7 +192,30 @@ const EMPTY_BUNDLE: DocumentBundle = {
   versions: [],
 };
 
+/**
+ * TM-ingestion skip reason → `editor` catalog key.
+ *
+ * `@papia/skrebe-editor` exports `tmIngestionSkipMessage()`, which returns these
+ * sentences in English and cannot reach this app's catalog — it is a separate
+ * package, outside spec 070's audited surface. Mapping the discriminant here
+ * lets the toast be translated without changing that package.
+ *
+ * Typed as a total `Record` on purpose: that preserves the guarantee the
+ * upstream `switch` was written for — adding a `TMIngestionSkipReason` is a
+ * compile error here until it has a message, rather than silently falling back
+ * to a generic one.
+ */
+const TM_SKIP_KEYS: Record<TMIngestionSkipReason, string> = {
+  "not-aligned": "tmSkipNotAligned",
+  "segment-not-found": "tmSkipGeneric",
+  "paragraph-missing": "tmSkipGeneric",
+};
+
 export default function EditorPage() {
+  const t = useTranslations("editor");
+  const tPanels = useTranslations("panels");
+  const tCommon = useTranslations("common");
+  const format = useLocaleFormat();
   const params = useParams();
   const router = useRouter();
   const bundleId = params.id as string;
@@ -438,7 +464,7 @@ export default function EditorPage() {
           ? await adapter.loadByPath(filePathFromUrl)
           : await adapter.load(bundleId);
         if (!loaded) {
-          setError("Document not found");
+          setError(t("documentNotFound"));
           setBundle(null);
         } else {
           // Prune old unnamed versions on load
@@ -470,13 +496,13 @@ export default function EditorPage() {
         }
       } catch (err) {
         console.error("Failed to load bundle:", err);
-        setError("Failed to load document");
+        setError(t("failedToLoad"));
       } finally {
         setLoading(false);
       }
     };
     load();
-  }, [bundleId, adapter, storageMode, activeFilePath]);
+  }, [bundleId, adapter, storageMode, activeFilePath, t]);
 
   // Warn before unload when dirty
   useEffect(() => {
@@ -685,10 +711,7 @@ export default function EditorPage() {
       try {
         const { conflict } = await externalEdit.checkConflict(path);
         if (conflict) {
-          toast.warning(
-            `${path} was modified externally — refresh to load latest`,
-            { duration: 8000 }
-          );
+          toast.warning(t("externallyModified", { path }), { duration: 8000 });
           // Mark the path as awaiting an explicit user reload. Subsequent
           // debounce ticks keep returning conflict (and skip the write)
           // until `captureSnapshot` clears the flag — which only happens
@@ -754,7 +777,7 @@ export default function EditorPage() {
     // user knows their approval was NOT saved to memory (the passive "TM
     // paused" status chip is easy to miss). Stable id de-dupes repeat skips.
     onTMIngestionSkipped: (skip) => {
-      toast.warning(tmIngestionSkipMessage(skip), {
+      toast.warning(t(TM_SKIP_KEYS[skip.reason]), {
         id: "tm-ingestion-skipped",
       });
     },
@@ -958,6 +981,8 @@ export default function EditorPage() {
     glossary: glossaryContext,
     userWords: userWordContext,
   });
+  // The lint hover tooltip is CodeMirror DOM; its copy reaches it by bridge.
+  useLintTooltipLabels();
 
   // Handlers
   // W7 §10b — mode must be chosen explicitly at creation time via the
@@ -1009,7 +1034,7 @@ export default function EditorPage() {
     try {
       exportMarkdown(bundle);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Export failed");
+      toast.error(err instanceof Error ? err.message : t("exportFailed"));
     }
   };
 
@@ -1045,7 +1070,7 @@ export default function EditorPage() {
 
       if (!trimmed) {
         revertTitle();
-        toast.error("Title cannot be empty");
+        toast.error(t("titleEmpty"));
         return;
       }
 
@@ -1081,18 +1106,18 @@ export default function EditorPage() {
       } catch (err) {
         revertTitle();
         if (err instanceof FileExistsError) {
-          toast.error(`A file named "${err.id}" already exists`);
+          toast.error(t("fileExists", { name: err.id }));
         } else if (
           err instanceof Error &&
           err.message.toLowerCase().includes("empty slug")
         ) {
-          toast.error("Title contains no usable characters");
+          toast.error(t("titleNoUsableChars"));
         } else {
-          toast.error(err instanceof Error ? err.message : "Rename failed");
+          toast.error(err instanceof Error ? err.message : t("renameFailed"));
         }
       }
     },
-    [bundle, adapter, router]
+    [bundle, adapter, router, t]
   );
 
   const handleSourceChange = useCallback((text: string) => {
@@ -1292,9 +1317,9 @@ export default function EditorPage() {
     suggestionBridge.addToWordList = async (word: string) => {
       await UserWordService.create({ word });
       await refreshUserWords();
-      toast.success(`"${word}" added to dictionary`);
+      toast.success(t("wordAdded", { word }));
     };
-  }, [handleApplyCandidate, handleApplyPrimaryFix, refreshUserWords]);
+  }, [handleApplyCandidate, handleApplyPrimaryFix, refreshUserWords, t]);
 
   // Glossary CRUD handlers
   const handleGlossaryAdd = useCallback(
@@ -1420,9 +1445,9 @@ export default function EditorPage() {
       if (!word) return;
       await UserWordService.create({ word });
       await refreshUserWords();
-      toast.success(`"${word}" added to dictionary`);
+      toast.success(t("wordAdded", { word }));
     },
-    [refreshUserWords]
+    [refreshUserWords, t]
   );
 
   // User word list CRUD handlers (global, persisted in IndexedDB)
@@ -1546,12 +1571,22 @@ export default function EditorPage() {
           }
 
           const skipped = entries.length - addedCount;
-          const scopeLabel = scope === "global" ? " to global glossary" : "";
-          const msg = `Imported ${addedCount} glossary entr${addedCount !== 1 ? "ies" : "y"}${scopeLabel}${skipped > 0 ? ` (${skipped} duplicate${skipped !== 1 ? "s" : ""} skipped)` : ""}`;
-          toast.success(msg);
+          // One ICU message rather than a base string with a scope suffix and a
+          // "(N duplicates skipped)" fragment appended (T-10). The old form had
+          // two inline plural ternaries and assumed English word order for all
+          // three parts.
+          toast.success(
+            t("importedGlossary", {
+              count: addedCount,
+              scope,
+              skipped,
+            })
+          );
         } catch (err) {
           toast.error(
-            `Failed to import glossary: ${err instanceof Error ? err.message : "Unknown error"}`
+            t("importGlossaryFailed", {
+              message: err instanceof Error ? err.message : t("unknownError"),
+            })
           );
         } finally {
           setIsImportingGlossary(false);
@@ -1559,7 +1594,7 @@ export default function EditorPage() {
       };
       input.click();
     },
-    [bundle]
+    [bundle, t]
   );
 
   const handleGlossaryExport = useCallback(async () => {
@@ -1593,17 +1628,19 @@ export default function EditorPage() {
         const text = await file.text();
         const count = await UserWordService.importJSON(text);
         await refreshUserWords();
-        toast.success(`Imported ${count} word(s)`);
+        toast.success(t("importedWords", { count }));
       } catch (err) {
         toast.error(
-          `Failed to import dictionary: ${err instanceof Error ? err.message : "Unknown error"}`
+          t("importDictionaryFailed", {
+            message: err instanceof Error ? err.message : t("unknownError"),
+          })
         );
       } finally {
         setIsImportingWordList(false);
       }
     };
     input.click();
-  }, [refreshUserWords]);
+  }, [refreshUserWords, t]);
 
   const handleUserWordExport = useCallback(async () => {
     const json = await UserWordService.exportJSON();
@@ -1759,9 +1796,16 @@ export default function EditorPage() {
     if (outcome === "open-issues") {
       revealPanel("issues");
     } else if (outcome === "confirm-clean") {
-      toast.success("No issues found.");
+      toast.success(t("noIssuesFound"));
     }
-  }, [isChecking, checkSummary, activeRightPanel, secondaryPanel, revealPanel]);
+  }, [
+    isChecking,
+    checkSummary,
+    activeRightPanel,
+    secondaryPanel,
+    revealPanel,
+    t,
+  ]);
 
   // Spec 050 refactor / W5 — Proofread takes the Issues activity-bar slot in
   // monolingual mode. The toggle is symmetric (open/close/swap from another
@@ -2038,7 +2082,7 @@ export default function EditorPage() {
   const handleProofreadWholeDoc = useCallback(async () => {
     const paragraphs = await buildProofreadParagraphRequests();
     if (paragraphs.length === 0) {
-      toast.info("Nothing to proofread — the document is empty.");
+      toast.info(t("nothingToProofread"));
       return;
     }
     const result = await proofread.run(paragraphs, proofreadOptions);
@@ -2053,6 +2097,7 @@ export default function EditorPage() {
     proofread,
     proofreadOptions,
     revealPanel,
+    t,
   ]);
 
   /**
@@ -2105,7 +2150,7 @@ export default function EditorPage() {
     const head = view.state.selection.main.head;
     const paragraph = await paragraphAtOffset(head);
     if (!paragraph) {
-      toast.info("Place the cursor inside a paragraph first.");
+      toast.info(t("placeCursorFirst"));
       return;
     }
     proofread.setActiveOverlay(paragraph.id);
@@ -2131,7 +2176,7 @@ export default function EditorPage() {
         });
       }
     }
-  }, [paragraphAtOffset, proofread, proofreadOptions]);
+  }, [paragraphAtOffset, proofread, proofreadOptions, t]);
 
   const handleProofreadRerun = useCallback(
     async (paragraphId: string) => {
@@ -2259,11 +2304,11 @@ export default function EditorPage() {
         // the user sees the Re-run path instead of a silent no-op.
         proofread.markOutdated(paragraphId);
         if (err instanceof Error) {
-          toast.warning(`Proposal stale — re-run to refresh.`);
+          toast.warning(t("proposalStale"));
         }
       }
     },
-    [proofread, emitCorrectionEvent]
+    [proofread, emitCorrectionEvent, t]
   );
 
   /**
@@ -2317,17 +2362,17 @@ export default function EditorPage() {
         proofread.editAndAccept(paragraphId, after);
       } catch {
         proofread.markOutdated(paragraphId);
-        toast.warning(`Proposal stale — re-run to refresh.`);
+        toast.warning(t("proposalStale"));
       }
     },
-    [proofread]
+    [proofread, t]
   );
 
   const handleProofreadByAnnotation = useCallback(
     async (annotation: Annotation) => {
       const paragraph = await paragraphAtOffset(annotation.range.start);
       if (!paragraph) {
-        toast.info("Unable to locate the paragraph for this annotation.");
+        toast.info(t("cannotLocateParagraph"));
         return;
       }
       // Spec 050 W5 T-30: on mobile the IssuesPanel mounts inside a
@@ -2348,6 +2393,7 @@ export default function EditorPage() {
       isMobile,
       isIssuesPanelExpanded,
       toggleIssuesPanel,
+      t,
     ]
   );
 
@@ -2672,8 +2718,8 @@ export default function EditorPage() {
     // the React-side active overlay; we just need the toast feedback when
     // the overlay actually emptied (no hunks => button is disabled, so a
     // truthy return guarantees something was applied).
-    if (acceptAllHunks(view)) toast.success("Paragraph polished");
-  }, []);
+    if (acceptAllHunks(view)) toast.success(t("paragraphPolished"));
+  }, [t]);
 
   const handlePopoverReject = useCallback(() => {
     const view = targetEditorRef.current?.getView();
@@ -2884,7 +2930,7 @@ export default function EditorPage() {
       <div className="flex h-screen w-screen items-center justify-center bg-background">
         <div className="flex items-center gap-3 text-foreground-muted">
           <Spinner className="h-5 w-5" />
-          Loading…
+          {t("loading")}
         </div>
       </div>
     );
@@ -2895,13 +2941,13 @@ export default function EditorPage() {
     return (
       <div className="flex h-screen w-screen flex-col items-center justify-center gap-4 bg-background">
         <p className="font-medium text-destructive">
-          {error || "Document not found"}
+          {error || t("documentNotFound")}
         </p>
         <button
           onClick={handleGoHome}
           className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
         >
-          Back to Dashboard
+          {t("backToDashboard")}
         </button>
       </div>
     );
@@ -3361,22 +3407,26 @@ export default function EditorPage() {
                     d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
                   />
                 </svg>
-                Modified{" "}
-                {new Date(bundle.meta.updatedAt).toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
+                {t("modifiedAt", {
+                  time: format.dateTime(bundle.meta.updatedAt, {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }),
                 })}
               </span>
               <span className="h-3 w-px bg-border"></span>
               <span className="flex items-center gap-1.5 tracking-wider uppercase">
                 {bundle.source === undefined
                   ? "—"
-                  : `${bundle.source.text.length} chars`}
+                  : tCommon("charCount", { count: bundle.source.text.length })}
               </span>
               <span className="flex items-center gap-1.5 font-bold tracking-wider text-primary uppercase">
                 {bundle.target === undefined
                   ? "—"
-                  : `${bundle.target.text.split(/\s+/).filter(Boolean).length} Kriolu Words`}
+                  : t("kriolWordCount", {
+                      count: bundle.target.text.split(/\s+/).filter(Boolean)
+                        .length,
+                    })}
               </span>
               {/* W1 / audit-E2: APPROVED + TM PAUSED are translation-flow
                   segments — hide them in monolingual mode so the status
@@ -3387,25 +3437,28 @@ export default function EditorPage() {
                   <span
                     className={`flex items-center gap-1.5 font-bold tracking-wider uppercase ${approvedCount === totalCount ? "text-success" : ""}`}
                   >
-                    {approvedCount}/{totalCount} approved
+                    {t("approvedCount", {
+                      approved: approvedCount,
+                      total: totalCount,
+                    })}
                   </span>
                 </>
               )}
               {!isMonolingual && !isTMAligned && totalCount > 0 && (
                 <span
                   className="text-[10px] tracking-wider text-warning uppercase"
-                  title="Source and target have different paragraph counts — TM will not record approvals until aligned."
+                  title={t("tmPausedTooltip")}
                 >
-                  TM paused
+                  {t("tmPaused")}
                 </span>
               )}
             </div>
             <div className="flex items-center gap-2">
               <div className="rounded border border-border px-1.5 py-0.5 font-mono text-[9px] text-foreground-faint">
-                Markdown
+                {t("markdown")}
               </div>
               <div className="rounded border border-border px-1.5 py-0.5 font-mono text-[9px] text-foreground-faint">
-                ALUPEC
+                {t("alupec")}
               </div>
             </div>
           </footer>
@@ -3417,7 +3470,7 @@ export default function EditorPage() {
             <BottomSheet
               open={isIssuesPanelExpanded}
               onClose={dismissIssuesPanel}
-              title="Issues"
+              title={tPanels("issues")}
             >
               <IssuesPanel
                 annotations={annotations}
@@ -3441,13 +3494,13 @@ export default function EditorPage() {
             <BottomSheet
               open={isVersionHistoryExpanded}
               onClose={toggleHistoryPanel}
-              title="Version History"
+              title={tPanels("history")}
               actions={
                 <button
                   onClick={() => createSnapshot()}
                   className="rounded p-1.5 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
-                  title="Create snapshot"
-                  aria-label="Create snapshot"
+                  title={t("createSnapshot")}
+                  aria-label={t("createSnapshot")}
                 >
                   <svg
                     className="h-4 w-4"
@@ -3483,7 +3536,7 @@ export default function EditorPage() {
             <BottomSheet
               open={isReviewLogExpanded}
               onClose={toggleReviewLogPanel}
-              title="Review Log"
+              title={tPanels("reviewlog")}
             >
               <ReviewLogPanel
                 events={reviewLogEvents}
@@ -3498,13 +3551,13 @@ export default function EditorPage() {
             <BottomSheet
               open={isGlossaryExpanded}
               onClose={toggleGlossaryPanel}
-              title="Glossary"
+              title={tPanels("glossary")}
               actions={
                 <button
                   onClick={() => handleGlossaryAdd()}
                   className="rounded p-1.5 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
-                  title="Add glossary entry"
-                  aria-label="Add glossary entry"
+                  title={t("addGlossaryEntry")}
+                  aria-label={t("addGlossaryEntry")}
                 >
                   <svg
                     className="h-4 w-4"
@@ -3538,13 +3591,13 @@ export default function EditorPage() {
             <BottomSheet
               open={isWordListExpanded}
               onClose={toggleWordListPanel}
-              title="Dictionary"
+              title={tPanels("wordlist")}
               actions={
                 <button
                   onClick={() => handleUserWordAdd()}
                   className="rounded p-1.5 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
-                  title="Add word"
-                  aria-label="Add word"
+                  title={t("addWord")}
+                  aria-label={t("addWord")}
                 >
                   <svg
                     className="h-4 w-4"
@@ -3579,7 +3632,7 @@ export default function EditorPage() {
             <BottomSheet
               open={isTMExpanded}
               onClose={toggleTMPanel}
-              title={`Translation Memory${tmCount > 0 ? ` · ${tmCount}` : ""}`}
+              title={`${tPanels("tm")}${tmCount > 0 ? ` · ${tmCount}` : ""}`}
             >
               <TranslationMemoryPanel
                 entries={tmEntries}
@@ -3686,15 +3739,15 @@ export default function EditorPage() {
           <ConfirmDialog
             title={
               pendingPaneRemoval === "removeSource"
-                ? "Remove the English source pane?"
-                : "Remove the Kriolu translation pane?"
+                ? t("removeSourcePaneTitle")
+                : t("removeTargetPaneTitle")
             }
             message={
               pendingPaneRemoval === "removeSource"
-                ? "The English source content will be deleted from this document. You can add it back later, but the text won't be recovered."
-                : "The Kriolu translation will be deleted from this document. You can add it back later, but the text won't be recovered."
+                ? t("removeSourcePaneMessage")
+                : t("removeTargetPaneMessage")
             }
-            confirmLabel="Remove pane"
+            confirmLabel={t("removePaneConfirm")}
             variant="destructive"
             onConfirm={() => {
               applyPaneToggle(pendingPaneRemoval);
@@ -3714,9 +3767,9 @@ export default function EditorPage() {
          */}
         {pendingModeConvert && (
           <ConfirmDialog
-            title="Convert to Monolingual?"
-            message="Source pane content will be permanently deleted. This cannot be undone."
-            confirmLabel="Convert to Monolingual"
+            title={t("convertToMonoTitle")}
+            message={t("convertToMonoMessage")}
+            confirmLabel={t("convertToMonoConfirm")}
             variant="destructive"
             onConfirm={() => {
               commitConvertMode(pendingModeConvert);

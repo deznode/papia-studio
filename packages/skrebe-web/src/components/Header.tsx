@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   useEffect,
   useState,
@@ -114,6 +115,7 @@ function SaveStatusText({
   status: SaveStatus;
   onRetry: () => void;
 }) {
+  const t = useTranslations("header");
   if (status === "saving") {
     return (
       <div
@@ -140,7 +142,7 @@ function SaveStatusText({
             d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
           />
         </svg>
-        Saving…
+        {t("saving")}
       </div>
     );
   }
@@ -154,7 +156,7 @@ function SaveStatusText({
           className="h-1.5 w-1.5 rounded-full bg-success"
           aria-hidden="true"
         />
-        Saved
+        {t("saved")}
       </div>
     );
   }
@@ -179,7 +181,7 @@ function SaveStatusText({
             d="M12 9v2m0 4h.01"
           />
         </svg>
-        Error — Retry
+        {t("errorRetry")}
       </button>
     );
   }
@@ -216,6 +218,7 @@ function OverflowMenu({
   mode?: BundleMode;
   onConvertMode?: (target: BundleMode) => void;
 }) {
+  const t = useTranslations("header");
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const closeMenu = useCallback(() => setIsOpen(false), []);
@@ -229,7 +232,7 @@ function OverflowMenu({
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-foreground-muted transition-colors hover:bg-background-tertiary hover:text-foreground"
-        aria-label="More actions"
+        aria-label={t("moreActions")}
       >
         {/* Kebab icon */}
         <svg
@@ -271,7 +274,7 @@ function OverflowMenu({
                   d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
                 />
               </svg>
-              {isChecking ? "Checking…" : "Check my Kriolu"}
+              {isChecking ? t("checking") : t("checkMyKriolu")}
               {checkSummary && checkSummary.total > 0 && (
                 <CheckSummaryBadge summary={checkSummary} />
               )}
@@ -292,7 +295,7 @@ function OverflowMenu({
               className={menuItemClass}
             >
               <CodeXml className="h-4 w-4" aria-hidden="true" />
-              Source view
+              {t("sourceView")}
             </button>
           )}
 
@@ -326,8 +329,8 @@ function OverflowMenu({
                 />
               </svg>
               {mode === "monolingual"
-                ? "Convert to Bilingual"
-                : "Convert to Monolingual"}
+                ? t("convertToBilingual")
+                : t("convertToMonolingual")}
             </button>
           )}
 
@@ -351,7 +354,7 @@ function OverflowMenu({
                 d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-8l-4-4m0 0L8 8m4-4v12"
               />
             </svg>
-            Export Markdown
+            {t("exportMarkdown")}
           </button>
 
           <button
@@ -374,14 +377,14 @@ function OverflowMenu({
                 d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
               />
             </svg>
-            Save Changes
+            {t("saveChanges")}
           </button>
 
           <div className="my-1 border-t border-border" />
 
           <div className="px-3 py-2">
             <div className="mb-1.5 text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
-              Dialect
+              {t("dialect")}
             </div>
             <div className="flex items-center gap-1 rounded-lg border border-border bg-background-tertiary p-1">
               <button
@@ -391,7 +394,7 @@ function OverflowMenu({
                 }}
                 className={variantButtonClass(variant === "Sotavento")}
               >
-                Sotavento
+                {t("sotavento")}
               </button>
               <button
                 onClick={() => {
@@ -400,7 +403,7 @@ function OverflowMenu({
                 }}
                 className={variantButtonClass(variant === "Barlavento")}
               >
-                Barlavento
+                {t("barlavento")}
               </button>
             </div>
           </div>
@@ -500,12 +503,13 @@ function ModeChip({
   mode: "monolingual" | "bilingual";
   onConvertMode?: (target: BundleMode) => void;
 }) {
+  const t = useTranslations("header");
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const interactive = onConvertMode !== undefined;
   const testId =
     mode === "monolingual" ? "monolingual-badge" : "bilingual-badge";
-  const label = mode === "monolingual" ? "Monolingual" : "Bilingual";
+  const label = mode === "monolingual" ? t("monolingual") : t("bilingual");
   const visualClass =
     mode === "monolingual"
       ? "bg-primary/10 text-primary"
@@ -557,7 +561,7 @@ function ModeChip({
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        title="Click to convert"
+        title={t("clickToConvert")}
         data-testid={testId}
         className={`${baseClass} ${visualClass} cursor-pointer gap-1`}
       >
@@ -597,12 +601,13 @@ function SourceViewToggle({
   pressed: boolean;
   onClick: () => void;
 }) {
+  const t = useTranslations("header");
   return (
     <button
       type="button"
-      aria-label="Source view"
+      aria-label={t("sourceView")}
       aria-pressed={pressed}
-      title="Toggle source view"
+      title={t("toggleSourceView")}
       onClick={onClick}
       data-testid="source-view-toggle"
       className={
@@ -637,6 +642,8 @@ export function Header({
   sourceView,
   onToggleSourceView,
 }: HeaderProps) {
+  const t = useTranslations("header");
+  const tCommon = useTranslations("common");
   const isMobile = useIsMobile();
   const isMonolingual = mode === "monolingual";
 
@@ -647,7 +654,7 @@ export function Header({
           <button
             onClick={onOpenSidebar}
             className="flex min-h-[44px] min-w-[44px] items-center justify-center text-foreground-muted transition-colors hover:text-foreground"
-            aria-label="Open sidebar"
+            aria-label={t("openSidebar")}
           >
             <svg
               className="h-5 w-5"
@@ -666,7 +673,7 @@ export function Header({
         )}
 
         <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
-          {bundle.meta.title || "Untitled Document"}
+          {bundle.meta.title || tCommon("untitledDocument")}
         </span>
 
         {/* Spec 050 mobile-parity C2 (M1 + M4 + H2): mobile drops the
@@ -678,7 +685,7 @@ export function Header({
         {isDirty && (
           <div
             className="h-2 w-2 shrink-0 rounded-full bg-warning"
-            title="Unsaved changes"
+            title={t("unsavedChanges")}
           />
         )}
 
@@ -738,7 +745,7 @@ export function Header({
                 e.currentTarget.blur();
               }
             }}
-            placeholder="Untitled Document"
+            placeholder={tCommon("untitledDocument")}
             className="w-40 min-w-0 border-b border-transparent bg-transparent py-0.5 text-sm font-bold text-foreground transition-colors hover:border-border focus:border-primary focus:outline-none lg:w-64"
           />
           {(mode === "monolingual" || mode === "bilingual") && (
@@ -747,7 +754,7 @@ export function Header({
           {isDirty && (
             <div
               className="h-2 w-2 shrink-0 rounded-full bg-warning"
-              title="Unsaved changes"
+              title={t("unsavedChanges")}
             />
           )}
         </div>
@@ -757,13 +764,13 @@ export function Header({
             onClick={() => onVariantChange("Sotavento")}
             className={variantButtonClass(variant === "Sotavento")}
           >
-            Sotavento
+            {t("sotavento")}
           </button>
           <button
             onClick={() => onVariantChange("Barlavento")}
             className={variantButtonClass(variant === "Barlavento")}
           >
-            Barlavento
+            {t("barlavento")}
           </button>
         </div>
       </div>
@@ -772,7 +779,7 @@ export function Header({
         {onRunChecks && (
           <button
             onClick={onRunChecks}
-            title="Run ALUPEC + glossary checks"
+            title={t("runChecks")}
             disabled={isChecking}
             className={`flex h-7 items-center gap-2 rounded-md border px-3 text-[11px] font-bold transition-all ${
               isChecking
@@ -783,7 +790,7 @@ export function Header({
             {isChecking ? (
               <>
                 <KTxekaIconLive size={14} aria-hidden="true" />
-                Checking…
+                {t("checking")}
               </>
             ) : (
               <>
@@ -800,7 +807,7 @@ export function Header({
                     d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
                   />
                 </svg>
-                Check my Kriolu
+                {t("checkMyKriolu")}
                 {checkSummary && checkSummary.total > 0 && (
                   <CheckSummaryBadge summary={checkSummary} />
                 )}
@@ -829,8 +836,8 @@ export function Header({
 
         <button
           onClick={onExport}
-          title="Download as Markdown"
-          aria-label="Export Markdown"
+          title={t("downloadAsMarkdown")}
+          aria-label={t("exportMarkdown")}
           className="flex h-7 items-center gap-2 rounded-md bg-primary px-4 text-[11px] font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary-hover"
         >
           <svg
@@ -846,7 +853,7 @@ export function Header({
               d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-8l-4-4m0 0L8 8m4-4v12"
             />
           </svg>
-          Export Markdown
+          {t("exportMarkdown")}
         </button>
       </div>
     </header>

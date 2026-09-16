@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import type { UserWord, WordCorrection } from "@/lib/storage/db";
 import type { Dialect, DictEntry } from "@papia/text-core";
 import { createDefaultRegistry } from "@papia/text-core";
@@ -48,17 +49,15 @@ interface WordListPanelProps {
   onToggleSplit?: () => void;
 }
 
-const DIALECT_STYLES: Record<
-  Dialect,
-  { bg: string; text: string; label: string }
-> = {
-  badiu: { bg: "bg-warning/10", text: "text-warning", label: "Badiu" },
-  sanpajudu: { bg: "bg-primary/10", text: "text-primary", label: "Sanpajudu" },
-  common: {
-    bg: "bg-foreground-faint/10",
-    text: "text-foreground-muted",
-    label: "Common",
-  },
+/**
+ * Badge colours only. The label resolves from `wordListPanel.dialects.<key>`:
+ * `Badiu` / `Sanpajudu` are proper nouns that resolve to themselves, `common`
+ * is copy. A label held here would be a module-scope English string.
+ */
+const DIALECT_STYLES: Record<Dialect, { bg: string; text: string }> = {
+  badiu: { bg: "bg-warning/10", text: "text-warning" },
+  sanpajudu: { bg: "bg-primary/10", text: "text-primary" },
+  common: { bg: "bg-foreground-faint/10", text: "text-foreground-muted" },
 };
 
 const registry = createDefaultRegistry();
@@ -79,6 +78,9 @@ export function WordListPanel({
   isSplitOpen,
   onToggleSplit,
 }: WordListPanelProps) {
+  const tPanels = useTranslations("panels");
+  const t = useTranslations("wordListPanel");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<PanelTab>("my-words");
   const [searchQuery, setSearchQuery] = useState("");
@@ -137,17 +139,20 @@ export function WordListPanel({
     >
       {/* Header — hidden when embedded (BottomSheet provides title + actions) */}
       {!embedded && (
-        <PanelHeader title="Dictionary" count={words.length}>
+        <PanelHeader title={tPanels("wordlist")} count={words.length}>
           {canSplit && onToggleSplit && (
             <PanelSplitButton
               isActive={!!isSplitOpen}
               onClick={onToggleSplit}
             />
           )}
-          <PanelIconButton onClick={onAdd} label="Add word (Cmd+K)">
+          <PanelIconButton onClick={onAdd} label={t("addWord")}>
             <Plus className="h-4 w-4" aria-hidden="true" />
           </PanelIconButton>
-          <PanelCloseButton onClick={onToggleExpanded} />
+          <PanelCloseButton
+            onClick={onToggleExpanded}
+            label={tPanels("collapse", { panel: tPanels("wordlist") })}
+          />
         </PanelHeader>
       )}
 
@@ -161,7 +166,7 @@ export function WordListPanel({
               : "text-foreground-faint hover:text-foreground-muted"
           }`}
         >
-          My Words
+          {t("tabMyWords")}
         </button>
         <button
           onClick={() => setActiveTab("browse")}
@@ -171,7 +176,7 @@ export function WordListPanel({
               : "text-foreground-faint hover:text-foreground-muted"
           }`}
         >
-          Browse
+          {t("tabBrowse")}
         </button>
       </div>
 
@@ -180,7 +185,9 @@ export function WordListPanel({
         <input
           type="text"
           placeholder={
-            activeTab === "my-words" ? "Search my words…" : "Search dictionary…"
+            activeTab === "my-words"
+              ? t("searchMyWords")
+              : t("searchDictionary")
           }
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
@@ -202,19 +209,17 @@ export function WordListPanel({
                 />
               </div>
               <p className="text-sm font-medium text-foreground-muted">
-                {searchQuery ? "No matching words" : "No custom words yet"}
+                {searchQuery ? t("emptyNoMatch") : t("emptyNone")}
               </p>
               <p className="mt-1 mb-4 text-[11px] text-foreground-faint">
-                {searchQuery
-                  ? "Try a different search term"
-                  : "Add words to bypass spell checker"}
+                {searchQuery ? t("emptyNoMatchHint") : t("emptyNoneHint")}
               </p>
               {!searchQuery && (
                 <button
                   onClick={onAdd}
                   className="rounded-md bg-primary px-3 py-1.5 text-[11px] font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary-hover"
                 >
-                  Add First Word
+                  {t("addFirst")}
                 </button>
               )}
             </div>
@@ -232,10 +237,10 @@ export function WordListPanel({
         browseEntries.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
             <p className="text-sm font-medium text-foreground-muted">
-              No dictionary entries
+              {t("browseEmpty")}
             </p>
             <p className="mt-1 text-[11px] text-foreground-faint">
-              Type to search the Peace Corps dictionary
+              {t("browseEmptyHint")}
             </p>
           </div>
         ) : (
@@ -259,9 +264,12 @@ export function WordListPanel({
         label={
           activeTab === "my-words"
             ? filteredWords.length !== words.length
-              ? `${filteredWords.length} of ${words.length}`
-              : `${words.length} word${words.length !== 1 ? "s" : ""}`
-            : `${browseEntries.length} entries`
+              ? t("footerFiltered", {
+                  filtered: filteredWords.length,
+                  total: words.length,
+                })
+              : t("wordCount", { count: words.length })
+            : t("entryCount", { count: browseEntries.length })
         }
       >
         {activeTab === "my-words" && (
@@ -270,17 +278,17 @@ export function WordListPanel({
               onClick={onImport}
               disabled={isImporting}
               className="text-[10.5px] font-medium text-foreground-faint transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
-              title="Import dictionary"
+              title={t("importTitle")}
             >
-              {isImporting ? "Importing…" : "Import"}
+              {isImporting ? tCommon("importing") : tCommon("import")}
             </button>
             <span className="text-foreground-faint">|</span>
             <button
               onClick={onExport}
               className="text-[10.5px] font-medium text-foreground-faint transition-colors hover:text-foreground"
-              title="Export dictionary"
+              title={t("exportTitle")}
             >
-              Export
+              {tCommon("export")}
             </button>
           </div>
         )}
@@ -298,9 +306,9 @@ function WordRow({
   onEdit: () => void;
   onDelete: () => void;
 }) {
-  const dialectStyle = word.dialect
-    ? DIALECT_STYLES[word.dialect]
-    : DIALECT_STYLES.common;
+  const t = useTranslations("wordListPanel");
+  const dialect = word.dialect ?? "common";
+  const dialectStyle = DIALECT_STYLES[dialect];
 
   return (
     <div
@@ -321,7 +329,7 @@ function WordRow({
             <span
               className={`rounded px-1.5 py-0.5 text-[9px] font-bold ${dialectStyle.bg} ${dialectStyle.text}`}
             >
-              {dialectStyle.label}
+              {t(`dialects.${dialect}`)}
             </span>
           </div>
           {word.english && (
@@ -343,8 +351,8 @@ function WordRow({
               onEdit();
             }}
             className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-tertiary hover:text-foreground"
-            title="Edit word"
-            aria-label="Edit word"
+            title={t("editWord")}
+            aria-label={t("editWord")}
           >
             <svg
               className="h-3.5 w-3.5"
@@ -366,8 +374,8 @@ function WordRow({
               onDelete();
             }}
             className="rounded p-1 text-foreground-muted transition-colors hover:bg-destructive/10 hover:text-destructive"
-            title="Delete word"
-            aria-label="Delete word"
+            title={t("deleteWord")}
+            aria-label={t("deleteWord")}
           >
             <svg
               className="h-3.5 w-3.5"
@@ -389,19 +397,15 @@ function WordRow({
   );
 }
 
-/** Map DialectTag to DIALECT_STYLES key */
-function dialectTagToStyle(tag: string): {
-  bg: string;
-  text: string;
-  label: string;
-} {
+/** Map a dictionary DialectTag onto the panel's dialect keys */
+function dialectFromTag(tag: string): Dialect {
   switch (tag) {
     case "santiago":
-      return DIALECT_STYLES.badiu;
+      return "badiu";
     case "sao-vicente":
-      return DIALECT_STYLES.sanpajudu;
+      return "sanpajudu";
     default:
-      return DIALECT_STYLES.common;
+      return "common";
   }
 }
 
@@ -415,9 +419,10 @@ function BrowseRow({
   hasCorrection: boolean;
   onClick: () => void;
 }) {
+  const t = useTranslations("wordListPanel");
   const posLabel = entry.pos ? (POS_LABELS[entry.pos] ?? entry.pos) : null;
-  const dialectTag = entry.dialects[0] ?? "common";
-  const dialectStyle = dialectTagToStyle(dialectTag);
+  const dialect = dialectFromTag(entry.dialects[0] ?? "common");
+  const dialectStyle = DIALECT_STYLES[dialect];
   const definition = entry.definitions[0];
 
   return (
@@ -438,14 +443,14 @@ function BrowseRow({
           <span
             className={`rounded px-1.5 py-0.5 text-[9px] font-bold ${dialectStyle.bg} ${dialectStyle.text}`}
           >
-            {dialectStyle.label}
+            {t(`dialects.${dialect}`)}
           </span>
           <span className="rounded bg-success/10 px-1.5 py-0.5 text-[9px] font-bold text-success">
             {entry.sourceId === "peace-corps" ? "PC" : entry.sourceId}
           </span>
           {hasCorrection && (
             <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[9px] font-bold text-primary">
-              Edited
+              {t("edited")}
             </span>
           )}
         </div>

@@ -2,6 +2,10 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { routing } from "@/i18n/routing";
+import {
+  PENDING_TRANSLATION_NAMESPACES,
+  isPendingTranslation,
+} from "@/i18n/pending-translation";
 import { FEATURED_TOOLS, SUPPORTING_TOOLS } from "@/components/marketing/tools";
 import { NAV_LINKS } from "@/components/marketing/nav-links";
 import {
@@ -46,6 +50,12 @@ function leaves(value: unknown, prefix = ""): [string, unknown][] {
   );
 }
 
+/** Top-level namespace of a dotted catalog path (`panels.reasons.tm` -> `panels`). */
+function namespaceOf(path: string): string {
+  const [ns] = path.split(".");
+  return ns ?? path;
+}
+
 const { defaultLocale, locales } = routing;
 const reference = new Map(leaves(loadCatalog(defaultLocale)));
 const referencePaths = [...reference.keys()];
@@ -62,7 +72,13 @@ describe("message catalog parity", () => {
 
     it(`defines every key in ${defaultLocale}.json`, () => {
       // Report the names, not a count — a count is useless for actually fixing it.
-      const missing = referencePaths.filter((p) => !catalog.has(p));
+      //
+      // Namespaces mid-flight between a wave's extraction and drafting halves
+      // are exempt; see `@/i18n/pending-translation`. The exemption is narrow
+      // (parity only) and is proven non-permanent by the test below.
+      const missing = referencePaths.filter(
+        (p) => !catalog.has(p) && !isPendingTranslation(namespaceOf(p))
+      );
       expect(missing).toEqual([]);
     });
 
@@ -70,6 +86,22 @@ describe("message catalog parity", () => {
       // Catches orphans left behind by a rename on the reference side.
       const orphaned = [...catalog.keys()].filter((p) => !reference.has(p));
       expect(orphaned).toEqual([]);
+    });
+
+    /**
+     * A stale exemption is worse than no exemption: it silently widens the
+     * parity gate for a namespace that has since been drafted, and nothing
+     * would ever say so. So every entry in the pending register must still be
+     * genuinely missing here — once T-11 lands the Kriolu, this test fails
+     * until the register is emptied, which is precisely the reminder wanted.
+     */
+    it("has no stale entries in the pending-translation register", () => {
+      const alreadyTranslated = PENDING_TRANSLATION_NAMESPACES.filter((ns) =>
+        referencePaths
+          .filter((p) => namespaceOf(p) === ns)
+          .every((p) => catalog.has(p))
+      );
+      expect(alreadyTranslated).toEqual([]);
     });
 
     it("matches array lengths for array-valued keys", () => {

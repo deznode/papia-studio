@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import { cleanup, fireEvent } from "@testing-library/react";
+import { renderIntl } from "@/test/intl";
 
 import type { Annotation, CheckSummary } from "@papia/text-core";
 
@@ -36,7 +37,7 @@ afterEach(cleanup);
 
 describe("IssuesPanel — Spec 050 T-18 Proofread CTA", () => {
   it("does NOT render the proofread CTA when `onProofreadParagraph` is undefined", () => {
-    const { queryByLabelText } = render(
+    const { queryByLabelText } = renderIntl(
       <IssuesPanel
         annotations={[annotation("a", 0)]}
         summary={baseSummary}
@@ -51,7 +52,7 @@ describe("IssuesPanel — Spec 050 T-18 Proofread CTA", () => {
 
   it("renders the CTA when `onProofreadParagraph` is provided", () => {
     const onProofreadParagraph = vi.fn();
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderIntl(
       <IssuesPanel
         annotations={[annotation("a", 0)]}
         summary={baseSummary}
@@ -69,7 +70,7 @@ describe("IssuesPanel — Spec 050 T-18 Proofread CTA", () => {
     const onProofreadParagraph = vi.fn();
     const onNavigateToIssue = vi.fn();
     const ann = annotation("a", 12);
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderIntl(
       <IssuesPanel
         annotations={[ann]}
         summary={baseSummary}

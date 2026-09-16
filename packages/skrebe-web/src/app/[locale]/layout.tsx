@@ -1,34 +1,27 @@
 import { notFound } from "next/navigation";
-import { NextIntlClientProvider } from "next-intl";
-import { getMessages, setRequestLocale } from "next-intl/server";
 import { isLocale, routing } from "@/i18n/routing";
+import { setRequestLocale } from "next-intl/server";
 import { HtmlLangSync } from "@/components/HtmlLangSync";
-
-/**
- * The namespaces that reach a **client** component, and therefore the only
- * ones worth serializing across the RSC boundary.
- *
- * Left to itself, `NextIntlClientProvider` calls `getMessages()` and ships the
- * whole ~4KB catalog to the browser on every route — while every other
- * consumer (`Hero`, `StudioGrid`, `MarketingHeader`, …) is a server component
- * that already rendered its strings to HTML. With `force-dynamic` in the root
- * layout that payload is re-sent uncached on every request.
- *
- * Keep this in sync when a *client* component starts calling `useTranslations`:
- * a missing namespace throws on render, so the failure is loud and immediate.
- */
-const CLIENT_NAMESPACES = [
-  "localeSwitcher", // components/LocaleSwitcher.tsx
-  "nav", // components/marketing/MobileNavMenu.tsx
-] as const;
 
 /**
  * The locale segment.
  *
  * `<html>` stays in the root layout — Next requires the root layout to own it,
- * and it reads the active locale via `getLocale()` rather than params (T-09).
- * This layout's job is narrower: validate the segment, pin the request locale,
- * and put the catalog on the client boundary.
+ * and it reads the active locale via `getLocale()` rather than params (068
+ * T-09). This layout's job is narrower: validate the segment and pin the
+ * request locale.
+ *
+ * **It no longer owns the client catalog** (spec 070 T-01). It used to render
+ * `NextIntlClientProvider` with a hand-written `CLIENT_NAMESPACES` allowlist,
+ * which was right while every catalog consumer below it was a server component
+ * on the marketing surface. The editor vertical inverts that: 458 of its 649
+ * strings live in `"use client"` files, so the allowlist would have grown to
+ * hold substantially the whole catalog and then shipped it to the marketing
+ * surface too, which renders none of it.
+ *
+ * The provider now sits in each route group — `(marketing)/layout.tsx` and
+ * `(app)/layout.tsx` — so each surface serializes only what it renders and
+ * neither can regress the other. See `src/i18n/client-namespaces.ts`.
  */
 
 export function generateStaticParams() {
@@ -50,18 +43,15 @@ export default async function LocaleLayout({
 
   setRequestLocale(locale);
 
-  const messages = await getMessages();
-  const clientMessages = Object.fromEntries(
-    CLIENT_NAMESPACES.map((ns) => [ns, messages[ns]])
-  );
-
   return (
-    <NextIntlClientProvider messages={clientMessages}>
+    <>
       {/* The root layout gets `<html lang>` right on every server render, but
           it lives above this segment — so a client-side locale change cannot
-          update it. This closes that gap. */}
-      <HtmlLangSync />
+          update it. This closes that gap. `locale` is passed explicitly: the
+          intl provider now lives *below* this layout, so there is no context
+          here for `useLocale()` to read. */}
+      <HtmlLangSync locale={locale} />
       {children}
-    </NextIntlClientProvider>
+    </>
   );
 }

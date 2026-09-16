@@ -1,6 +1,7 @@
 "use client";
 
 import type { DocumentBundle } from "@papia/text-core";
+import { useTranslations } from "next-intl";
 import { exportBundle } from "@/lib/storage/export";
 import { Button } from "@/components/ui/Button";
 import { Download } from "lucide-react";
@@ -11,6 +12,7 @@ interface ExportButtonProps {
 }
 
 export function ExportButton({ bundle, className }: ExportButtonProps) {
+  const t = useTranslations("header");
   return (
     <Button
       variant="secondary"
@@ -18,7 +20,7 @@ export function ExportButton({ bundle, className }: ExportButtonProps) {
       className={className}
     >
       <Download className="mr-2 h-4 w-4" />
-      Export
+      {t("export")}
     </Button>
   );
 }

@@ -10,7 +10,25 @@
 import { dictionaryWord } from "@papia/text-core";
 import type { Annotation, SuggestionCandidate } from "@papia/text-core";
 import { suggestionBridge } from "@/lib/editor/lint-decorations";
-import { SOURCE_LABELS } from "@/lib/suggestion-source";
+
+/**
+ * Every string the CodeMirror tooltip prints.
+ *
+ * `createTooltipDOM` runs inside a `hoverTooltip`, where no hook can reach, so
+ * the labels arrive already resolved — from `useLintTooltipLabels` via
+ * `suggestionBridge.labels`. Required rather than defaulted: a default here
+ * would be a module-scope English string, the defect this type exists to close.
+ */
+export interface TooltipLabels {
+  suggestion: string;
+  applyFix: string;
+  addToDictionary: string;
+  alternatives: string;
+  loadingSuggestions: string;
+  getAiAlternatives: string;
+  apply: string;
+  sources: Record<SuggestionCandidate["source"], string>;
+}
 
 interface AnnotationTooltipProps {
   annotation: Annotation;
@@ -113,10 +131,12 @@ export function AnnotationTooltip({
  * Includes a candidates section that reads from suggestionBridge.
  *
  * @param annotation - The annotation to display
+ * @param labels - Catalog-resolved copy (see `TooltipLabels`)
  * @param onApplyFix - Optional callback to apply the fix (called when button clicked)
  */
 export function createTooltipDOM(
   annotation: Annotation,
+  labels: TooltipLabels,
   onApplyFix?: () => void
 ): HTMLElement {
   const { severity, rule_id, message, data } = annotation;
@@ -151,7 +171,7 @@ export function createTooltipDOM(
   if (suggestion) {
     const suggestionEl = document.createElement("div");
     suggestionEl.className = "cm-lint-tooltip-suggestion";
-    suggestionEl.textContent = "Suggestion: ";
+    suggestionEl.textContent = `${labels.suggestion} `;
 
     const codeEl = document.createElement("code");
     codeEl.textContent = suggestion;
@@ -169,7 +189,7 @@ export function createTooltipDOM(
     const button = document.createElement("button");
     button.type = "button";
     button.className = "cm-lint-tooltip-fix-btn";
-    button.textContent = "Apply fix";
+    button.textContent = labels.applyFix;
     button.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -189,7 +209,7 @@ export function createTooltipDOM(
     const dictBtn = document.createElement("button");
     dictBtn.type = "button";
     dictBtn.className = "cm-lint-tooltip-dict-btn";
-    dictBtn.textContent = "Add to dictionary";
+    dictBtn.textContent = labels.addToDictionary;
     dictBtn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -201,7 +221,7 @@ export function createTooltipDOM(
   }
 
   // Candidates section (suggestion alternatives)
-  appendCandidatesSection(container, annotation);
+  appendCandidatesSection(container, annotation, labels);
 
   return container;
 }
@@ -214,7 +234,8 @@ export function createTooltipDOM(
  */
 function appendCandidatesSection(
   container: HTMLElement,
-  annotation: Annotation
+  annotation: Annotation,
+  labels: TooltipLabels
 ): void {
   const candidates = suggestionBridge.getCandidates(annotation.id);
   const fetched = suggestionBridge.hasFetchedAI(annotation.id);
@@ -233,13 +254,13 @@ function appendCandidatesSection(
   if (hasCandidates) {
     const title = document.createElement("div");
     title.className = "cm-lint-tooltip-candidates-title";
-    title.textContent = "Alternatives";
+    title.textContent = labels.alternatives;
     section.appendChild(title);
   }
 
   // Candidate rows
   for (const candidate of candidates) {
-    section.appendChild(createCandidateRow(candidate, annotation));
+    section.appendChild(createCandidateRow(candidate, annotation, labels));
   }
 
   // "Get AI alternatives" button or loading indicator
@@ -248,28 +269,30 @@ function appendCandidatesSection(
     loadingBtn.type = "button";
     loadingBtn.className = "cm-lint-tooltip-ai-btn";
     loadingBtn.disabled = true;
-    loadingBtn.textContent = "Loading suggestions\u2026";
+    loadingBtn.textContent = labels.loadingSuggestions;
     section.appendChild(loadingBtn);
   } else if (showAIButton) {
     const aiBtn = document.createElement("button");
     aiBtn.type = "button";
     aiBtn.className = "cm-lint-tooltip-ai-btn";
-    aiBtn.textContent = "Get AI alternatives";
+    aiBtn.textContent = labels.getAiAlternatives;
     aiBtn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
 
       // Disable and show loading
       aiBtn.disabled = true;
-      aiBtn.textContent = "Loading suggestions\u2026";
+      aiBtn.textContent = labels.loadingSuggestions;
 
       suggestionBridge.requestAISuggestions(annotation.id).then(() => {
         // After fetch, re-render candidates if tooltip is still in the DOM
         if (!container.isConnected) return;
 
         // Remove old candidates section and re-append with new data
+        // Re-read the bridge rather than reuse the labels captured when the
+        // tooltip opened: the locale may have changed while the fetch ran.
         section.remove();
-        appendCandidatesSection(container, annotation);
+        appendCandidatesSection(container, annotation, suggestionBridge.labels);
       });
     });
     section.appendChild(aiBtn);
@@ -283,7 +306,8 @@ function appendCandidatesSection(
  */
 function createCandidateRow(
   candidate: SuggestionCandidate,
-  annotation: Annotation
+  annotation: Annotation,
+  labels: TooltipLabels
 ): HTMLElement {
   const row = document.createElement("div");
   row.className = "cm-lint-tooltip-candidate-row";
@@ -291,7 +315,7 @@ function createCandidateRow(
   // Source badge
   const badge = document.createElement("span");
   badge.className = `cm-lint-tooltip-candidate-badge cm-lint-tooltip-candidate-badge-${candidate.source}`;
-  badge.textContent = SOURCE_LABELS[candidate.source];
+  badge.textContent = labels.sources[candidate.source];
   row.appendChild(badge);
 
   // Candidate text
@@ -304,7 +328,7 @@ function createCandidateRow(
   const applyBtn = document.createElement("button");
   applyBtn.type = "button";
   applyBtn.className = "cm-lint-tooltip-candidate-apply";
-  applyBtn.textContent = "Apply";
+  applyBtn.textContent = labels.apply;
   applyBtn.addEventListener("click", (e) => {
     e.preventDefault();
     e.stopPropagation();

@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { screen, fireEvent, cleanup } from "@testing-library/react";
+import { renderIntl } from "@/test/intl";
 import { PanelDock } from "@/components/PanelDock";
 
 afterEach(cleanup);
 
 describe("PanelDock", () => {
   it("collapses to width 0 with no handle when closed", () => {
-    render(
+    renderIntl(
       <PanelDock isOpen={false} width={420} onWidthChange={() => {}}>
         <div>panel body</div>
       </PanelDock>
@@ -18,7 +19,7 @@ describe("PanelDock", () => {
   });
 
   it("opens to the given width and shows the resize handle", () => {
-    render(
+    renderIntl(
       <PanelDock isOpen width={360} onWidthChange={() => {}}>
         <div>panel body</div>
       </PanelDock>
@@ -29,7 +30,7 @@ describe("PanelDock", () => {
 
   it("commits a wider width on release when the handle is dragged left", () => {
     const onWidthChange = vi.fn();
-    render(
+    renderIntl(
       <PanelDock isOpen width={420} onWidthChange={onWidthChange}>
         <div>panel body</div>
       </PanelDock>
@@ -47,7 +48,7 @@ describe("PanelDock", () => {
 
   it("reverts to the start width on pointercancel (aborted gesture)", () => {
     const onWidthChange = vi.fn();
-    render(
+    renderIntl(
       <PanelDock isOpen width={420} onWidthChange={onWidthChange}>
         <div>panel body</div>
       </PanelDock>
@@ -63,7 +64,7 @@ describe("PanelDock", () => {
   });
 
   it("exposes accessible orientation/label on the handle", () => {
-    render(
+    renderIntl(
       <PanelDock isOpen width={420} onWidthChange={() => {}}>
         <div>panel body</div>
       </PanelDock>

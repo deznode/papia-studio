@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Home } from "@/components/Home";
 import { Spinner } from "@/components/ui/Spinner";
@@ -31,6 +32,8 @@ interface PendingMigration {
 }
 
 export default function SkrebeApp() {
+  const t = useTranslations("skrebe");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   const { mode, setMode, adapter, registerFsAdapter } = useStorageMode();
 
@@ -91,11 +94,17 @@ export default function SkrebeApp() {
   // with an empty `source` so `getBundleMode()` returns `bilingual` and the
   // editor route lands on the split view; `monolingual` keeps today's
   // target-only path (zero-arg create).
+  // Persisted-value rule (FR-003): the title is *stored* in the bundle, so it
+  // is translated once at creation and never rewritten afterwards. A document
+  // created under `/kea` keeps its Kriolu default title when reopened under
+  // `/`, exactly like the `"My words"` collection name.
+  const untitledTitle = tCommon("untitledDocument");
+
   const handleNewBundle = async (mode: BundleMode) => {
     const input =
       mode === "bilingual"
-        ? { title: "Untitled Document", source: "", target: "" }
-        : { title: "Untitled Document" };
+        ? { title: untitledTitle, source: "", target: "" }
+        : { title: untitledTitle };
     const bundle = await adapter.create(input);
     router.push(`/editor/${bundle.meta.id}`);
   };
@@ -118,8 +127,8 @@ export default function SkrebeApp() {
       router.push(`/editor/${imported.meta.id}`);
     } catch (err) {
       console.error("Import failed:", err);
-      const message = err instanceof Error ? err.message : "Unknown error";
-      toast.error(`Failed to import file: ${message}`);
+      const message = err instanceof Error ? err.message : t("unknownError");
+      toast.error(t("importFailed", { message }));
     } finally {
       setIsImporting(false);
     }
@@ -134,7 +143,7 @@ export default function SkrebeApp() {
       // User dismissed the picker — silently bail.
       if (err instanceof DOMException && err.name === "AbortError") return;
       console.error("showDirectoryPicker failed:", err);
-      toast.error("Could not open folder. Permission was denied.");
+      toast.error(t("folderPermissionDenied"));
       return;
     }
 
@@ -219,9 +228,7 @@ export default function SkrebeApp() {
     if (!handle) return;
     const granted = await requestSavedDirPermission(handle);
     if (!granted) {
-      toast.error(
-        `Could not reopen "${handle.name}". Permission was denied — open the folder manually.`
-      );
+      toast.error(t("reopenPermissionDenied", { name: handle.name }));
       void clearSavedDirHandle();
       savedDirectoryHandleRef.current = null;
       setSavedDirectoryName(null);
@@ -240,15 +247,18 @@ export default function SkrebeApp() {
       <div className="flex h-screen w-screen items-center justify-center bg-background">
         <div className="flex items-center gap-3 text-foreground-muted">
           <Spinner className="h-5 w-5" />
-          Loading…
+          {tCommon("loading")}
         </div>
       </div>
     );
   }
 
+  // Authored here, rendered as a tooltip in `Home` and `StartChooser`.
   const openFolderDisabledReason =
     fsAvailable && mode === "fs"
-      ? `Already using folder: ${directoryName ?? "current"}`
+      ? directoryName
+        ? t("alreadyUsingFolder", { name: directoryName })
+        : t("alreadyUsingCurrentFolder")
       : undefined;
 
   const openFolderHandler = fsAvailable ? handleOpenFolder : undefined;

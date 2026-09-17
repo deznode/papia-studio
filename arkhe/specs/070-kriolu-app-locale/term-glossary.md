@@ -446,6 +446,154 @@ this file. The syncopation question (`Sen titulu` vs `Sen titlu`) stays open.
 
 ---
 
+## Rulings — Joaquim, 2026-09-16 (T-13 session 2)
+
+### Method: keep it simple — prefer the transparent borrowing
+
+When a UI verb needs a Kriolu form, **prefer the plain borrowing a reader recognises at once**
+(`Expandi`, `Fitxa`) over a rarer attested word chosen for precision (`Alarga` / `Diminui`
+were offered for the sidebar and not taken). Same pattern as the ruled `Prifiri`. Absence
+from the wordlist is not a reason to avoid such a borrowing.
+
+### expand (sidebar) → `Expandi` · RULED
+
+`sidebar.expand` and `header.openSidebar` are different controls — the first widens a
+collapsed desktop rail, the second reveals the mobile drawer — and now read differently:
+
+| Key                                     | Kriolu                            |
+| --------------------------------------- | --------------------------------- |
+| `sidebar.expand` / `expandShortcut`     | `Expandi barra lateral`           |
+| `sidebar.collapse` / `collapseShortcut` | `Fitxa barra lateral` (unchanged) |
+| `header.openSidebar`                    | `Abri barra lateral` (unchanged)  |
+
+### "my Kriolu" → `nha Kriolu`, everywhere · RULED
+
+`Check my Kriolu` is `Verifika nha Kriolu` at both sites. This **changed shipped, reviewed
+Wave 1 copy** (`howItWorks.steps.check.title` was `Verifika bu Kriolu`) to match the app
+header, rather than the other way round.
+
+### Plurals: the counted noun is not marked · RULED (blanket)
+
+Kriolu does not mark plural on a noun counted by a numeral. All 14 ICU plural messages keep
+**identical `one` and `other` arms** (`# entrada`, `# palavra`, `# verson`, …), and so does
+any new one. This is the recorded decision the spec's plural acceptance criterion asks for.
+It also covers `issues.suggestions` / `issues.tooltipSuggestion`, both `Sujeston`.
+
+### Folded in from earlier notes
+
+- **`primeru`**, not `purmeru` — ruled 2026-09-13.
+- The `-menti` pattern is **not** to be extended by coinage — ruled in session 1
+  (2026-09-15), which is why `manualmenti` was dropped.
+
+### automatic → `automatiku` / `automatikamenti` · RULED
+
+Spelled with **`au-`**, not `o-`. Replaced `otomatiku` (`versionHistory.autoSave`:
+`Garda automatiku`) and `otomatikamenti` (`translationMemory.emptyBody`). Session 1 let
+`otomatikamenti` stand as a form; this ruling corrects its spelling. `automatikamenti` stays
+the only `-menti` adverb in the catalog.
+
+### `-adu` / `-idu` status words · RULED (family)
+
+All 15 stay as drafted: `aprovadu`, `editadu`, `jeradu`, `kriadu`, `diskonhesidu`,
+`ignoradu`, `importadu`, `rezultadu`, `aplikadu`, `atxadu`, `djuntadu`, `duplikadu`,
+`saltadu`, `limpadu`, `paradu`. They are allowed as **status labels and as words describing a
+noun** (`Segmentu aprovadu`, `Eru diskonhesidu`). This does not change Trap 2: `ta` + `-adu`
+is still banned.
+
+### Group 2 vocabulary · RULED (approved as drafted)
+
+`verifikason` (check), `informason` (info), `navegason` (navigation), `atualizason` (update),
+`aprovason` (approval), `fitxeru` (file), `komputador` (desktop / computer), `eventu` (event),
+`ninhun` (no / none), `karega` (load), `nobu` (new), `barra lateral` (sidebar), `perde`
+(lose, used for "will be deleted"), `mete` (insert), `segmentu` (segment), `eskolhe`
+(pick / select).
+
+`ninhun` and `karega` are unreliable entries in the word list. This ruling approves them
+regardless.
+
+### Stranded "from" → drop it · RULED
+
+`splitView.addSourcePane` ("Add an English source pane to translate from") is
+`Djunta un painel di ingles pa traduzi`. The trailing `di la` was dropped rather than
+replaced. This follows _keep it simple_: when a trailing preposition only restates what the
+sentence already says, leave it out.
+
+### Group 3 borrowings · RULED (approved as drafted)
+
+`tema`, `dialetu`, `uzuariu`, `ativu`, `disponivel`, `diskarega` (download), `klika`,
+`kursor`, `edita`, `filtru`, `detalhi`, `nomi`, `termu`, `vista di kodigu` (source view),
+`avizu` (warning), `kualidadi`, `ignora` (dismiss).
+
+### "Add" on the split-view pill → `Adisiona` stays · RULED
+
+`splitView.addSourceLabel` / `addTargetLabel` (the `+` pill) stay `Adisiona ingles` /
+`Adisiona Kriolu`, even though the pill's tooltip (`addSourcePane` / `addTargetPane`) says
+`Djunta un painel…`. The label and tooltip verbs differing is intentional, not drift.
+
+### Group 4 common words · RULED
+
+Approved as drafted: `kre`, `kes`, `te`, `antis`, `sai`, `fora`, `pidi`, `manten`, `serbi`,
+`topu`, `ultimu`, `bedju`, `kuze`, `konsulta`, `perdel`, `djuntal`, `diferenti`, `atualiza`.
+Four sites were questioned; one kept, three changed:
+
+| Key                         | Was                             | Now                                                              |
+| --------------------------- | ------------------------------- | ---------------------------------------------------------------- |
+| `userMenu.signOut`          | `Sai`                           | `Sai` (kept — pairs with `Entra`)                                |
+| `translationMemory.scope`   | `Alkansi di memoria`            | `Uza memoria di` (drops the uncommon `alkansi`)                  |
+| `editor.proposalStale`      | `…pasa otu bes pa atualiza.`    | `…faze otu bes pa atualiza.`                                     |
+| `editor.externallyModified` | `Algen muda {path} di fora — …` | `{path} muda fora di Skrebe — …` (no invented actor, no passive) |
+
+With these, all 75 Part C word types in `wave-2a-review-session-2.md` are ruled.
+
+---
+
+## Rulings — Joaquim, 2026-09-17 (T-13 session 2, construction skim)
+
+The 197 strings whose vocabulary was already approved were read for construction
+(`wave-2a-review-session-2-skim.md`). Six flags were raised; all six ruled, 10 strings revised.
+
+### `Es ta …` as a sentence opener → use the user as subject · RULED
+
+`Es` opening a clause reads first as the 3pl pronoun "they". `translationMemory.clearMessage`
+became `Bu ta apaga # traduson gardadu pa senpri.`, matching the sibling dialogs' `Bu ta
+perde …`. **General rule:** a dialog body says what _the user_ does, not what "this" does.
+
+### "Match" (translation memory) → `ki ta parse ku`, not `igual` · RULED
+
+Memory matches are fuzzy, so `igual` ("the same") over-promises:
+
+| Key                                    | Now                                                       |
+| -------------------------------------- | --------------------------------------------------------- |
+| `translationMemory.matchesHeading`     | `Traduson ki ta parse ku es paragrafu`                    |
+| `translationMemory.noParagraphMatches` | `Ka ten traduson na memoria ki ta parse ku es paragrafu.` |
+| `translationMemory.noMatches`          | `Ka ten nada ki ten “{query}”`                            |
+
+### `nha` + plural noun → mark the plural · RULED
+
+`nha` does not license a bare noun; only a preceding numeral does (2026-09-16 plural ruling).
+`wordListPanel.tabMyWords` → **`Nha palavras`**, `searchMyWords` → `Djobe nha palavras…`,
+`home.myDrafts` → **`Nha raskunhus`**. Consistent with `lista di palavras` (2026-09-15).
+
+### `djobe` is a verb, not a noun · RULED
+
+`Limpa djobe` for "Clear search" used the verb as a noun. Replaced by saying what the control
+does: `home.clearSearch` → **`Mostra tudu`**, `translationMemory.clearSearch` → **`Apaga
+testu`**, and `noMatchesHint` → `Tenta otu palavra, ou apagal pa odja tudu.` (clitic attached,
+per `djuntal`).
+
+### Stranded demonstrative → drop it · RULED
+
+`panels.splitButton` was `Abri un painel na ladu di es`, ending on a bare `es`. Now
+**`Abri otu painel na ladu`**. Same ruling as A5's `di la`: cut a trailing function word that
+only restates the sentence.
+
+### "No … yet" → one pattern, `Inda ka ten …` · RULED
+
+`home.noContentYet` `Inda sen konteudu…` → **`Inda ka ten konteudu…`**, matching
+`Inda ka ten verson` / `… traduson gardadu` / `… eventu`.
+
+---
+
 ## Verification
 
 The ALUPEC linter was run over every proposed Kriolu form in this file (extracted to a

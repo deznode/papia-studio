@@ -370,7 +370,7 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Effort**: M
 <!-- unblocked 2026-08-27 by T-05; gated on T-11 producing a draft to review -->
 
-**Status**: IN PROGRESS — session 1 of 2 complete (2026-09-15); **this is the merge gate**
+**Status**: COMPLETED (2026-09-17) — sessions 1 and 2 both closed; **merge gate — note #213 already merged 2026-09-16, so the session-2 revisions ship after the fact**
 **Dependencies**: T-11 ✅
 **Wave**: 2a
 
@@ -390,7 +390,15 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 - [x] **Session 1 (2026-09-15) — the 23 flagged strings.** Reviewed as one artifact; 3 revisions in 23 (13%), against Wave 1's 22 in 85 (26%)
 - [x] Revisions applied; parity (7/7), ALUPEC lint (430 clean, exit 0), `tsc` (0), `pnpm test` (2081) and repo `pnpm lint` (0) all re-run green
 - [x] Revision count and notable corrections recorded in `wave-2a-context.md` § _T-13 — native-speaker review, session 1_
-- [ ] **Session 2 — the remaining ~307 strings** across 20 namespaces (`common` through `panels`), swept namespace by namespace. Wave 2a does not merge until this closes.
+- [x] **Session 2 (closed 2026-09-17) — the remaining 321 strings** across 21 namespaces (measured; the estimate was ~307/20). Reduced by `review-sweep.py` to 5 cross-check findings + 75 new word types (197 strings use only already-approved words).
+  - [x] A1 `nha Kriolu` everywhere · A2 blanket plural ruling · A3 (closed by A2) · A4 `Expandi barra lateral` — ruled 2026-09-16
+  - [x] `automatiku` / `automatikamenti` (`au-`) — ruled 2026-09-16
+  - [x] A5 — trailing `di la` dropped (2026-09-16)
+  - [x] Group 1: 15 words ending in `-adu`/`-idu` — all stay (2026-09-16)
+  - [x] Group 2: 17 common words — all stay (2026-09-16)
+  - [x] Groups 3–4: remaining 36 word types — approved; 3 strings revised (`scope`, `proposalStale`, `externallyModified`) (2026-09-17)
+  - [x] Skim the 197 strings that use only approved words, checking sentence construction — packet `wave-2a-review-session-2-skim.md`; 6 flags raised (F1–F6), all ruled 2026-09-17, **10 strings revised**
+  - [x] Session-2 revisions applied and re-verified: ALUPEC gate (430 strings clean, 3 known `Mas` advisories), `pnpm -C packages/skrebe-web test` (2081 passed, 189 files)
 
 ---
 

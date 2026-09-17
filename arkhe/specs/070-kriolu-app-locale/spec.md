@@ -124,7 +124,7 @@ stems.
 **Acceptance Criteria:**
 
 - [ ] All 12 plural-sensitive strings become ICU `plural` messages; none retains an inline ternary on a count
-- [ ] Kriolu plural forms are chosen by the native-speaker reviewer, not derived from English — Kriolu plural marking is not English's, and each of the 12 is a copy decision recorded in the wave's review notes
+- [x] Kriolu plural forms are chosen by the native-speaker reviewer, not derived from English — Kriolu plural marking is not English's, and each of the 12 is a copy decision recorded in the wave's review notes _(closed 2026-09-16 by one blanket ruling covering all 14 plurals then in the catalog — `term-glossary.md` § Rulings 2026-09-16)_
 - [ ] Interpolated values keep named placeholders (`{count}`, `{name}`), never positional ones — a translator reordering a sentence must not be able to swap two values silently
 - [ ] Strings assembled by concatenating fragments across statements are rewritten as one message with placeholders; specifically `editor/[id]/page.tsx`'s import-result message, currently built from a base string plus `` ` (${skipped} duplicate${skipped !== 1 ? "s" : ""} skipped)` ``, becomes a single ICU message
 - [ ] Date, time, and relative-time output (`ReviewEventRow.tsx`'s `"just now"` / `"m ago"` / `"h ago"` / `"d ago"`, 20 strings) goes through next-intl's formatting rather than hand-built suffixes

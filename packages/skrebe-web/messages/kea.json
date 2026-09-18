@@ -298,7 +298,8 @@
     "tmTranslatedMixed": "Traduzidu: {tm} di memoria, {llm} di IA",
     "tmTranslatedOnly": "{count, plural, one {Traduzidu: # frazi di memoria} other {Traduzidu: # frazi di memoria}}",
     "makeDraft": "Faze un raskunhu",
-    "makeDraftDescription": "Skrebe ta le bu testu na ingles i ta faze un primeru raskunhu na Kriolu — bu ta reviza i limpa kada linha."
+    "makeDraftDescription": "Skrebe ta le bu testu na ingles i ta faze un primeru raskunhu na Kriolu — bu ta reviza i limpa kada linha.",
+    "draftUnchanged": "Raskunhu di IA e igual ku traduson di agora — ka ten mudansa."
   },
   "modeConvert": {
     "monolingual": "Na un lingua so",
@@ -390,7 +391,8 @@
     "emptyBundleBody": "Inda ka ten memoria ki sai di es dokumentu. Muda pa Global pa uza tudu traduson gardadu.",
     "showGlobal": "Mostra memoria global",
     "noMatches": "Ka ten nada ki ten “{query}”",
-    "noMatchesHint": "Tenta otu palavra, ou apagal pa odja tudu."
+    "noMatchesHint": "Tenta otu palavra, ou apagal pa odja tudu.",
+    "gutterPartial": "(parsial)"
   },
   "editor": {
     "loading": "Ta karega…",
@@ -494,13 +496,15 @@
     "originGlobal": "Global",
     "presetTooltip": "{name} v{version} — instaladu {date}",
     "editEntry": "Edita entrada",
-    "deleteEntry": "Apaga entrada"
+    "deleteEntry": "Apaga entrada",
+    "missingInTarget": "Falta na Kriolu"
   },
   "glossaryPolicy": {
     "must": "Meste",
     "should": "Debe",
     "avoid": "Ka uza",
-    "prefer": "Prifiri"
+    "prefer": "Prifiri",
+    "groupLabel": "Regra"
   },
   "wordListPanel": {
     "addWord": "Djunta palavra (Cmd+K)",
@@ -558,6 +562,252 @@
       "glossary": "Manten termu igual",
       "wordlist": "Djobe palavra sertu",
       "tm": "Uza un traduson di antis otu bes"
+    }
+  },
+  "proofread": {
+    "acceptAll": "Aseita tudu",
+    "rejectAll": "Rejeita tudu",
+    "allSet": "Tudu prontu — bu Kriolu ta parse limpu.",
+    "proposalCount": "{count, plural, one {# proposta} other {# proposta}}",
+    "rejectConfirm": {
+      "title": "Rejeita tudu proposta?",
+      "message": "Bu ta perde tudu proposta ki inda sta abertu. Bu pode pasa Reviza otu bes na barra di feramenta pa es volta."
+    },
+    "toolbar": {
+      "trigger": "Reviza",
+      "busy": "Ta reviza…",
+      "triggerTitle": "Sujeston di IA pa reviza bu testu",
+      "wholeDocument": "Dokumentu kompletu",
+      "wholeDocumentHint": "Reviza kada paragrafu na painel di direita",
+      "selection": "Seleson",
+      "selectionHint": "So paragrafu ki ten bu kursor",
+      "runOptions": "Opson",
+      "register": "Nivel di lingua",
+      "registers": {
+        "neutral": "Neutru",
+        "formal": "Formal",
+        "informal": "Informal"
+      },
+      "skipStyle": "Salta mudansa di stilu"
+    },
+    "runCta": {
+      "body": "Verifika ortografia ku stilu di es dokumentu.",
+      "run": "Reviza dokumentu",
+      "running": "Ta reviza…"
+    },
+    "popover": {
+      "title": "Proposta pa paragrafu {paragraph}",
+      "allSet": "Tudu prontu",
+      "changeCount": "{count, plural, one {# mudansa} other {# mudansa}}",
+      "reject": "Rejeita",
+      "hoverHint": "Mete kursor riba di un mudansa pa ✓ / ✕"
+    },
+    "card": {
+      "ariaLabel": "Proposta {anchor}",
+      "outdated": "Ja bedju",
+      "editRevision": "Edita mudansa pa {anchor}",
+      "rerun": "Faze otu bes",
+      "saveAndAccept": "Garda i aseita",
+      "accept": "Aseita",
+      "ignore": "Ignora",
+      "edit": "Edita",
+      "editAriaLabel": "Edita proposta i dipos aseita"
+    },
+    "rail": {
+      "accepted": "Proposta aseitadu",
+      "ignored": "Proposta ignoradu",
+      "allResolved": "Ka falta ninhun proposta.",
+      "remaining": "{count, plural, one {Falta # proposta.} other {Falta # proposta.}}",
+      "ariaLabel": "Proposta pa reviza",
+      "close": "Fitxa painel Reviza (Esc)",
+      "kbdMove": "anda",
+      "kbdAccept": "aseita",
+      "kbdIgnore": "ignora",
+      "kbdClose": "fitxa"
+    },
+    "sheet": {
+      "title": "Reviza ({count})",
+      "acceptAllAria": "Aseita tudu proposta",
+      "rejectAllAria": "Rejeita tudu proposta"
+    },
+    "overlay": {
+      "acceptChange": "Aseita es mudansa",
+      "rejectChange": "Rejeita es mudansa",
+      "quickPolish": "Limpa es paragrafu (Reviza)",
+      "looksGood": "Sta bon."
+    },
+    "chips": {
+      "calque": "Kalki",
+      "accent": "Asentu",
+      "letter": "Letra {letter}",
+      "hardLetter": "{letter} duru",
+      "digraph": "Digrafu",
+      "functionWord": "Palavra funsional",
+      "glossary": "Glosariu",
+      "orthography": "Ortografia",
+      "style": "Stilu",
+      "register": "Nivel di lingua",
+      "translation": "Traduson"
+    }
+  },
+  "wordEntry": {
+    "suggestFix": "Sujiri un koreson",
+    "eyebrow": {
+      "editing": "Ta edita",
+      "editingIn": "Ta edita · {collection}",
+      "newEntry": "Entrada nobu",
+      "newEntryIn": "Entrada nobu · {collection}"
+    },
+    "title": {
+      "edit": "Edita palavra",
+      "add": "Djunta un palavra"
+    },
+    "primary": {
+      "send": "Manda",
+      "save": "Garda mudansa",
+      "add": "Djunta palavra"
+    },
+    "alupecError": "Ten letra proibidu na ALUPEC: {chars}",
+    "fields": {
+      "addTo": "Djunta na",
+      "word": "Palavra (ALUPEC)",
+      "wordPlaceholder": "ex.: kumida",
+      "english": "Sinifikadu na ingles",
+      "englishPlaceholder": "ex.: food",
+      "pos": "Klasi di palavra",
+      "dialect": "Dialetu",
+      "example": "Frazi di ezemplu (opsional)",
+      "examplePlaceholder": "ex.: N ta gosta di kumida.",
+      "why": "Pamodi?",
+      "note": "Nota (opsional)",
+      "notePlaceholder": "Informason pa editor…",
+      "reason": "Motivu"
+    },
+    "reasons": {
+      "wrong-gloss": "Sinifikadu eradu",
+      "ocr-error": "Eru di OCR na orijinal",
+      "wrong-pos": "Klasi di palavra eradu",
+      "other": "Otu"
+    },
+    "reviewNotice": "Palavra nobu ta entra na <strong>Pa konfirma</strong> — otu editor ta konfirma ortografia ku sinifikadu."
+  },
+  "glossaryEntry": {
+    "eyebrow": {
+      "fromDictionary": "Di ''{headword}'' · {dialect}",
+      "commonDialect": "komun",
+      "editing": "Ta edita regra",
+      "newGlobal": "Regra nobu · Glosariu global",
+      "new": "Regra nobu"
+    },
+    "title": {
+      "edit": "Edita entrada di glosariu",
+      "create": "Kria regra di glosariu"
+    },
+    "primary": {
+      "save": "Garda mudansa",
+      "create": "Kria regra"
+    },
+    "scope": {
+      "label": "Undi ta aplika",
+      "global": "Tudu dokumentu",
+      "bundle": "So es dokumentu"
+    },
+    "fields": {
+      "englishSource": "Termu na ingles",
+      "krioluTargets": "Traduson na Kriolu",
+      "disfavoredForm": "Forma pa muda",
+      "preferredForm": "Forma prifiridu",
+      "asideKriolu": "Kriolu",
+      "asideFirstWins": "Kriolu · primeru ta ganha",
+      "preferHelper": "Dos kampu e na Kriolu. Linter ta marka forma pa muda i ta sujiri forma prifiridu, ki Skrebe ta pode aplika automatikamenti.",
+      "optionalForAvoid": "(opsional si e Ka uza)",
+      "targetsPlaceholder": "Djunta traduson…",
+      "prefilledHint": "Ben di palavra di disionariu, ja na ALUPEC.",
+      "policy": "Regra",
+      "context": "Kontestu (opsional)",
+      "contextPlaceholder": "Ezemplu di uzu…",
+      "notes": "Nota (opsional)",
+      "notesPlaceholder": "Nota pa editor…"
+    },
+    "duplicate": "Ja ten un entrada di glosariu pa <strong>‘{source}’</strong>. Si bu garda, bu ta kria un duplikadu — <link>edita entrada ki ja ten</link>.",
+    "savesToGlobal": "Bu ta garda na <strong>glosariu global</strong> — editor ku linter ta uzal logu. Entrada di disionariu ka ta muda.",
+    "savesToGlobalPrefer": "Bu ta garda na <strong>glosariu global</strong> — editor ku linter ta uzal logu, i Skrebe ta pode koriji forma pa muda automatikamenti. Entrada di disionariu ka ta muda."
+  },
+  "ui": {
+    "close": "Fitxa",
+    "confirm": "Konfirma",
+    "choose": "— Eskolhe —",
+    "addPlaceholder": "Djunta…",
+    "addAnotherPlaceholder": "Djunta otu…",
+    "removeItem": "Tira {item}",
+    "noChanges": "Ka ten mudansa",
+    "saveFailed": "Ka konsigi garda"
+  },
+  "alternatives": {
+    "title": "Otu opson",
+    "ariaLabel": "Otu opson pa {word}",
+    "emptyTitle": "Ka ten otu opson",
+    "emptyBody": "Ka ten sinonimu nen varianti di dialetu pa es palavra.",
+    "footHint": "↑↓ anda · ↵ mete · esc fitxa",
+    "footHintEmpty": "esc  fitxa",
+    "keeps": "ta manten",
+    "kinds": {
+      "canonical": "kanoniku",
+      "synonym": "sinonimu",
+      "dialect": "dialetu"
+    },
+    "dialects": {
+      "common": "komun",
+      "badiu": "badiu",
+      "sanpajudu": "sanpajudu"
+    }
+  },
+  "dictionaryLabels": {
+    "posAbbr": {
+      "noun": "n",
+      "verb": "v",
+      "adj": "adj",
+      "adv": "adv",
+      "prep": "prep",
+      "conj": "konj",
+      "pron": "pron",
+      "intj": "intj",
+      "art": "art",
+      "other": "?",
+      "unknown": "?"
+    },
+    "pos": {
+      "noun": "Nomi",
+      "verb": "Verbu",
+      "adj": "Adjetivu",
+      "adv": "Adverbiu",
+      "prep": "Prepozison",
+      "conj": "Konjunson",
+      "pron": "Pronomi",
+      "intj": "Interjeson",
+      "art": "Artigu"
+    },
+    "posPlural": {
+      "noun": "Nomis",
+      "verb": "Verbus",
+      "adj": "Adjetivus",
+      "pron": "Pronomis",
+      "adv": "Adverbius"
+    },
+    "dialect": {
+      "common": "Komun",
+      "badiu": "Badiu (Sotavento)",
+      "sanpajudu": "Sanpajudu (Barlavento)"
+    },
+    "flag": {
+      "ocr-artifact": "Eru di OCR",
+      "non-alupec": "Fora di ALUPEC",
+      "needs-review": "Pa konfirma"
+    },
+    "flagFilter": {
+      "review": "Pa konfirma",
+      "ocr": "Eru di OCR",
+      "nonalupec": "Fora di ALUPEC"
     }
   }
 }

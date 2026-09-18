@@ -289,7 +289,8 @@
     "tmTranslatedMixed": "Translated: {tm} from memory, {llm} from AI",
     "tmTranslatedOnly": "{count, plural, one {Translated: # sentence from memory} other {Translated: # sentences from memory}}",
     "makeDraft": "Make a draft",
-    "makeDraftDescription": "Skrebe reads your English source and writes a first Kriolu draft — you review and polish every line."
+    "makeDraftDescription": "Skrebe reads your English source and writes a first Kriolu draft — you review and polish every line.",
+    "draftUnchanged": "AI draft matches the current translation — no changes."
   },
   "modeConvert": {
     "monolingual": "Monolingual",
@@ -381,7 +382,8 @@
     "emptyBundleBody": "No memory originated from this document yet. Switch to Global to reuse all stored translations.",
     "showGlobal": "Show global memory",
     "noMatches": "No matches for \u201c{query}\u201d",
-    "noMatchesHint": "Try a different word, or clear the search to see everything."
+    "noMatchesHint": "Try a different word, or clear the search to see everything.",
+    "gutterPartial": "(partial)"
   },
   "editor": {
     "loading": "Loading…",
@@ -485,13 +487,15 @@
     "originGlobal": "Global",
     "presetTooltip": "{name} v{version} — installed {date}",
     "editEntry": "Edit entry",
-    "deleteEntry": "Delete entry"
+    "deleteEntry": "Delete entry",
+    "missingInTarget": "Missing in target"
   },
   "glossaryPolicy": {
     "must": "Must",
     "should": "Should",
     "avoid": "Avoid",
-    "prefer": "Prefer"
+    "prefer": "Prefer",
+    "groupLabel": "Policy"
   },
   "wordListPanel": {
     "addWord": "Add word (Cmd+K)",
@@ -549,6 +553,252 @@
       "glossary": "Keep terms consistent",
       "wordlist": "Look up the right word",
       "tm": "Reuse a past translation"
+    }
+  },
+  "proofread": {
+    "acceptAll": "Accept all",
+    "rejectAll": "Reject all",
+    "allSet": "All set — your Kriolu looks clean.",
+    "proposalCount": "{count, plural, one {# proposal} other {# proposals}}",
+    "rejectConfirm": {
+      "title": "Reject all proposals?",
+      "message": "All open proposals will be discarded. You can re-run Proofread from the toolbar to bring them back."
+    },
+    "toolbar": {
+      "trigger": "Proofread",
+      "busy": "Proofreading…",
+      "triggerTitle": "AI-assisted proofread suggestions",
+      "wholeDocument": "Whole document",
+      "wholeDocumentHint": "Review every paragraph in the right rail",
+      "selection": "Selection",
+      "selectionHint": "Just the paragraph with your cursor",
+      "runOptions": "Run options",
+      "register": "Register",
+      "registers": {
+        "neutral": "Neutral",
+        "formal": "Formal",
+        "informal": "Informal"
+      },
+      "skipStyle": "Skip style rewrites"
+    },
+    "runCta": {
+      "body": "Check this document for orthography and style.",
+      "run": "Run proofread",
+      "running": "Running…"
+    },
+    "popover": {
+      "title": "Proofread proposal for paragraph {paragraph}",
+      "allSet": "All set",
+      "changeCount": "{count, plural, one {# change} other {# changes}}",
+      "reject": "Reject",
+      "hoverHint": "Hover a change for ✓ / ✕"
+    },
+    "card": {
+      "ariaLabel": "Proposal {anchor}",
+      "outdated": "Outdated",
+      "editRevision": "Edit revision for {anchor}",
+      "rerun": "Re-run",
+      "saveAndAccept": "Save & accept",
+      "accept": "Accept",
+      "ignore": "Ignore",
+      "edit": "Edit",
+      "editAriaLabel": "Edit proposal then accept"
+    },
+    "rail": {
+      "accepted": "Proposal accepted",
+      "ignored": "Proposal ignored",
+      "allResolved": "All proposals resolved.",
+      "remaining": "{count, plural, one {# proposal remaining.} other {# proposals remaining.}}",
+      "ariaLabel": "Proofread proposals",
+      "close": "Close proofread rail (Esc)",
+      "kbdMove": "move",
+      "kbdAccept": "accept",
+      "kbdIgnore": "ignore",
+      "kbdClose": "close"
+    },
+    "sheet": {
+      "title": "Proofread ({count})",
+      "acceptAllAria": "Accept all proposals",
+      "rejectAllAria": "Reject all proposals"
+    },
+    "overlay": {
+      "acceptChange": "Accept this change",
+      "rejectChange": "Reject this change",
+      "quickPolish": "Quick-Polish paragraph (Proofread)",
+      "looksGood": "Looks good."
+    },
+    "chips": {
+      "calque": "Calque",
+      "accent": "Accent",
+      "letter": "Letter {letter}",
+      "hardLetter": "Hard {letter}",
+      "digraph": "Digraph",
+      "functionWord": "Function word",
+      "glossary": "Glossary",
+      "orthography": "Orthography",
+      "style": "Style",
+      "register": "Register",
+      "translation": "Translation"
+    }
+  },
+  "wordEntry": {
+    "suggestFix": "Suggest a fix",
+    "eyebrow": {
+      "editing": "Editing",
+      "editingIn": "Editing · {collection}",
+      "newEntry": "New entry",
+      "newEntryIn": "New entry · {collection}"
+    },
+    "title": {
+      "edit": "Edit word",
+      "add": "Add a word"
+    },
+    "primary": {
+      "send": "Send",
+      "save": "Save changes",
+      "add": "Add word"
+    },
+    "alupecError": "Contains non-ALUPEC characters: {chars}",
+    "fields": {
+      "addTo": "Add to",
+      "word": "Word (ALUPEC)",
+      "wordPlaceholder": "e.g. kumida",
+      "english": "English gloss",
+      "englishPlaceholder": "e.g. food",
+      "pos": "Part of speech",
+      "dialect": "Dialect",
+      "example": "Example sentence (optional)",
+      "examplePlaceholder": "e.g. N ta gosta di kumida.",
+      "why": "Why?",
+      "note": "Note (optional)",
+      "notePlaceholder": "Optional context for the editor…",
+      "reason": "Reason"
+    },
+    "reasons": {
+      "wrong-gloss": "Wrong gloss",
+      "ocr-error": "OCR error in original",
+      "wrong-pos": "Wrong part of speech",
+      "other": "Other"
+    },
+    "reviewNotice": "New words land in <strong>Needs review</strong> by default — another editor will confirm the spelling and gloss."
+  },
+  "glossaryEntry": {
+    "eyebrow": {
+      "fromDictionary": "From ''{headword}'' · {dialect}",
+      "commonDialect": "common",
+      "editing": "Editing policy",
+      "newGlobal": "New policy · Global glossary",
+      "new": "New policy"
+    },
+    "title": {
+      "edit": "Edit glossary entry",
+      "create": "Create glossary policy"
+    },
+    "primary": {
+      "save": "Save changes",
+      "create": "Create policy"
+    },
+    "scope": {
+      "label": "Scope",
+      "global": "All documents",
+      "bundle": "This document only"
+    },
+    "fields": {
+      "englishSource": "English source",
+      "krioluTargets": "Kriolu targets",
+      "disfavoredForm": "Disfavored form",
+      "preferredForm": "Preferred form",
+      "asideKriolu": "Kriolu",
+      "asideFirstWins": "Kriolu · first wins",
+      "preferHelper": "Both fields are Kriolu. The disfavored form is flagged; the preferred form is suggested / auto-fixed.",
+      "optionalForAvoid": "(optional for avoid)",
+      "targetsPlaceholder": "Add target…",
+      "prefilledHint": "Pre-filled from the dictionary headword. ALUPEC-exact.",
+      "policy": "Policy",
+      "context": "Context (optional)",
+      "contextPlaceholder": "Example usage…",
+      "notes": "Notes (optional)",
+      "notesPlaceholder": "Editor note…"
+    },
+    "duplicate": "A glossary entry for <strong>‘{source}’</strong> already exists. Saving creates a duplicate — <link>edit the existing entry</link> instead.",
+    "savesToGlobal": "Saves to the <strong>global glossary</strong> — the editor and linter pick it up immediately. The dictionary entry is unchanged.",
+    "savesToGlobalPrefer": "Saves to the <strong>global glossary</strong> — the editor and linter pick it up immediately, and the disfavored form becomes auto-fixable. The dictionary entry is unchanged."
+  },
+  "ui": {
+    "close": "Close",
+    "confirm": "Confirm",
+    "choose": "— Choose —",
+    "addPlaceholder": "Add…",
+    "addAnotherPlaceholder": "Add another…",
+    "removeItem": "Remove {item}",
+    "noChanges": "No changes",
+    "saveFailed": "Could not save"
+  },
+  "alternatives": {
+    "title": "Alternatives",
+    "ariaLabel": "Alternatives for {word}",
+    "emptyTitle": "No alternatives",
+    "emptyBody": "No synonyms or dialect variants for this word.",
+    "footHint": "↑↓ move · ↵ insert · esc close",
+    "footHintEmpty": "esc  close",
+    "keeps": "keeps",
+    "kinds": {
+      "canonical": "canonical",
+      "synonym": "synonym",
+      "dialect": "dialect"
+    },
+    "dialects": {
+      "common": "common",
+      "badiu": "badiu",
+      "sanpajudu": "sanpajudu"
+    }
+  },
+  "dictionaryLabels": {
+    "posAbbr": {
+      "noun": "n",
+      "verb": "v",
+      "adj": "adj",
+      "adv": "adv",
+      "prep": "prep",
+      "conj": "conj",
+      "pron": "pron",
+      "intj": "intj",
+      "art": "art",
+      "other": "?",
+      "unknown": "?"
+    },
+    "pos": {
+      "noun": "Noun",
+      "verb": "Verb",
+      "adj": "Adjective",
+      "adv": "Adverb",
+      "prep": "Preposition",
+      "conj": "Conjunction",
+      "pron": "Pronoun",
+      "intj": "Interjection",
+      "art": "Article"
+    },
+    "posPlural": {
+      "noun": "Nouns",
+      "verb": "Verbs",
+      "adj": "Adjectives",
+      "pron": "Pronouns",
+      "adv": "Adverbs"
+    },
+    "dialect": {
+      "common": "Common",
+      "badiu": "Badiu (Sotavento)",
+      "sanpajudu": "Sanpajudu (Barlavento)"
+    },
+    "flag": {
+      "ocr-artifact": "OCR Artifact",
+      "non-alupec": "Non-ALUPEC",
+      "needs-review": "Needs Review"
+    },
+    "flagFilter": {
+      "review": "Needs review",
+      "ocr": "OCR artifact",
+      "nonalupec": "Non-ALUPEC"
     }
   }
 }

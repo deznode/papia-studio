@@ -409,19 +409,19 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: refactor
 **Priority**: P0
 **Effort**: M
-**Status**: DEFERRED
+**Status**: COMPLETED (2026-09-18)
 **Dependencies**: T-01
 **Wave**: 2b
 **Files**: `proofread-overlay.ts`, `rule-labels.ts`, `dictionary-constants.ts`
 
 #### Acceptance Criteria
 
-- [ ] Overlay labels delivered via `ProofreadOverlayBridge` (`:122`), held in `bridgeField` (`:290`); the three `setAttribute` sites (`:357`, `:365`, `:825`) read from it
-- [ ] Labels reconfigurable on locale change, not frozen at extension construction
-- [ ] `rule-labels.ts` keeps junk rule-ID filtering and title-case consistency
-- [ ] `dictionary-constants.ts` split per FR-002 — POS **labels** move, POS **codes** stay
-- [ ] A test asserts the overlay renders Kriolu `aria-label`s under a `kea` bridge
-- [ ] No added work in the CodeMirror decoration hot path
+- [x] Overlay labels delivered via `ProofreadOverlayBridge` (`:122`), held in `bridgeField` (`:290`); the three `setAttribute` sites (`:357`, `:365`, `:825`) read from it
+- [x] Labels reconfigurable on locale change, not frozen at extension construction
+- [x] `rule-labels.ts` keeps junk rule-ID filtering and title-case consistency
+- [x] `dictionary-constants.ts` split per FR-002 — POS **labels** move, POS **codes** stay
+- [x] A test asserts the overlay renders Kriolu `aria-label`s under a `kea` bridge
+- [x] No added work in the CodeMirror decoration hot path
 
 ---
 
@@ -430,7 +430,7 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: feature
 **Priority**: P0
 **Effort**: L
-**Status**: DEFERRED
+**Status**: COMPLETED (2026-09-18)
 **Dependencies**: T-14
 **Wave**: 2b
 **Files**: `proofread/*`, `proofread/mobile/*`, `Dictionary/WordEntryModal.tsx`, `Dictionary/GlossaryEntryModal.tsx`, `GlossaryPanel.tsx`, `WordListPanel.tsx`, `AlternativesPopover.tsx`, `AnnotationTooltip.tsx`, `InlineDiff.tsx`
@@ -443,11 +443,11 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 
 #### Acceptance Criteria
 
-- [ ] All 2b strings extracted per the audit
-- [ ] **FR-002 boundary held**: no lexicon gloss, dictionary entry, or glossary entry reaches a catalog — the highest-risk task in the spec for that failure
-- [ ] Shared `ui/` primitives (`ModalHeader`, `ModalFooter`, `ChipInput`, `SegmentedPolicy`, `ScopePillToggle`) translated once, not per-composer
-- [ ] `GlossaryPanel` / `WordListPanel` count strings use ICU plurals
-- [ ] Both composers behave identically in `Modal` and `BottomSheet` shells
+- [x] All 2b strings extracted per the audit
+- [x] **FR-002 boundary held**: no lexicon gloss, dictionary entry, or glossary entry reaches a catalog — the highest-risk task in the spec for that failure
+- [x] Shared `ui/` primitives (`ModalHeader`, `ModalFooter`, `ChipInput`, `SegmentedPolicy`, `ScopePillToggle`) translated once, not per-composer
+- [x] `GlossaryPanel` / `WordListPanel` count strings use ICU plurals
+- [x] Both composers behave identically in `Modal` and `BottomSheet` shells
 
 ---
 
@@ -456,17 +456,17 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: content
 **Priority**: P0
 **Effort**: L
-**Status**: DEFERRED
+**Status**: IN REVIEW (2026-09-18) — drafting done; Joaquim's review is the merge gate
 **Dependencies**: T-05, T-15
 **Wave**: 2b
 **Files**: `messages/kea.json`, 2b test files
 
 #### Acceptance Criteria
 
-- [ ] Same copy bar as T-11; terms match `term-glossary.md`
-- [ ] Rule-category chips read naturally in Kriolu — these are the strings a Kriolu user reads most often
-- [ ] 2b text-asserting tests pass under `en` unchanged; one 2b component asserted under `kea`
-- [ ] Parity + ALUPEC gates green
+- [x] Same copy bar as T-11; terms match `term-glossary.md`
+- [x] Rule-category chips read naturally in Kriolu — these are the strings a Kriolu user reads most often
+- [x] 2b text-asserting tests pass under `en` unchanged; one 2b component asserted under `kea`
+- [x] Parity + ALUPEC gates green
 - [ ] **Merge gate:** Joaquim reviews the 2b diff; revisions recorded in `wave-2b-context.md`
 
 ---

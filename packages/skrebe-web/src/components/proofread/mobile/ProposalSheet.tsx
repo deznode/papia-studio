@@ -19,6 +19,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -85,6 +86,7 @@ export function ProposalSheet({
   isBusy = false,
   onRunWholeDocument,
 }: ProposalSheetProps): React.ReactElement | null {
+  const t = useTranslations("proofread");
   const [showRejectConfirm, setShowRejectConfirm] = useState(false);
 
   if (!open) return null;
@@ -98,7 +100,7 @@ export function ProposalSheet({
       <BottomSheet
         open={open}
         onClose={onClose}
-        title={`Proofread (${visibleCount})`}
+        title={t("sheet.title", { count: visibleCount })}
         snapTo={snapTo}
         actions={
           <div className="flex items-center gap-1">
@@ -107,18 +109,18 @@ export function ProposalSheet({
               className={`${HEADER_BTN} ${TAP_TARGET}`}
               onClick={onAcceptAll}
               disabled={visibleCount === 0}
-              aria-label="Accept all proposals"
+              aria-label={t("sheet.acceptAllAria")}
             >
-              Accept all
+              {t("acceptAll")}
             </button>
             <button
               type="button"
               className={`${HEADER_BTN} ${TAP_TARGET}`}
               onClick={() => setShowRejectConfirm(true)}
               disabled={visibleCount === 0}
-              aria-label="Reject all proposals"
+              aria-label={t("sheet.rejectAllAria")}
             >
-              Reject all
+              {t("rejectAll")}
             </button>
           </div>
         }
@@ -134,7 +136,7 @@ export function ProposalSheet({
               className="px-4 py-8 text-center text-[13px] text-foreground-muted italic"
               role="status"
             >
-              All set — your Kriolu looks clean.
+              {t("allSet")}
             </div>
           ) : (
             proposals.map((proposal) => (
@@ -158,9 +160,9 @@ export function ProposalSheet({
 
       {showRejectConfirm && (
         <ConfirmDialog
-          title="Reject all proposals?"
-          message="All open proposals will be discarded. You can re-run Proofread from the toolbar to bring them back."
-          confirmLabel="Reject all"
+          title={t("rejectConfirm.title")}
+          message={t("rejectConfirm.message")}
+          confirmLabel={t("rejectAll")}
           variant="destructive"
           onConfirm={() => {
             setShowRejectConfirm(false);

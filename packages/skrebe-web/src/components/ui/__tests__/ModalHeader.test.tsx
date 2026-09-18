@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, fireEvent } from "@testing-library/react";
+import { fireEvent } from "@testing-library/react";
 import { ModalHeader } from "../ModalHeader";
+import { renderIntl } from "@/test/intl";
 
 describe("ModalHeader", () => {
   beforeEach(() => {
@@ -9,7 +10,7 @@ describe("ModalHeader", () => {
   });
 
   it("renders eyebrow and title with the provided titleId wired to the h2", () => {
-    const { getByText, container } = render(
+    const { getByText, container } = renderIntl(
       <ModalHeader
         eyebrow="New entry · My words"
         title="Add a word"
@@ -26,7 +27,7 @@ describe("ModalHeader", () => {
 
   it("fires onClose when the close button is clicked", () => {
     const onClose = vi.fn();
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderIntl(
       <ModalHeader eyebrow="x" title="y" onClose={onClose} titleId="t" />
     );
     fireEvent.click(getByLabelText("Close"));
@@ -34,7 +35,7 @@ describe("ModalHeader", () => {
   });
 
   it("omits the icon block when icon prop is not provided", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <ModalHeader eyebrow="x" title="y" onClose={() => {}} titleId="t" />
     );
     // No `aria-hidden` icon span when caller passes no icon
@@ -42,7 +43,7 @@ describe("ModalHeader", () => {
   });
 
   it("renders the icon block hidden by default (md:grid)", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <ModalHeader
         eyebrow="x"
         title="y"
@@ -59,7 +60,7 @@ describe("ModalHeader", () => {
   });
 
   it("close button is a ≥44px tap target on mobile (h-11 w-11) and shrinks on md+", () => {
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderIntl(
       <ModalHeader eyebrow="x" title="y" onClose={() => {}} titleId="t" />
     );
     const btn = getByLabelText("Close");

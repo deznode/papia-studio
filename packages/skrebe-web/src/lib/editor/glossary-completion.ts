@@ -12,6 +12,7 @@ import type {
   CompletionSource,
 } from "@codemirror/autocomplete";
 import type { GlossaryEntry } from "@papia/text-core";
+import { extensionLabels } from "./extension-labels";
 
 /**
  * Build a stable CompletionSource that reads glossary entries via ref closure.
@@ -46,7 +47,10 @@ export function buildGlossarySource(
             detail: entry.source,
             type: "glossary" as const,
             boost: 10,
-            section: { name: "Glossary", rank: 1 },
+            section: {
+              name: extensionLabels.current.glossaryCompletionSection,
+              rank: 1,
+            },
           }))
       );
 

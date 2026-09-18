@@ -16,10 +16,11 @@ import {
 } from "@papia/text-core";
 import type { CorrectionFlag, WordCorrection } from "@/lib/storage/db";
 import {
-  DIALECT_OPTIONS,
+  DIALECT_VALUES,
   FLAG_DOT_TOKEN,
-  POS_OPTIONS,
+  POS_VALUES,
 } from "@/lib/dictionary-constants";
+import { useDictionaryLabels } from "@/hooks/useDictionaryLabels";
 import {
   glossaryForEntry,
   type CrossRefIndex,
@@ -225,6 +226,7 @@ export const EntryDetail = forwardRef<EntryDetailHandle, EntryDetailProps>(
     const [word, setWord] = useState(baseWord);
     const [english, setEnglish] = useState(baseEnglish);
     const [pos, setPos] = useState<PartOfSpeech | "">(basePos);
+    const dictLabels = useDictionaryLabels();
     const [dialect, setDialect] = useState<Dialect | "">(baseDialect);
     const [flags, setFlags] = useState<Set<CorrectionFlag>>(baseFlags);
     const [notes, setNotes] = useState(baseNotes);
@@ -478,7 +480,13 @@ export const EntryDetail = forwardRef<EntryDetailHandle, EntryDetailProps>(
                 label="Part of speech"
                 value={pos}
                 onChange={(v) => setPos(v as PartOfSpeech | "")}
-                options={[{ value: "", label: "— Choose —" }, ...POS_OPTIONS]}
+                options={[
+                  { value: "", label: "— Choose —" },
+                  ...POS_VALUES.map((value) => ({
+                    value,
+                    label: dictLabels.pos(value),
+                  })),
+                ]}
               />
               <FieldSelect<Dialect | "">
                 label="Dialect"
@@ -486,7 +494,10 @@ export const EntryDetail = forwardRef<EntryDetailHandle, EntryDetailProps>(
                 onChange={(v) => setDialect(v as Dialect | "")}
                 options={[
                   { value: "", label: "— Choose —" },
-                  ...DIALECT_OPTIONS,
+                  ...DIALECT_VALUES.map((value) => ({
+                    value,
+                    label: dictLabels.dialect(value),
+                  })),
                 ]}
               />
             </div>

@@ -21,7 +21,9 @@ import {
   setProposalEffect,
   type ActiveProposal,
   type ProofreadOverlayBridge,
+  type ProofreadOverlayLabels,
 } from "../proofread-overlay";
+import { CATALOGS } from "@/test/intl";
 
 const views: EditorView[] = [];
 
@@ -61,11 +63,21 @@ function activeProposal(input: {
   };
 }
 
-function mockBridge(): ProofreadOverlayBridge & {
+const EN_LABELS: ProofreadOverlayLabels = {
+  acceptChange: CATALOGS.en.proofread.overlay.acceptChange,
+  rejectChange: CATALOGS.en.proofread.overlay.rejectChange,
+  quickPolish: CATALOGS.en.proofread.overlay.quickPolish,
+  looksGood: CATALOGS.en.proofread.overlay.looksGood,
+};
+
+function mockBridge(
+  labels: ProofreadOverlayLabels = EN_LABELS
+): ProofreadOverlayBridge & {
   calls: Array<[keyof ProofreadOverlayBridge, ...unknown[]]>;
 } {
   const calls: Array<[keyof ProofreadOverlayBridge, ...unknown[]]> = [];
   return {
+    labels,
     onRunParagraph: (id) => calls.push(["onRunParagraph", id]),
     onAcceptHunk: (id, i) => calls.push(["onAcceptHunk", id, i]),
     onRejectHunk: (id, i) => calls.push(["onRejectHunk", id, i]),
@@ -548,14 +560,17 @@ describe("W3 — HunkActionsWidget (per-span ✓ / ✕)", () => {
     // hide its descendants from the accessibility tree.
     const view = makeView("hello world");
     view.dispatch({
-      effects: setProposalEffect.of(
-        activeProposal({
-          paragraphId: "aaaaaaaa:0",
-          startOffset: 0,
-          before: "hello world",
-          after: "hello, world",
-        })
-      ),
+      effects: [
+        setOverlayBridgeEffect.of(mockBridge()),
+        setProposalEffect.of(
+          activeProposal({
+            paragraphId: "aaaaaaaa:0",
+            startOffset: 0,
+            before: "hello world",
+            after: "hello, world",
+          })
+        ),
+      ],
     });
     const wrapper = view.dom.querySelector(".cm-proofread-hunk-actions");
     expect(wrapper).not.toBeNull();
@@ -563,8 +578,8 @@ describe("W3 — HunkActionsWidget (per-span ✓ / ✕)", () => {
     // Sanity: the buttons inside still carry their aria-labels.
     const accept = wrapper!.querySelector(".cm-proofread-hunk-accept");
     const reject = wrapper!.querySelector(".cm-proofread-hunk-reject");
-    expect(accept?.getAttribute("aria-label")).toBe("Accept this change");
-    expect(reject?.getAttribute("aria-label")).toBe("Reject this change");
+    expect(accept?.getAttribute("aria-label")).toBe(EN_LABELS.acceptChange);
+    expect(reject?.getAttribute("aria-label")).toBe(EN_LABELS.rejectChange);
   });
 
   it("clicking ✓ on a single-hunk proposal accepts via onAcceptHunk", () => {
@@ -1033,3 +1048,94 @@ function fireKey(view: EditorView, key: string): boolean {
 function flushMicrotasks(): Promise<void> {
   return Promise.resolve();
 }
+
+// Spec 070 FR-003 — the overlay's imperative DOM copy arrives on the bridge.
+describe("overlay labels come from the bridge", () => {
+  const KEA_LABELS: ProofreadOverlayLabels = {
+    acceptChange: CATALOGS.kea.proofread.overlay.acceptChange,
+    rejectChange: CATALOGS.kea.proofread.overlay.rejectChange,
+    quickPolish: CATALOGS.kea.proofread.overlay.quickPolish,
+    looksGood: CATALOGS.kea.proofread.overlay.looksGood,
+  };
+
+  function proposal() {
+    return setProposalEffect.of(
+      activeProposal({
+        paragraphId: "aaaaaaaa:0",
+        startOffset: 0,
+        before: "hello world",
+        after: "hello, world",
+      })
+    );
+  }
+  const anchors = () =>
+    setParagraphAnchorsEffect.of([{ paragraphId: "aaaaaaaa:0", line: 1 }]);
+  const label = (view: EditorView, selector: string) =>
+    view.dom.querySelector(selector)?.getAttribute("aria-label");
+
+  it("renders Kriolu aria-labels under a kea bridge", () => {
+    const view = makeView("hello world");
+    view.dispatch({
+      effects: [setOverlayBridgeEffect.of(mockBridge(KEA_LABELS)), anchors()],
+    });
+    view.dispatch({ effects: proposal() });
+
+    expect(label(view, ".cm-proofread-hunk-accept")).toBe(
+      KEA_LABELS.acceptChange
+    );
+    expect(label(view, ".cm-proofread-hunk-reject")).toBe(
+      KEA_LABELS.rejectChange
+    );
+    expect(label(view, ".cm-proofread-spark")).toBe(KEA_LABELS.quickPolish);
+    // Non-vacuous: Kriolu really differs from English for all three.
+    expect(KEA_LABELS.acceptChange).not.toBe(EN_LABELS.acceptChange);
+    expect(KEA_LABELS.quickPolish).not.toBe(EN_LABELS.quickPolish);
+  });
+
+  it("renders the Kriolu 'looks good' pill", () => {
+    const view = makeView("Hello");
+    view.dispatch({
+      effects: [
+        setOverlayBridgeEffect.of(mockBridge(KEA_LABELS)),
+        anchors(),
+        setLooksGoodEffect.of({
+          paragraphId: "aaaaaaaa:0",
+          line: 1,
+          until: Date.now() + 1500,
+        }),
+      ],
+    });
+    expect(view.dom.querySelector(".cm-proofread-looksgood")?.textContent).toBe(
+      KEA_LABELS.looksGood
+    );
+  });
+
+  it("relabels what is already on screen when a new bridge arrives (locale switch)", () => {
+    const view = makeView("hello world");
+    view.dispatch({
+      effects: [setOverlayBridgeEffect.of(mockBridge()), anchors()],
+    });
+    view.dispatch({ effects: proposal() });
+    expect(label(view, ".cm-proofread-hunk-accept")).toBe(
+      EN_LABELS.acceptChange
+    );
+
+    // No proposal or document change — only the bridge.
+    view.dispatch({
+      effects: setOverlayBridgeEffect.of(mockBridge(KEA_LABELS)),
+    });
+
+    expect(label(view, ".cm-proofread-hunk-accept")).toBe(
+      KEA_LABELS.acceptChange
+    );
+    expect(label(view, ".cm-proofread-spark")).toBe(KEA_LABELS.quickPolish);
+  });
+
+  it("an unwired overlay shows key paths, never silent English", () => {
+    const view = makeView("hello world");
+    view.dispatch({ effects: proposal() });
+    expect(label(view, ".cm-proofread-hunk-accept")).toBe(
+      "proofread.overlay.acceptChange"
+    );
+  });
+});

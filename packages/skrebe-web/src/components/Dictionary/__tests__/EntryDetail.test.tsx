@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, fireEvent } from "@testing-library/react";
+import { fireEvent } from "@testing-library/react";
 import type { DictEntry, GlossaryEntry } from "@papia/text-core";
 import type { WordCorrection } from "@/lib/storage/db";
 import { EntryDetail } from "../EntryDetail";
 import { buildCrossRefIndex } from "@/lib/dictionary/cross-ref";
+import { renderIntl } from "@/test/intl";
 
 beforeEach(() => {
   document.body.replaceChildren();
@@ -43,7 +44,7 @@ function makeCorrection(
 describe("EntryDetail — Mark resolved (spec 047 W7 follow-up #2)", () => {
   it("calls onMarkResolved when the button is clicked (virtual needs-review)", () => {
     const onMarkResolved = vi.fn();
-    const { getByText } = render(
+    const { getByText } = renderIntl(
       <EntryDetail
         entry={makeEntry()}
         correction={undefined}
@@ -59,7 +60,7 @@ describe("EntryDetail — Mark resolved (spec 047 W7 follow-up #2)", () => {
 
   it("calls onMarkResolved when the button is clicked (explicit flags)", () => {
     const onMarkResolved = vi.fn();
-    const { getByText } = render(
+    const { getByText } = renderIntl(
       <EntryDetail
         entry={makeEntry({ confidence: undefined })}
         correction={makeCorrection({ flags: ["non-alupec"] })}
@@ -74,7 +75,7 @@ describe("EntryDetail — Mark resolved (spec 047 W7 follow-up #2)", () => {
 
   it("clears local flag chips on Mark-resolved for immediate UI feedback", () => {
     const onMarkResolved = vi.fn();
-    const { getByText, container } = render(
+    const { getByText, container } = renderIntl(
       <EntryDetail
         entry={makeEntry({ confidence: undefined })}
         correction={makeCorrection({
@@ -100,7 +101,7 @@ describe("EntryDetail — Mark resolved (spec 047 W7 follow-up #2)", () => {
   });
 
   it("does not throw when onMarkResolved is omitted", () => {
-    const { getByText } = render(
+    const { getByText } = renderIntl(
       <EntryDetail
         entry={makeEntry()}
         correction={undefined}
@@ -134,7 +135,7 @@ function glossEntry(
 describe("EntryDetail — glossary inlay (spec 049 T-08)", () => {
   it("renders NO inlay when effectiveEnglish is empty (no gloss + no correction)", () => {
     const index = buildCrossRefIndex([], [], []);
-    const { queryByText } = render(
+    const { queryByText } = renderIntl(
       <EntryDetail
         entry={makeEntry({
           definitions: [
@@ -152,7 +153,7 @@ describe("EntryDetail — glossary inlay (spec 049 T-08)", () => {
 
   it("renders the empty-state inlay when effectiveEnglish present but no match", () => {
     const index = buildCrossRefIndex([], [], []);
-    const { getByText } = render(
+    const { getByText } = renderIntl(
       <EntryDetail
         entry={makeEntry()}
         correction={undefined}
@@ -172,7 +173,7 @@ describe("EntryDetail — glossary inlay (spec 049 T-08)", () => {
       glossEntry("g1", "to swallow", ["nguli", "krenu"], "must"),
     ];
     const index = buildCrossRefIndex(glossary, [], []);
-    const { getByText, getByLabelText } = render(
+    const { getByText, getByLabelText } = renderIntl(
       <EntryDetail
         entry={makeEntry()}
         correction={undefined}
@@ -193,7 +194,7 @@ describe("EntryDetail — glossary inlay (spec 049 T-08)", () => {
   it("renders 'Open in glossary' link with href=/glossary?selectedId=<id>", () => {
     const glossary = [glossEntry("g1", "to swallow", ["nguli"], "should")];
     const index = buildCrossRefIndex(glossary, [], []);
-    const { container } = render(
+    const { container } = renderIntl(
       <EntryDetail
         entry={makeEntry()}
         correction={undefined}
@@ -211,7 +212,7 @@ describe("EntryDetail — glossary inlay (spec 049 T-08)", () => {
       glossEntry("g1", "edible insect", ["bitxu di kumeda"], "should"),
     ];
     const index = buildCrossRefIndex(glossary, [], []);
-    const { getByText, queryByText } = render(
+    const { getByText, queryByText } = renderIntl(
       <EntryDetail
         entry={makeEntry({
           definitions: [
@@ -240,7 +241,7 @@ describe("EntryDetail — glossary inlay (spec 049 T-08)", () => {
   });
 
   it("does NOT render the inlay when crossRefIndex prop is undefined (workbench still loading)", () => {
-    const { queryByText } = render(
+    const { queryByText } = renderIntl(
       <EntryDetail
         entry={makeEntry()}
         correction={undefined}

@@ -18,6 +18,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { PanelCloseButton, PanelHeader } from "@/components/ui/PanelHeader";
@@ -126,6 +127,8 @@ export function ProposalRail({
   isSplitOpen,
   onToggleSplit,
 }: ProposalRailProps): React.ReactElement | null {
+  const t = useTranslations("proofread");
+  const tPanels = useTranslations("panels");
   const [showRejectConfirm, setShowRejectConfirm] = useState(false);
   // NFR-002 / W6 T-38: transient SR-only announcement for the most recent
   // accept/ignore action. Falls back to the remaining-count line so the
@@ -149,12 +152,12 @@ export function ProposalRail({
 
   function handleAccept(id: string): void {
     onAccept?.(id);
-    announce("Proposal accepted");
+    announce(t("rail.accepted"));
   }
 
   function handleIgnore(id: string): void {
     onIgnore?.(id);
-    announce("Proposal ignored");
+    announce(t("rail.ignored"));
   }
 
   if (isMobile) return null;
@@ -163,8 +166,8 @@ export function ProposalRail({
   const liveMessage =
     lastAction ??
     (visibleCount === 0
-      ? "All proposals resolved."
-      : `${visibleCount} proposal${visibleCount === 1 ? "" : "s"} remaining.`);
+      ? t("rail.allResolved")
+      : t("rail.remaining", { count: visibleCount }));
 
   return (
     <aside
@@ -185,7 +188,7 @@ export function ProposalRail({
       }
       style={docked ? undefined : { maxHeight: "calc(100vh - 96px)" }}
       role="complementary"
-      aria-label="Proofread proposals"
+      aria-label={t("rail.ariaLabel")}
       data-proofread-rail
       data-proofread-rail-docked={docked || undefined}
     >
@@ -212,17 +215,14 @@ export function ProposalRail({
        * "Accept all" / "Reject all" to two lines.
        */}
       <PanelHeader
-        title="Proofread"
+        title={tPanels("proofread")}
         count={visibleCount}
-        countLabel={`${visibleCount} proposal${visibleCount === 1 ? "" : "s"}`}
+        countLabel={t("proposalCount", { count: visibleCount })}
       >
         {canSplit && onToggleSplit && (
           <PanelSplitButton isActive={!!isSplitOpen} onClick={onToggleSplit} />
         )}
-        <PanelCloseButton
-          onClick={onClose}
-          label="Close proofread rail (Esc)"
-        />
+        <PanelCloseButton onClick={onClose} label={t("rail.close")} />
       </PanelHeader>
 
       {visibleCount > 0 && (
@@ -232,14 +232,14 @@ export function ProposalRail({
             className="flex-1 rounded-md bg-background-tertiary px-2.5 py-1.5 text-[12px] font-semibold text-foreground-muted hover:bg-background-tertiary/80 hover:text-foreground"
             onClick={onAcceptAll}
           >
-            Accept all
+            {t("acceptAll")}
           </button>
           <button
             type="button"
             className="flex-1 rounded-md bg-transparent px-2.5 py-1.5 text-[12px] font-semibold text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
             onClick={() => setShowRejectConfirm(true)}
           >
-            Reject all
+            {t("rejectAll")}
           </button>
         </div>
       )}
@@ -252,7 +252,7 @@ export function ProposalRail({
             className="px-4 py-8 text-center text-[13px] text-foreground-muted italic"
             role="status"
           >
-            All set — your Kriolu looks clean.
+            {t("allSet")}
           </div>
         ) : (
           proposals.map((proposal) => (
@@ -290,27 +290,27 @@ export function ProposalRail({
           <kbd className="rounded bg-background-tertiary px-1.5 py-0.5 font-mono text-[10px] text-foreground-muted normal-case not-italic">
             k
           </kbd>
-          move ·{" "}
+          {t("rail.kbdMove")} ·{" "}
           <kbd className="rounded bg-background-tertiary px-1.5 py-0.5 font-mono text-[10px] text-foreground-muted normal-case not-italic">
             y
           </kbd>{" "}
-          accept ·{" "}
+          {t("rail.kbdAccept")} ·{" "}
           <kbd className="rounded bg-background-tertiary px-1.5 py-0.5 font-mono text-[10px] text-foreground-muted normal-case not-italic">
             n
           </kbd>{" "}
-          ignore ·{" "}
+          {t("rail.kbdIgnore")} ·{" "}
           <kbd className="rounded bg-background-tertiary px-1.5 py-0.5 font-mono text-[10px] text-foreground-muted normal-case not-italic">
             Esc
           </kbd>{" "}
-          close
+          {t("rail.kbdClose")}
         </span>
       </footer>
 
       {showRejectConfirm && (
         <ConfirmDialog
-          title="Reject all proposals?"
-          message="All open proposals will be discarded. You can re-run Proofread from the toolbar to bring them back."
-          confirmLabel="Reject all"
+          title={t("rejectConfirm.title")}
+          message={t("rejectConfirm.message")}
+          confirmLabel={t("rejectAll")}
           variant="destructive"
           onConfirm={() => {
             setShowRejectConfirm(false);

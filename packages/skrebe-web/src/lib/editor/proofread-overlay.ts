@@ -119,7 +119,28 @@ export interface SpanRect {
   right: number;
 }
 
+/**
+ * Copy the overlay writes imperatively into CodeMirror DOM (spec 070 FR-003).
+ *
+ * Resolved from the catalog by the page and carried on the bridge, so it is
+ * reconfigured whenever the page dispatches a new bridge (a locale switch
+ * does) rather than baked in when the extension is constructed. Read once per
+ * decoration build — never per keystroke.
+ */
+export interface ProofreadOverlayLabels {
+  /** `aria-label` of a hunk's ✓ mini-button. */
+  acceptChange: string;
+  /** `aria-label` of a hunk's ✕ mini-button. */
+  rejectChange: string;
+  /** `aria-label` of the ✦ gutter button. */
+  quickPolish: string;
+  /** Transient gutter pill after a paragraph comes back clean. */
+  looksGood: string;
+}
+
 export interface ProofreadOverlayBridge {
+  /** Catalog copy for the overlay's DOM — see {@link ProofreadOverlayLabels}. */
+  labels: ProofreadOverlayLabels;
   /** ✦ click → page-level handler that calls `useProofread.runParagraph`. */
   onRunParagraph(paragraphId: string): void;
   /** Single-hunk accept (Two-Tab idiom second press / Enter / ✓ mini-button). */
@@ -138,7 +159,23 @@ export interface ProofreadOverlayBridge {
   onAnchorChange(rect: SpanRect | null): void;
 }
 
+/**
+ * Only ever rendered before the page has dispatched its bridge, which it does
+ * on mount — before any paragraph anchor or proposal exists to decorate.
+ *
+ * The catalog key paths, as `suggestionBridge.labels` does: what next-intl
+ * itself renders for a missing message, so an unwired overlay is visibly
+ * wrong rather than silently English on a Kriolu page.
+ */
+const UNWIRED_LABELS: ProofreadOverlayLabels = {
+  acceptChange: "proofread.overlay.acceptChange",
+  rejectChange: "proofread.overlay.rejectChange",
+  quickPolish: "proofread.overlay.quickPolish",
+  looksGood: "proofread.overlay.looksGood",
+};
+
 const noopBridge: ProofreadOverlayBridge = {
+  labels: UNWIRED_LABELS,
   onRunParagraph: () => undefined,
   onAcceptHunk: () => undefined,
   onRejectHunk: () => undefined,
@@ -335,7 +372,10 @@ class InsWidget extends WidgetType {
  * delegate observe both the accept and reject buttons).
  */
 class HunkActionsWidget extends WidgetType {
-  constructor(readonly hunkIndex: number) {
+  constructor(
+    readonly hunkIndex: number,
+    readonly labels: ProofreadOverlayLabels
+  ) {
     super();
   }
   toDOM() {
@@ -354,7 +394,7 @@ class HunkActionsWidget extends WidgetType {
     accept.type = "button";
     accept.className = "cm-proofread-hunk-accept";
     accept.dataset.hunkIndex = String(this.hunkIndex);
-    accept.setAttribute("aria-label", "Accept this change");
+    accept.setAttribute("aria-label", this.labels.acceptChange);
     accept.tabIndex = -1;
     accept.textContent = "✓";
 
@@ -362,7 +402,7 @@ class HunkActionsWidget extends WidgetType {
     reject.type = "button";
     reject.className = "cm-proofread-hunk-reject";
     reject.dataset.hunkIndex = String(this.hunkIndex);
-    reject.setAttribute("aria-label", "Reject this change");
+    reject.setAttribute("aria-label", this.labels.rejectChange);
     reject.tabIndex = -1;
     reject.textContent = "✕";
 
@@ -371,7 +411,7 @@ class HunkActionsWidget extends WidgetType {
     return wrapper;
   }
   eq(other: HunkActionsWidget) {
-    return other.hunkIndex === this.hunkIndex;
+    return other.hunkIndex === this.hunkIndex && other.labels === this.labels;
   }
   ignoreEvent() {
     // Let click events bubble out to `hunkActionsClickPlugin`.
@@ -381,7 +421,8 @@ class HunkActionsWidget extends WidgetType {
 
 function buildDecorationSet(
   proposal: ActiveProposal | null,
-  docLength: number
+  docLength: number,
+  labels: ProofreadOverlayLabels
 ): DecorationSet {
   if (!proposal) return Decoration.none;
   const { startOffset, before, hunks, focusedHunkIndex } = proposal;
@@ -402,7 +443,7 @@ function buildDecorationSet(
       delFrom,
       delFrom,
       Decoration.widget({
-        widget: new HunkActionsWidget(index),
+        widget: new HunkActionsWidget(index, labels),
         side: -1,
       })
     );
@@ -445,8 +486,12 @@ const decorationsField = StateField.define<DecorationSet>({
         e.is(focusHunkEffect) ||
         e.is(removeHunkEffect)
     );
-    if (proposalEffectFired || tx.docChanged) {
-      return buildDecorationSet(proposal, tx.state.doc.length);
+    // A new bridge carrying different labels (locale switch) must reach the
+    // ✓ / ✕ buttons already on screen, not just the next proposal's.
+    const labels = tx.state.field(bridgeField).labels;
+    const labelsChanged = labels !== tx.startState.field(bridgeField).labels;
+    if (proposalEffectFired || tx.docChanged || labelsChanged) {
+      return buildDecorationSet(proposal, tx.state.doc.length, labels);
     }
     return deco.map(tx.changes);
   },
@@ -811,34 +856,44 @@ const popoverAnchorPub = ViewPlugin.fromClass(
 // ---------- gutter ----------
 
 class SparkMarker extends GutterMarker {
-  constructor(readonly paragraphId: string) {
+  constructor(
+    readonly paragraphId: string,
+    readonly labels: ProofreadOverlayLabels
+  ) {
     super();
   }
   eq(other: SparkMarker) {
-    return other.paragraphId === this.paragraphId;
+    return (
+      other.paragraphId === this.paragraphId && other.labels === this.labels
+    );
   }
   toDOM() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "cm-proofread-spark";
     btn.dataset.paragraphId = this.paragraphId;
-    btn.setAttribute("aria-label", "Quick-Polish paragraph (Proofread)");
+    btn.setAttribute("aria-label", this.labels.quickPolish);
     btn.textContent = "✦"; // ✦
     return btn;
   }
 }
 
 class LooksGoodMarker extends GutterMarker {
-  constructor(readonly paragraphId: string) {
+  constructor(
+    readonly paragraphId: string,
+    readonly labels: ProofreadOverlayLabels
+  ) {
     super();
   }
   eq(other: LooksGoodMarker) {
-    return other.paragraphId === this.paragraphId;
+    return (
+      other.paragraphId === this.paragraphId && other.labels === this.labels
+    );
   }
   toDOM() {
     const pill = document.createElement("span");
     pill.className = "cm-proofread-looksgood";
-    pill.textContent = "Looks good.";
+    pill.textContent = this.labels.looksGood;
     return pill;
   }
 }
@@ -846,7 +901,8 @@ class LooksGoodMarker extends GutterMarker {
 function buildGutterMarkers(
   anchors: ParagraphAnchor[],
   pill: LooksGoodPill | null,
-  doc: { line: (n: number) => { from: number }; lines: number }
+  doc: { line: (n: number) => { from: number }; lines: number },
+  labels: ProofreadOverlayLabels
 ): RangeSet<GutterMarker> {
   if (anchors.length === 0) return RangeSet.empty;
   // Build sorted (pos, marker) pairs first so we can feed RangeSetBuilder
@@ -857,8 +913,8 @@ function buildGutterMarkers(
     const pos = doc.line(anchor.line).from;
     const marker =
       pill && pill.paragraphId === anchor.paragraphId
-        ? new LooksGoodMarker(anchor.paragraphId)
-        : new SparkMarker(anchor.paragraphId);
+        ? new LooksGoodMarker(anchor.paragraphId, labels)
+        : new SparkMarker(anchor.paragraphId, labels);
     entries.push({ pos, marker });
   }
   entries.sort((a, b) => a.pos - b.pos);
@@ -875,7 +931,8 @@ const sparkGutter = gutter({
     return buildGutterMarkers(
       view.state.field(paragraphAnchorsField),
       view.state.field(looksGoodField),
-      view.state.doc
+      view.state.doc,
+      view.state.field(bridgeField).labels
     );
   },
   domEventHandlers: {

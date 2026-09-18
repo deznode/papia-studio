@@ -1,12 +1,13 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, fireEvent } from "@testing-library/react";
+import { cleanup, screen, fireEvent } from "@testing-library/react";
 
 import { ProofreadPopover } from "../ProofreadPopover";
 import {
   buildHunks,
   type ActiveProposal,
 } from "@/lib/editor/proofread-overlay";
+import { renderIntl } from "@/test/intl";
 
 afterEach(cleanup);
 
@@ -34,7 +35,7 @@ function makeProposal(input: {
 
 describe("ProofreadPopover", () => {
   it("renders nothing when proposal is null", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <ProofreadPopover
         proposal={null}
         anchorRect={{ top: 0, left: 0 }}
@@ -46,7 +47,7 @@ describe("ProofreadPopover", () => {
   });
 
   it("renders nothing when anchorRect is null", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <ProofreadPopover
         proposal={makeProposal({})}
         anchorRect={null}
@@ -58,7 +59,7 @@ describe("ProofreadPopover", () => {
   });
 
   it("renders chips, change count, rationale, and actions", () => {
-    render(
+    renderIntl(
       <ProofreadPopover
         proposal={makeProposal({
           ruleChips: ["Calque", "Glossary", "Style"],
@@ -82,7 +83,7 @@ describe("ProofreadPopover", () => {
 
   it("pluralizes the change count and truncates rationale > 200 chars", () => {
     const long = "x".repeat(250);
-    render(
+    renderIntl(
       <ProofreadPopover
         proposal={makeProposal({
           before: "foo aaa bar bbb baz",
@@ -104,7 +105,7 @@ describe("ProofreadPopover", () => {
   });
 
   it("clips chips to a max of 3 even when more are supplied", () => {
-    render(
+    renderIntl(
       <ProofreadPopover
         proposal={makeProposal({ ruleChips: ["A", "B", "C", "D", "E"] })}
         anchorRect={{ top: 0, left: 0 }}
@@ -122,7 +123,7 @@ describe("ProofreadPopover", () => {
   it("fires onAcceptAll and onReject when the buttons are clicked", () => {
     const onAcceptAll = vi.fn();
     const onReject = vi.fn();
-    render(
+    renderIntl(
       <ProofreadPopover
         proposal={makeProposal({})}
         anchorRect={{ top: 0, left: 0 }}
@@ -137,7 +138,7 @@ describe("ProofreadPopover", () => {
   });
 
   it("disables the Accept all button when there are zero hunks ('All set' state)", () => {
-    render(
+    renderIntl(
       <ProofreadPopover
         proposal={makeProposal({ before: "same", after: "same" })}
         anchorRect={{ top: 0, left: 0 }}
@@ -156,7 +157,7 @@ describe("ProofreadPopover", () => {
     it("clamps `left` to the viewport when viewportWidth is provided", () => {
       // viewportWidth=375 (mobile); requested left=320; max-width=520; gap=8.
       // Expected clamp: max(8, min(320, 375 - 520 - 8)) = max(8, -153) = 8.
-      render(
+      renderIntl(
         <ProofreadPopover
           proposal={makeProposal({})}
           anchorRect={{ top: 200, left: 320, viewportWidth: 375 }}
@@ -169,7 +170,7 @@ describe("ProofreadPopover", () => {
     });
 
     it("honours the caller's `left` verbatim when viewportWidth is omitted", () => {
-      render(
+      renderIntl(
         <ProofreadPopover
           proposal={makeProposal({})}
           anchorRect={{ top: 200, left: 200 }}
@@ -182,7 +183,7 @@ describe("ProofreadPopover", () => {
     });
 
     it("flips above when placement='above' (line is in bottom 30% of viewport)", () => {
-      render(
+      renderIntl(
         <ProofreadPopover
           proposal={makeProposal({})}
           anchorRect={{ top: 700, left: 50, placement: "above" }}
@@ -199,7 +200,7 @@ describe("ProofreadPopover", () => {
     });
 
     it("defaults to below-placement when no placement is supplied", () => {
-      render(
+      renderIntl(
         <ProofreadPopover
           proposal={makeProposal({})}
           anchorRect={{ top: 100, left: 50 }}
@@ -214,7 +215,7 @@ describe("ProofreadPopover", () => {
     });
 
     it("Accept all / Reject CTAs carry min-h-[44px] for mobile tap targets", () => {
-      render(
+      renderIntl(
         <ProofreadPopover
           proposal={makeProposal({})}
           anchorRect={{ top: 0, left: 0 }}

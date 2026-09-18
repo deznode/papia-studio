@@ -69,6 +69,13 @@ export const APP_NAMESPACES = [
   "glossaryPanel", // GlossaryPanel
   "glossaryPolicy", // GlossaryPanel policy chips (Wave 2b composers reuse it)
   "wordListPanel", // WordListPanel
+  // Wave 2b — proofread surface and composers.
+  "proofread", // proofread/*, proofread/mobile/*, editor page (overlay + chips)
+  "wordEntry", // Dictionary/WordEntryModal
+  "glossaryEntry", // Dictionary/GlossaryEntryModal
+  "ui", // ui/ primitives: ModalHeader, ChipInput, ConfirmDialog, InlineDiff
+  "alternatives", // AlternativesPopover
+  "dictionaryLabels", // POS / dialect / flag labels (useDictionaryLabels)
 ] as const satisfies readonly Namespace[];
 
 /**

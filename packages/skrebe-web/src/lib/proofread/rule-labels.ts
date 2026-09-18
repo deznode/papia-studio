@@ -3,7 +3,9 @@
  *
  * Centralises the mapping from raw `categories[] + ruleIds[]` (wire shape from
  * `@papia/llm-core` `proofreadProposalSchema`) into the human-facing chip
- * labels rendered by `ProposalCard` and `ProofreadPopover`.
+ * labels rendered by `ProposalCard` and `ProofreadPopover`. The labels
+ * themselves are catalog copy (`proofread.chips.*`, spec 070 FR-003); this
+ * module decides which chip a rule produces and nothing about its wording.
  *
  * Two failure modes we explicitly guard against:
  *
@@ -26,38 +28,90 @@
 import type { ProofreadCategory, ProofreadProposal } from "@/lib/prompts";
 
 /**
- * Visible chip label for each ALUPEC / glossary / style rule ID. Keep this
- * curated rather than auto-derived — the user-facing wording is the value.
+ * A chip's catalog key under `proofread.chips` (spec 070 FR-003).
+ *
+ * The module owns *which* chip a rule ID produces, never its wording — the
+ * wording lives in `messages/{locale}.json` and is resolved by the caller's
+ * {@link ChipLabeler}. A module-scope record of display strings would freeze
+ * whichever locale evaluated it first.
  */
-export const RULE_ID_TO_LABEL: Record<string, string> = {
+export type ChipKey =
+  | "calque"
+  | "accent"
+  | "digraph"
+  | "functionWord"
+  | "glossary"
+  | "translation"
+  | ProofreadCategory;
+
+/**
+ * What a chip resolves from. `letter` / `hardLetter` carry the character as a
+ * placeholder rather than baking it into the key; `raw` is the uncurated
+ * fallback — derived from the rule ID itself, so it is an identifier, not
+ * copy, and is rendered as-is in every locale.
+ */
+export type ChipRef =
+  | { key: ChipKey }
+  | { key: "letter" | "hardLetter"; letter: string }
+  | { raw: string };
+
+/** Resolves a {@link ChipRef} to display text — `useChipLabeler` in React. */
+export type ChipLabeler = (chip: ChipRef) => string;
+
+/** A translator scoped to `proofread.chips` — next-intl's `t` fits. */
+export type ChipTranslator = (
+  key: string,
+  values?: Record<string, string>
+) => string;
+
+/** Build a {@link ChipLabeler} over a `proofread.chips` translator. */
+export function makeChipLabeler(t: ChipTranslator): ChipLabeler {
+  return (chip) => {
+    if ("raw" in chip) return chip.raw;
+    if ("letter" in chip) return t(chip.key, { letter: chip.letter });
+    return t(chip.key);
+  };
+}
+
+/**
+ * Chip for each ALUPEC / glossary / style rule ID. Keep this curated rather
+ * than auto-derived — the user-facing wording is the value.
+ */
+export const RULE_ID_TO_CHIP: Record<string, ChipRef> = {
   // ALUPEC orthography
-  ALUPEC_CALQUE_MAS: "Calque",
-  ALUPEC_FORBIDDEN_ACCENT_ACUTE: "Accent",
-  ALUPEC_FORBIDDEN_ACCENT_GRAVE: "Accent",
-  ALUPEC_FORBIDDEN_ACCENT_CIRCUMFLEX: "Accent",
-  ALUPEC_FORBIDDEN_CHAR_C: "Letter c",
-  ALUPEC_FORBIDDEN_CHAR_Q: "Letter q",
-  ALUPEC_FORBIDDEN_CHAR_NTILDE: "Letter ñ",
-  ALUPEC_C_HARD: "Hard c",
-  ALUPEC_TX_DIGRAPH: "Digraph",
-  ALUPEC_DJ_DIGRAPH: "Digraph",
-  ALUPEC_LH_DIGRAPH: "Digraph",
-  ALUPEC_NH_DIGRAPH: "Digraph",
-  ALUPEC_FUNCTION_WORD_PA: "Function word",
-  ALUPEC_FUNCTION_WORD_KU: "Function word",
+  ALUPEC_CALQUE_MAS: { key: "calque" },
+  ALUPEC_FORBIDDEN_ACCENT_ACUTE: { key: "accent" },
+  ALUPEC_FORBIDDEN_ACCENT_GRAVE: { key: "accent" },
+  ALUPEC_FORBIDDEN_ACCENT_CIRCUMFLEX: { key: "accent" },
+  ALUPEC_FORBIDDEN_CHAR_C: { key: "letter", letter: "c" },
+  ALUPEC_FORBIDDEN_CHAR_Q: { key: "letter", letter: "q" },
+  ALUPEC_FORBIDDEN_CHAR_NTILDE: { key: "letter", letter: "ñ" },
+  ALUPEC_C_HARD: { key: "hardLetter", letter: "c" },
+  ALUPEC_TX_DIGRAPH: { key: "digraph" },
+  ALUPEC_DJ_DIGRAPH: { key: "digraph" },
+  ALUPEC_LH_DIGRAPH: { key: "digraph" },
+  ALUPEC_NH_DIGRAPH: { key: "digraph" },
+  ALUPEC_FUNCTION_WORD_PA: { key: "functionWord" },
+  ALUPEC_FUNCTION_WORD_KU: { key: "functionWord" },
 
-  // Glossary
-  GLOSSARY_MUST_HOUSE: "Glossary",
-  GLOSSARY_AVOID_PRA: "Glossary",
+  // Glossary — the same key as the `glossary` category, so a glossary rule
+  // and the glossary category collapse into one chip in every locale.
+  GLOSSARY_MUST_HOUSE: { key: "glossary" },
+  GLOSSARY_AVOID_PRA: { key: "glossary" },
 };
 
-/** Title-case label for each `ProofreadCategory` enum value. */
-export const CATEGORY_TO_LABEL: Record<ProofreadCategory, string> = {
-  orthography: "Orthography",
-  glossary: "Glossary",
-  style: "Style",
-  register: "Register",
-};
+/**
+ * Categories with a curated chip. `translation` is not a `ProofreadCategory`:
+ * it arrives from bilingual AI Draft proposals, whose text-core
+ * `ProposalCategory` is a superset of the proofread enum (spec 058).
+ */
+const CATEGORIES: ReadonlySet<string> = new Set<ChipKey>([
+  "orthography",
+  "glossary",
+  "style",
+  "register",
+  "translation",
+]);
 
 const CHIP_CAP = 3;
 
@@ -72,12 +126,13 @@ export function isValidRuleId(raw: string): boolean {
 }
 
 /**
- * Map a single rule ID to its chip label, falling back to a title-case of the
+ * Map a single rule ID to its chip, falling back to a title-case of the
  * stripped leaf segment for IDs we haven't curated yet (e.g.,
  * `ALUPEC_NEW_RULE` → `New rule`, `alupec.tx-digraph` → `Tx digraph`).
  */
-export function ruleIdToLabel(raw: string): string {
-  if (RULE_ID_TO_LABEL[raw]) return RULE_ID_TO_LABEL[raw];
+export function ruleIdToChip(raw: string): ChipRef {
+  const curated = RULE_ID_TO_CHIP[raw];
+  if (curated) return curated;
 
   const leafSegment = raw
     .replace(/^(ALUPEC|GLOSSARY|STYLE|REGISTER)[_.]/i, "")
@@ -86,8 +141,16 @@ export function ruleIdToLabel(raw: string): string {
     .toLowerCase()
     .trim();
 
-  if (!leafSegment) return raw;
-  return leafSegment.charAt(0).toUpperCase() + leafSegment.slice(1);
+  if (!leafSegment) return { raw };
+  return { raw: leafSegment.charAt(0).toUpperCase() + leafSegment.slice(1) };
+}
+
+function categoryToChip(category: string): ChipRef {
+  if (CATEGORIES.has(category)) return { key: category as ChipKey };
+  // Defense in depth: a category not yet typed in `ProofreadCategory`.
+  return {
+    raw: category.charAt(0).toUpperCase() + category.slice(1).toLowerCase(),
+  };
 }
 
 /**
@@ -95,32 +158,31 @@ export function ruleIdToLabel(raw: string): string {
  *
  * Order: rule-ID-derived labels first (most specific), then category labels
  * (broader buckets) — matches the design handoff's visual hierarchy. Dedups
- * case-insensitively and clamps to {@link CHIP_CAP} chips for layout safety.
+ * case-insensitively on the **resolved** label and clamps to
+ * {@link CHIP_CAP} chips for layout safety.
  */
 export function chipsFromProposal(
-  proposal: Pick<ProofreadProposal, "categories" | "ruleIds">
+  proposal: Pick<ProofreadProposal, "categories" | "ruleIds">,
+  label: ChipLabeler
 ): string[] {
   const seen = new Set<string>();
   const ordered: string[] = [];
 
-  const push = (label: string): void => {
-    const key = label.toLowerCase();
+  const push = (text: string): void => {
+    const key = text.toLowerCase();
     if (seen.has(key)) return;
     seen.add(key);
-    ordered.push(label);
+    ordered.push(text);
   };
 
   for (const ruleId of proposal.ruleIds) {
     if (!isValidRuleId(ruleId)) continue;
-    push(ruleIdToLabel(ruleId));
+    push(label(ruleIdToChip(ruleId)));
     if (ordered.length === CHIP_CAP) return ordered;
   }
 
   for (const category of proposal.categories) {
-    const label =
-      CATEGORY_TO_LABEL[category as ProofreadCategory] ??
-      category.charAt(0).toUpperCase() + category.slice(1).toLowerCase();
-    push(label);
+    push(label(categoryToChip(category)));
     if (ordered.length === CHIP_CAP) return ordered;
   }
 

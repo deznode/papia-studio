@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Lightbulb } from "lucide-react";
 import type { CSSProperties } from "react";
@@ -19,8 +20,16 @@ export interface AlternativesPopoverProps {
 const PF = "var(--primary-foreground)";
 
 /** Right-aligned pill text: dialect rows show the bucket name, not "dialect". */
-function pillText(alt: WordAlternative): string {
-  return alt.kind === "dialect" ? (alt.dialect ?? "dialect") : alt.kind;
+/**
+ * The pill names what kind of alternative a row is. `kind` and `dialect` are
+ * identifiers from the knowledge graph, so each is looked up rather than
+ * printed — a raw `synonym` or `common` would be English on a `/kea` page.
+ */
+function pillText(alt: WordAlternative, t: (key: string) => string): string {
+  if (alt.kind === "dialect" && alt.dialect) {
+    return t(`dialects.${alt.dialect}`);
+  }
+  return t(`kinds.${alt.kind}`);
 }
 
 const BASE_PILL: CSSProperties = {
@@ -66,6 +75,7 @@ export function AlternativesPopover({
   onInsert,
   onClose,
 }: AlternativesPopoverProps) {
+  const t = useTranslations("alternatives");
   const [selected, setSelected] = useState(0);
   // Reset the highlight when the queried word changes. Render-time reset (store
   // the previous prop) is React's recommended alternative to a setState effect.
@@ -106,7 +116,7 @@ export function AlternativesPopover({
     }
   };
 
-  const footHint = empty ? "esc  close" : "↑↓ move · ↵ insert · esc close";
+  const footHint = empty ? t("footHintEmpty") : t("footHint");
   const selectedAlt = alternatives[selected];
   const preview =
     wasCapitalized && !empty && selectedAlt
@@ -120,7 +130,7 @@ export function AlternativesPopover({
     <div
       ref={ref}
       role="listbox"
-      aria-label={`Alternatives for ${word}`}
+      aria-label={t("ariaLabel", { word })}
       tabIndex={0}
       onKeyDown={onKeyDown}
       className="fixed z-50 rounded-lg font-sans outline-none"
@@ -157,7 +167,7 @@ export function AlternativesPopover({
             color: "var(--foreground-faint)",
           }}
         >
-          Alternatives
+          {t("title")}
         </span>
         <span
           className="font-mono"
@@ -185,7 +195,7 @@ export function AlternativesPopover({
               color: "var(--foreground-muted)",
             }}
           >
-            No alternatives
+            {t("emptyTitle")}
           </div>
           <div
             style={{
@@ -195,7 +205,7 @@ export function AlternativesPopover({
               color: "var(--foreground-faint)",
             }}
           >
-            No synonyms or dialect variants for this word.
+            {t("emptyBody")}
           </div>
         </div>
       ) : (
@@ -231,7 +241,7 @@ export function AlternativesPopover({
                 >
                   {wasCapitalized ? capitalizeLead(alt.word) : alt.word}
                 </span>
-                <span style={pillStyle(alt, isSel)}>{pillText(alt)}</span>
+                <span style={pillStyle(alt, isSel)}>{pillText(alt, t)}</span>
               </div>
             );
           })}
@@ -262,7 +272,7 @@ export function AlternativesPopover({
               color: "var(--foreground-faint)",
             }}
           >
-            keeps{" "}
+            {t("keeps")}{" "}
             <span
               className="font-mono"
               style={{ color: "var(--foreground-muted)" }}

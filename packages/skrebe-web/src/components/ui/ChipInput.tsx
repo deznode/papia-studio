@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   useCallback,
   useState,
@@ -31,12 +32,13 @@ interface ChipInputProps {
 export function ChipInput({
   value,
   onChange,
-  placeholder = "Add…",
-  draftPlaceholder = "Add another…",
+  placeholder,
+  draftPlaceholder,
   inputId,
   ariaRequired,
   autoFocus,
 }: ChipInputProps) {
+  const tUi = useTranslations("ui");
   const [draft, setDraft] = useState("");
 
   const commitChip = useCallback(() => {
@@ -83,7 +85,7 @@ export function ChipInput({
           <button
             type="button"
             onClick={() => removeChip(chip)}
-            aria-label={`Remove ${chip}`}
+            aria-label={tUi("removeItem", { item: chip })}
             className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-[2px] opacity-70 hover:opacity-100"
           >
             <svg
@@ -109,7 +111,11 @@ export function ChipInput({
         onChange={(e) => setDraft(e.target.value)}
         onKeyDown={handleKeyDown}
         onBlur={commitChip}
-        placeholder={value.length === 0 ? placeholder : draftPlaceholder}
+        placeholder={
+          value.length === 0
+            ? (placeholder ?? tUi("addPlaceholder"))
+            : (draftPlaceholder ?? tUi("addAnotherPlaceholder"))
+        }
         aria-required={ariaRequired}
         autoFocus={autoFocus}
         className="order-last min-w-[80px] flex-1 border-0 bg-transparent font-mono text-[13px] text-foreground outline-none md:order-none"

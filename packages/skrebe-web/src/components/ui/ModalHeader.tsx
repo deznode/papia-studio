@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 
 interface ModalHeaderProps {
   eyebrow: string;
@@ -27,6 +28,7 @@ export function ModalHeader({
   onClose,
   titleId,
 }: ModalHeaderProps) {
+  const tUi = useTranslations("ui");
   return (
     <header className="flex shrink-0 items-start justify-between gap-3 border-b border-border px-[22px] py-[18px]">
       <div className="flex items-center gap-2.5">
@@ -53,7 +55,7 @@ export function ModalHeader({
       <button
         type="button"
         onClick={onClose}
-        aria-label="Close"
+        aria-label={tUi("close")}
         className="grid h-11 w-11 place-items-center rounded-md border border-border text-foreground-muted hover:text-foreground md:h-7 md:w-7"
       >
         <svg className="h-3 w-3" viewBox="0 0 12 12" fill="none" aria-hidden>

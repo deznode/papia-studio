@@ -49,6 +49,28 @@ const EXTRACTED: ReadonlyArray<[file: string, literal: string]> = [
   ["src/lib/suggestion-source.ts", '"Memory"'],
   ["src/components/IssueRow.tsx", "SOURCE_LABELS"],
   ["src/components/AnnotationTooltip.tsx", "SOURCE_LABELS"],
+  // Wave 2b. CodeMirror extensions and the editor page — DOM built outside
+  // React, or a component too heavy to render here.
+  ["src/lib/editor/proofread-overlay.ts", '"aria-label", "Accept this change"'],
+  ["src/lib/editor/proofread-overlay.ts", 'acceptChange: "Accept'],
+  ["src/lib/editor/proofread-overlay.ts", 'textContent = "Looks good."'],
+  [
+    "src/lib/editor/glossary-decorations.ts",
+    'textContent = "Missing in target"',
+  ],
+  ["src/lib/editor/glossary-decorations.ts", "entry.policy.toUpperCase()"],
+  ["src/lib/editor/glossary-completion.ts", 'name: "Glossary"'],
+  ["src/lib/editor/tm-gutter.ts", '"(partial)"'],
+  ["src/components/EditorView.tsx", "AI draft matches the current"],
+  ["src/lib/proofread/rule-labels.ts", '"Orthography"'],
+  // Every copy-bearing default a shared primitive used to carry.
+  ["src/components/ui/ConfirmDialog.tsx", '"Confirm"'],
+  ["src/components/ui/ChipInput.tsx", '"Add…"'],
+  ["src/components/ui/SegmentedPolicy.tsx", '"Policy"'],
+  // FR-002: the constants module holds identifiers only — no `label:` field
+  // survives the split, so no display string can hide in it.
+  ["src/lib/dictionary-constants.ts", "label:"],
+  ["src/components/Dictionary/GlossaryEntryModal.tsx", "href={`/glossary"],
 ];
 
 describe("literals that were reaching /kea readers are gone", () => {
@@ -88,6 +110,11 @@ const MUST_HAVE_CALLERS = [
   "tooltipApplyFix",
   "tooltipAlternatives",
   "tooltipGetAiAlternatives",
+  // Wave 2b keys added to namespaces that already existed.
+  "groupLabel",
+  "missingInTarget",
+  "gutterPartial",
+  "draftUnchanged",
 ] as const;
 
 describe("no key ships without a caller", () => {

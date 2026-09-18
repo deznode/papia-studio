@@ -1,6 +1,7 @@
 "use client";
 
 import type { DiffSegment } from "@papia/skrebe-editor";
+import { useTranslations } from "next-intl";
 
 interface InlineDiffProps {
   /** Diff segments from fast-diff */
@@ -16,6 +17,7 @@ interface InlineDiffProps {
  * and <span> for equal text.
  */
 export function InlineDiff({ segments, label }: InlineDiffProps) {
+  const tUi = useTranslations("ui");
   const hasChanges = segments.some(([type]) => type !== 0);
 
   return (
@@ -71,7 +73,7 @@ export function InlineDiff({ segments, label }: InlineDiffProps) {
         </div>
       ) : (
         <p className="px-2 py-3 text-[12px] text-foreground-faint italic">
-          No changes
+          {tUi("noChanges")}
         </p>
       )}
     </div>

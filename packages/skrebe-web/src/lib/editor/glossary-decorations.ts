@@ -10,6 +10,7 @@
  * - Avoid (red): term that should not be used
  */
 
+import { extensionLabels } from "./extension-labels";
 import { StateField, StateEffect, RangeSetBuilder } from "@codemirror/state";
 import {
   Decoration,
@@ -280,7 +281,10 @@ export const glossaryTooltip = hoverTooltip(
           // Policy badge
           const badge = document.createElement("span");
           badge.className = `cm-glossary-tooltip-policy cm-glossary-tooltip-policy-${entry.policy}`;
-          badge.textContent = entry.policy.toUpperCase();
+          badge.textContent =
+            extensionLabels.current.glossaryPolicy[
+              entry.policy
+            ].toLocaleUpperCase();
           row.appendChild(badge);
 
           // Target terms
@@ -298,7 +302,8 @@ export const glossaryTooltip = hoverTooltip(
           ) {
             const missing = document.createElement("div");
             missing.className = "cm-glossary-tooltip-missing";
-            missing.textContent = "Missing in target";
+            missing.textContent =
+              extensionLabels.current.glossaryMissingInTarget;
             dom.appendChild(missing);
           }
 

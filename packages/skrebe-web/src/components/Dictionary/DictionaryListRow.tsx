@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { LANGUAGE, type DictEntry, type GlossaryEntry } from "@papia/text-core";
-import { POS_LABELS } from "@/lib/dictionary-constants";
+import { useDictionaryLabels } from "@/hooks/useDictionaryLabels";
 import { XRefBadge } from "@/components/ui/XRefBadge";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 
@@ -69,7 +69,8 @@ export function DictionaryListRow({
   hasEffectiveEnglish = true,
 }: DictionaryListRowProps) {
   const definition = entry.definitions[0];
-  const posLabel = entry.pos ? (POS_LABELS[entry.pos] ?? entry.pos) : null;
+  const dictLabels = useDictionaryLabels();
+  const posLabel = entry.pos ? dictLabels.posAbbr(entry.pos) : null;
   const rowRef = useRef<HTMLDivElement>(null);
   const kebabRef = useRef<HTMLDivElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);

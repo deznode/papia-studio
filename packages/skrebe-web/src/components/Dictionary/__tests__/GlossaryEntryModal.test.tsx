@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, fireEvent, act } from "@testing-library/react";
+import { fireEvent, act } from "@testing-library/react";
 import type { DictEntry, GlossaryEntry } from "@papia/text-core";
 
 vi.mock("@/lib/storage/global-glossary", () => ({
@@ -11,6 +11,7 @@ vi.mock("@/lib/storage/global-glossary", () => ({
 
 import { GlossaryEntryModal } from "../GlossaryEntryModal";
 import { GlobalGlossaryService } from "@/lib/storage/global-glossary";
+import { renderIntl } from "@/test/intl";
 
 function stubDesktopMatchMedia() {
   const mql = {
@@ -68,7 +69,7 @@ afterEach(() => {
 
 describe("GlossaryEntryModal — prefill (mode='from-dictionary')", () => {
   it("prefills source from effectiveEnglish (post-correction)", () => {
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderIntl(
       <GlossaryEntryModal
         open
         onClose={vi.fn()}
@@ -87,7 +88,7 @@ describe("GlossaryEntryModal — prefill (mode='from-dictionary')", () => {
   });
 
   it("prefills targets with [effectiveHeadword] as a single chip", () => {
-    const { getByText } = render(
+    const { getByText } = renderIntl(
       <GlossaryEntryModal
         open
         onClose={vi.fn()}
@@ -103,7 +104,7 @@ describe("GlossaryEntryModal — prefill (mode='from-dictionary')", () => {
   });
 
   it("prefills policy = 'should' as the active segment", () => {
-    const { getByRole } = render(
+    const { getByRole } = renderIntl(
       <GlossaryEntryModal
         open
         onClose={vi.fn()}
@@ -120,7 +121,7 @@ describe("GlossaryEntryModal — prefill (mode='from-dictionary')", () => {
   });
 
   it("prefills context from `prefillContext` (when provided)", () => {
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderIntl(
       <GlossaryEntryModal
         open
         onClose={vi.fn()}
@@ -140,7 +141,7 @@ describe("GlossaryEntryModal — prefill (mode='from-dictionary')", () => {
   });
 
   it("prefills notes from `prefillNotes` (when provided)", () => {
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderIntl(
       <GlossaryEntryModal
         open
         onClose={vi.fn()}
@@ -162,7 +163,7 @@ describe("GlossaryEntryModal — prefill (mode='from-dictionary')", () => {
 
 describe("GlossaryEntryModal — duplicate guard", () => {
   it("shows duplicate banner when source matches case-insensitively", () => {
-    const { getByRole } = render(
+    const { getByRole } = renderIntl(
       <GlossaryEntryModal
         open
         onClose={vi.fn()}
@@ -180,7 +181,7 @@ describe("GlossaryEntryModal — duplicate guard", () => {
   });
 
   it("duplicate banner click-through href points to /glossary?selectedId=…", () => {
-    const { getByRole } = render(
+    const { getByRole } = renderIntl(
       <GlossaryEntryModal
         open
         onClose={vi.fn()}
@@ -196,8 +197,29 @@ describe("GlossaryEntryModal — duplicate guard", () => {
     expect(link.getAttribute("href")).toBe("/glossary?selectedId=g-1");
   });
 
+  // Spec 070 FR-008: under `en` the prefixed and unprefixed URLs coincide, so
+  // only a `kea` render can tell next-intl's `Link` from the bare `<a href>` it
+  // replaced — which sent a Kriolu reader to the English glossary.
+  it("duplicate banner link keeps the /kea prefix under kea", () => {
+    const { getByRole } = renderIntl(
+      <GlossaryEntryModal
+        open
+        onClose={vi.fn()}
+        mode="from-dictionary"
+        context="dictionary"
+        sourceEntry={ENTRY}
+        effectiveEnglish="house"
+        effectiveHeadword="kaza"
+        existingGlossary={EXISTING_GLOSSARY}
+      />,
+      "kea"
+    );
+    const link = getByRole("link");
+    expect(link.getAttribute("href")).toBe("/kea/glossary?selectedId=g-1");
+  });
+
   it("does NOT show duplicate banner when source is unique", () => {
-    const { queryByRole } = render(
+    const { queryByRole } = renderIntl(
       <GlossaryEntryModal
         open
         onClose={vi.fn()}
@@ -213,7 +235,7 @@ describe("GlossaryEntryModal — duplicate guard", () => {
   });
 
   it("does NOT show duplicate banner when source is empty", () => {
-    const { queryByRole } = render(
+    const { queryByRole } = renderIntl(
       <GlossaryEntryModal
         open
         onClose={vi.fn()}
@@ -235,7 +257,7 @@ describe("GlossaryEntryModal — duplicate guard", () => {
       targets: ["kaza"],
       policy: "should",
     };
-    const { queryByRole } = render(
+    const { queryByRole } = renderIntl(
       <GlossaryEntryModal
         open
         onClose={vi.fn()}
@@ -253,7 +275,7 @@ describe("GlossaryEntryModal — keyboard", () => {
   it("⌘⏎ submits via GlobalGlossaryService.create + onClose (default path)", async () => {
     const onClose = vi.fn();
     const onCreated = vi.fn();
-    const { container } = render(
+    const { container } = renderIntl(
       <GlossaryEntryModal
         open
         onClose={onClose}
@@ -286,7 +308,7 @@ describe("GlossaryEntryModal — keyboard", () => {
 
 describe("GlossaryEntryModal — validation gates", () => {
   it("submit button disabled when targets is empty", () => {
-    const { getByText, getByLabelText } = render(
+    const { getByText, getByLabelText } = renderIntl(
       <GlossaryEntryModal
         open
         onClose={vi.fn()}
@@ -308,7 +330,7 @@ describe("GlossaryEntryModal — validation gates", () => {
   });
 
   it("submit button disabled when source is empty whitespace (non-avoid policy)", () => {
-    const { getByLabelText, getByText } = render(
+    const { getByLabelText, getByText } = renderIntl(
       <GlossaryEntryModal
         open
         onClose={vi.fn()}
@@ -332,7 +354,7 @@ describe("GlossaryEntryModal — validation gates", () => {
 
 describe("GlossaryEntryModal — scope toggle (T-08, FR-003)", () => {
   it("renders ScopePillToggle when showScopeToggle is true", () => {
-    const { getByRole } = render(
+    const { getByRole } = renderIntl(
       <GlossaryEntryModal
         open
         onClose={vi.fn()}
@@ -348,7 +370,7 @@ describe("GlossaryEntryModal — scope toggle (T-08, FR-003)", () => {
   });
 
   it("does NOT render ScopePillToggle when showScopeToggle is false", () => {
-    const { queryByRole } = render(
+    const { queryByRole } = renderIntl(
       <GlossaryEntryModal
         open
         onClose={vi.fn()}
@@ -365,7 +387,7 @@ describe("GlossaryEntryModal — scope toggle (T-08, FR-003)", () => {
       (entry: GlossaryEntry, scope: "global" | "bundle") => Promise<void>
     >(async () => {});
     const onClose = vi.fn();
-    const { getByLabelText, getByText, container } = render(
+    const { getByLabelText, getByText, container } = renderIntl(
       <GlossaryEntryModal
         open
         onClose={onClose}
@@ -403,7 +425,7 @@ describe("GlossaryEntryModal — scope toggle (T-08, FR-003)", () => {
     const onSubmit = vi.fn<
       (entry: GlossaryEntry, scope: "global" | "bundle") => Promise<void>
     >(async () => {});
-    const { getByLabelText, container } = render(
+    const { getByLabelText, container } = renderIntl(
       <GlossaryEntryModal
         open
         onClose={vi.fn()}
@@ -439,7 +461,7 @@ describe("GlossaryEntryModal — avoid-policy validator (T-08)", () => {
     const onSubmit = vi.fn<
       (entry: GlossaryEntry, scope: "global" | "bundle") => Promise<void>
     >(async () => {});
-    const { getByRole, getByLabelText, container } = render(
+    const { getByRole, getByLabelText, container } = renderIntl(
       <GlossaryEntryModal
         open
         onClose={vi.fn()}
@@ -470,7 +492,7 @@ describe("GlossaryEntryModal — avoid-policy validator (T-08)", () => {
   });
 
   it("rejects empty source when policy is 'must' or 'should'", () => {
-    const { getByText } = render(
+    const { getByText } = renderIntl(
       <GlossaryEntryModal
         open
         onClose={vi.fn()}
@@ -494,7 +516,7 @@ describe("GlossaryEntryModal — edit mode prefill", () => {
       context: "kaza di skola",
       notes: "ALUPEC preferred",
     };
-    const { getByLabelText, getByRole, getByText } = render(
+    const { getByLabelText, getByRole, getByText } = renderIntl(
       <GlossaryEntryModal
         open
         onClose={vi.fn()}
@@ -537,7 +559,7 @@ describe("GlossaryEntryModal — edit mode prefill", () => {
       targets: ["skola"],
       policy: "must",
     };
-    const { getByText } = render(
+    const { getByText } = renderIntl(
       <GlossaryEntryModal
         open
         onClose={vi.fn()}
@@ -553,7 +575,7 @@ describe("GlossaryEntryModal — edit mode prefill", () => {
 
 describe("GlossaryEntryModal — eyebrow derivation", () => {
   it("mode='from-dictionary' renders 'From {headword} · {dialect}'", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <GlossaryEntryModal
         open
         onClose={vi.fn()}
@@ -569,7 +591,7 @@ describe("GlossaryEntryModal — eyebrow derivation", () => {
   });
 
   it("mode='add' + context='glossary' renders 'New policy · Global glossary'", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <GlossaryEntryModal
         open
         onClose={vi.fn()}
@@ -588,7 +610,7 @@ describe("GlossaryEntryModal — eyebrow derivation", () => {
       targets: ["skola"],
       policy: "must",
     };
-    const { container } = render(
+    const { container } = renderIntl(
       <GlossaryEntryModal
         open
         onClose={vi.fn()}

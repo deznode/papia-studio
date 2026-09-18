@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 
 import { AlternativesPopover } from "../AlternativesPopover";
 import type { WordAlternative } from "@papia/text-core";
+import { renderIntl } from "@/test/intl";
 
 afterEach(cleanup);
 
@@ -18,7 +19,7 @@ const family: WordAlternative[] = [
 ];
 
 it("renders nothing when anchor is null", () => {
-  const { container } = render(
+  const { container } = renderIntl(
     <AlternativesPopover
       word="dzê"
       alternatives={family}
@@ -31,7 +32,7 @@ it("renders nothing when anchor is null", () => {
 });
 
 it("renders the header (eyebrow + query chip) and a flat list of rows", () => {
-  render(
+  renderIntl(
     <AlternativesPopover
       word="dzê"
       alternatives={family}
@@ -48,7 +49,7 @@ it("renders the header (eyebrow + query chip) and a flat list of rows", () => {
 });
 
 it("labels each row's kind — dialect uses the bucket name, not the word 'dialect'", () => {
-  render(
+  renderIntl(
     <AlternativesPopover
       word="dzê"
       alternatives={family}
@@ -64,7 +65,7 @@ it("labels each row's kind — dialect uses the bucket name, not the word 'diale
 });
 
 it("renders the required footer keyboard hint", () => {
-  render(
+  renderIntl(
     <AlternativesPopover
       word="dzê"
       alternatives={family}
@@ -78,7 +79,7 @@ it("renders the required footer keyboard hint", () => {
 
 it("inserts the first item on Enter and the arrow-selected item after ArrowDown", () => {
   const onInsert = vi.fn();
-  render(
+  renderIntl(
     <AlternativesPopover
       word="dzê"
       alternatives={family}
@@ -97,7 +98,7 @@ it("inserts the first item on Enter and the arrow-selected item after ArrowDown"
 
 it("inserts on click", () => {
   const onInsert = vi.fn();
-  render(
+  renderIntl(
     <AlternativesPopover
       word="dzê"
       alternatives={family}
@@ -112,7 +113,7 @@ it("inserts on click", () => {
 
 it("closes on Escape", () => {
   const onClose = vi.fn();
-  render(
+  renderIntl(
     <AlternativesPopover
       word="dzê"
       alternatives={family}
@@ -131,7 +132,7 @@ it("previews case-preservation and displays rows capitalized when the query is c
     { word: "txeu", kind: "canonical" },
     { word: "muintu", kind: "synonym" },
   ];
-  render(
+  renderIntl(
     <AlternativesPopover
       word="Tcheu"
       alternatives={capFamily}
@@ -153,7 +154,7 @@ it("previews case-preservation and displays rows capitalized when the query is c
 });
 
 it("shows the empty state (title + subline) with a collapsed footer", () => {
-  render(
+  renderIntl(
     <AlternativesPopover
       word="kumida"
       alternatives={[]}

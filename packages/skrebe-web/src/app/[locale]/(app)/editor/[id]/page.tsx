@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { useLocaleFormat } from "@/hooks/useLocaleFormat";
 import { useLintTooltipLabels } from "@/hooks/useLintTooltipLabels";
+import { useEditorExtensionLabels } from "@/hooks/useEditorExtensionLabels";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import type {
@@ -174,6 +175,7 @@ import {
 import { formatAcceptAllToast, runAcceptAll } from "@/lib/proofread/accept-all";
 import { computeCorrectionStats } from "@/lib/proofread/correction-stats";
 import { chipsFromProposal } from "@/lib/proofread/rule-labels";
+import { useChipLabeler } from "@/hooks/useChipLabeler";
 import {
   setActiveProposalsEffect,
   type ActiveProposalRecord,
@@ -215,6 +217,8 @@ export default function EditorPage() {
   const t = useTranslations("editor");
   const tPanels = useTranslations("panels");
   const tCommon = useTranslations("common");
+  const tOverlay = useTranslations("proofread.overlay");
+  const chipLabel = useChipLabeler();
   const format = useLocaleFormat();
   const params = useParams();
   const router = useRouter();
@@ -983,6 +987,8 @@ export default function EditorPage() {
   });
   // The lint hover tooltip is CodeMirror DOM; its copy reaches it by bridge.
   useLintTooltipLabels();
+  // So do the glossary tooltip, glossary autocomplete, and TM gutter.
+  useEditorExtensionLabels();
 
   // Handlers
   // W7 §10b — mode must be chosen explicitly at creation time via the
@@ -2129,8 +2135,8 @@ export default function EditorPage() {
           rationale: p.rationale,
           // text-core's `ProposalCategory` is a superset of the proofread
           // category enum (adds "translation"); the reducer stores it
-          // verbatim and `chipsFromProposal` title-cases any uncurated
-          // category, so the wider union is safe here.
+          // verbatim and `chipsFromProposal` has a chip for "translation"
+          // (and title-cases anything uncurated), so the wider union is safe.
           categories: p.categories as ProofreadProposal["categories"],
           ruleIds: p.ruleIds,
         })),
@@ -2547,8 +2553,17 @@ export default function EditorPage() {
     proofreadRejectHunk,
   ]);
 
+  // Handlers stay stable through the ref above; the bridge itself is rebuilt
+  // only when the overlay's copy changes, i.e. on a locale switch, and the
+  // effect below re-dispatches it so the ✓ / ✕ / ✦ labels on screen follow.
   const proofreadOverlayBridge = useMemo<ProofreadOverlayBridge>(
     () => ({
+      labels: {
+        acceptChange: tOverlay("acceptChange"),
+        rejectChange: tOverlay("rejectChange"),
+        quickPolish: tOverlay("quickPolish"),
+        looksGood: tOverlay("looksGood"),
+      },
       onRunParagraph: (id) =>
         proofreadBridgeHandlersRef.current.onRunParagraph(id),
       onAcceptHunk: (id, i) =>
@@ -2560,7 +2575,7 @@ export default function EditorPage() {
       onAnchorChange: (rect) =>
         proofreadBridgeHandlersRef.current.onAnchorChange(rect),
     }),
-    []
+    [tOverlay]
   );
 
   // ---- W4 page→CM6 effect dispatchers ----
@@ -2665,7 +2680,7 @@ export default function EditorPage() {
       rationale: proposal.rationale,
       ruleIds: proposal.ruleIds,
       // Refactor W2: title-case chip labels with dedup + junk filter.
-      ruleChips: chipsFromProposal(proposal),
+      ruleChips: chipsFromProposal(proposal, chipLabel),
       hunks: buildHunks(proposal.before, proposal.after),
       focusedHunkIndex: -1,
     };
@@ -2684,6 +2699,7 @@ export default function EditorPage() {
     proofread.state.activeOverlayParagraphId,
     proofread.state.proposals,
     targetViewEpoch,
+    chipLabel,
   ]);
 
   // ---- W4 popover anchor coords ----
@@ -2704,11 +2720,15 @@ export default function EditorPage() {
       rationale: proposal.rationale,
       ruleIds: proposal.ruleIds,
       // Refactor W2: title-case chip labels with dedup + junk filter.
-      ruleChips: chipsFromProposal(proposal),
+      ruleChips: chipsFromProposal(proposal, chipLabel),
       hunks: buildHunks(proposal.before, proposal.after),
       focusedHunkIndex: -1,
     } satisfies ActiveProposal;
-  }, [proofread.state.activeOverlayParagraphId, proofread.state.proposals]);
+  }, [
+    proofread.state.activeOverlayParagraphId,
+    proofread.state.proposals,
+    chipLabel,
+  ]);
 
   const handlePopoverAcceptAll = useCallback(() => {
     const view = targetEditorRef.current?.getView();

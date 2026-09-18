@@ -14,6 +14,7 @@
 "use client";
 
 import { Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export interface ProofreadRunCtaProps {
   isBusy: boolean;
@@ -24,6 +25,7 @@ export function ProofreadRunCta({
   isBusy,
   onRun,
 }: ProofreadRunCtaProps): React.ReactElement {
+  const t = useTranslations("proofread.runCta");
   return (
     <div
       className="flex flex-col items-center gap-3 px-4 py-10 text-center"
@@ -31,7 +33,7 @@ export function ProofreadRunCta({
     >
       <Sparkles className="h-6 w-6 text-foreground-faint" aria-hidden="true" />
       <p className="max-w-[26ch] text-[13px] text-foreground-muted">
-        Check this document for orthography and style.
+        {t("body")}
       </p>
       <button
         type="button"
@@ -39,7 +41,7 @@ export function ProofreadRunCta({
         disabled={isBusy}
         className="min-h-[44px] rounded-md bg-primary px-3 py-1.5 text-[13px] font-semibold text-primary-foreground hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 md:min-h-0"
       >
-        {isBusy ? "Running…" : "Run proofread"}
+        {isBusy ? t("running") : t("run")}
       </button>
     </div>
   );

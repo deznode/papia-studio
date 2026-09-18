@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import { cleanup, fireEvent } from "@testing-library/react";
 
 import { ProofreadToolbar } from "../ProofreadToolbar";
+import { renderIntl } from "@/test/intl";
 
 afterEach(cleanup);
 
@@ -19,7 +20,7 @@ function baseProps() {
 
 describe("ProofreadToolbar (W1 — dropdown-only)", () => {
   it("renders only the trigger button before the menu opens", () => {
-    const { getByRole, queryByText, queryByLabelText } = render(
+    const { getByRole, queryByText, queryByLabelText } = renderIntl(
       <ProofreadToolbar {...baseProps()} />
     );
     expect(getByRole("button", { name: /Proofread/ })).toBeTruthy();
@@ -30,7 +31,7 @@ describe("ProofreadToolbar (W1 — dropdown-only)", () => {
   });
 
   it("opens the menu and surfaces both run actions with subtitles", () => {
-    const { getByRole, getByText } = render(
+    const { getByRole, getByText } = renderIntl(
       <ProofreadToolbar {...baseProps()} />
     );
     fireEvent.click(getByRole("button", { name: /Proofread/ }));
@@ -42,7 +43,7 @@ describe("ProofreadToolbar (W1 — dropdown-only)", () => {
   });
 
   it("menu exposes the RUN OPTIONS section with Register select and Skip-style checkbox", () => {
-    const { getByRole, getByText, getByLabelText } = render(
+    const { getByRole, getByText, getByLabelText } = renderIntl(
       <ProofreadToolbar {...baseProps()} />
     );
     fireEvent.click(getByRole("button", { name: /Proofread/ }));
@@ -53,7 +54,7 @@ describe("ProofreadToolbar (W1 — dropdown-only)", () => {
 
   it("Whole document menuitem fires onRunWholeDoc and closes the menu", () => {
     const props = baseProps();
-    const { getByText, getByRole, queryByRole } = render(
+    const { getByText, getByRole, queryByRole } = renderIntl(
       <ProofreadToolbar {...props} />
     );
     fireEvent.click(getByRole("button", { name: /Proofread/ }));
@@ -65,7 +66,9 @@ describe("ProofreadToolbar (W1 — dropdown-only)", () => {
 
   it("Selection menuitem fires onRunSelection", () => {
     const props = baseProps();
-    const { getByText, getByRole } = render(<ProofreadToolbar {...props} />);
+    const { getByText, getByRole } = renderIntl(
+      <ProofreadToolbar {...props} />
+    );
     fireEvent.click(getByRole("button", { name: /Proofread/ }));
     fireEvent.click(getByText("Selection"));
     expect(props.onRunSelection).toHaveBeenCalledTimes(1);
@@ -74,7 +77,7 @@ describe("ProofreadToolbar (W1 — dropdown-only)", () => {
 
   it("register select forwards changes with the typed value (inside the menu)", () => {
     const props = baseProps();
-    const { getByLabelText, getByRole } = render(
+    const { getByLabelText, getByRole } = renderIntl(
       <ProofreadToolbar {...props} />
     );
     fireEvent.click(getByRole("button", { name: /Proofread/ }));
@@ -86,7 +89,9 @@ describe("ProofreadToolbar (W1 — dropdown-only)", () => {
 
   it("skip-style checkbox toggles and forwards the boolean (inside the menu)", () => {
     const props = baseProps();
-    const { container, getByRole } = render(<ProofreadToolbar {...props} />);
+    const { container, getByRole } = renderIntl(
+      <ProofreadToolbar {...props} />
+    );
     fireEvent.click(getByRole("button", { name: /Proofread/ }));
     const checkbox = container.querySelector<HTMLInputElement>(
       'input[type="checkbox"]'
@@ -98,7 +103,9 @@ describe("ProofreadToolbar (W1 — dropdown-only)", () => {
 
   it("isBusy disables the trigger; menu controls remain consistent with that state", () => {
     const props = baseProps();
-    const { getByRole } = render(<ProofreadToolbar {...props} isBusy={true} />);
+    const { getByRole } = renderIntl(
+      <ProofreadToolbar {...props} isBusy={true} />
+    );
     expect(
       (getByRole("button", { name: /Proofreading/ }) as HTMLButtonElement)
         .disabled
@@ -107,7 +114,7 @@ describe("ProofreadToolbar (W1 — dropdown-only)", () => {
 
   it("clicking outside the menu closes it without triggering a run", () => {
     const props = baseProps();
-    const { getByRole, queryByRole } = render(
+    const { getByRole, queryByRole } = renderIntl(
       <div>
         <ProofreadToolbar {...props} />
         <button type="button" data-testid="outside">

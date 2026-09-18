@@ -15,19 +15,23 @@
 
 import "fake-indexeddb/auto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { cleanup, waitFor } from "@testing-library/react";
 import type { DictEntry, GlossaryEntry } from "@papia/text-core";
 
 import { EntryDetail } from "@/components/Dictionary/EntryDetail";
 import { GlossaryEditor } from "@/components/Glossary/GlossaryEditor";
 import { db } from "@/lib/storage/db";
 import { buildCrossRefIndex } from "@/lib/dictionary/cross-ref";
+import { renderIntl } from "@/test/intl";
 
 // next/navigation stubs — drive `?selectedId=` for the second half.
 const replaceMock = vi.fn();
 const pushMock = vi.fn();
 let currentSearchParams = new URLSearchParams();
-vi.mock("next/navigation", () => ({
+// Partial: next-intl's navigation (reached via GlossaryEntryModal's `Link`)
+// also imports `redirect` and friends at module load.
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
   useRouter: () => ({ replace: replaceMock, push: pushMock }),
   useSearchParams: () => currentSearchParams,
   usePathname: () => "/glossary",
@@ -96,7 +100,7 @@ describe("Spec 049 T-29 — W2 'Open in glossary' link → W6 route", () => {
   it("EntryDetail emits the contract href to /glossary?selectedId=<id>", () => {
     const glossary = makeGlossaryEntry();
     const index = buildCrossRefIndex([glossary], [], []);
-    const { getByText } = render(
+    const { getByText } = renderIntl(
       <EntryDetail
         entry={makeDictEntry()}
         correction={undefined}
@@ -128,7 +132,7 @@ describe("Spec 049 T-29 — W2 'Open in glossary' link → W6 route", () => {
 
     currentSearchParams = new URLSearchParams({ selectedId: target.id });
 
-    const { findByTestId } = render(<GlossaryEditor />);
+    const { findByTestId } = renderIntl(<GlossaryEditor />);
 
     // The detail pane carries `data-testid="glossary-detail-<id>"` only when
     // the matching entry is the selected one — verifies the URL→entry

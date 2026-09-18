@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createRef } from "react";
-import { render, fireEvent, act } from "@testing-library/react";
+import { fireEvent, act } from "@testing-library/react";
 import type { DictEntry } from "@papia/text-core";
 import type { UserWord } from "@/lib/storage/db";
 
@@ -10,6 +10,7 @@ import {
   type WordEntryModalHandle,
   type WordEntrySubmission,
 } from "../WordEntryModal";
+import { renderIntl } from "@/test/intl";
 
 function stubDesktopMatchMedia() {
   const mql = {
@@ -68,7 +69,7 @@ afterEach(() => {
 
 describe("WordEntryModal — add mode", () => {
   it("renders destination picker, fields, and add-word eyebrow", () => {
-    const { getByLabelText, getByText } = render(
+    const { getByLabelText, getByText } = renderIntl(
       <WordEntryModal
         open
         onClose={vi.fn()}
@@ -88,7 +89,7 @@ describe("WordEntryModal — add mode", () => {
 
   it("submits with `add` payload and trimmed fields", async () => {
     const onSubmit = vi.fn();
-    const { getByLabelText, getByRole } = render(
+    const { getByLabelText, getByRole } = renderIntl(
       <WordEntryModal
         open
         onClose={vi.fn()}
@@ -120,7 +121,7 @@ describe("WordEntryModal — add mode", () => {
   });
 
   it("disables submit until word + english are non-empty", () => {
-    const { getByRole, getByLabelText } = render(
+    const { getByRole, getByLabelText } = renderIntl(
       <WordEntryModal
         open
         onClose={vi.fn()}
@@ -150,7 +151,7 @@ describe("WordEntryModal — add mode", () => {
   it("⌘⏎ inside a field triggers submit via ref handle", async () => {
     const onSubmit = vi.fn();
     const ref = createRef<WordEntryModalHandle>();
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderIntl(
       <WordEntryModal
         ref={ref}
         open
@@ -175,7 +176,7 @@ describe("WordEntryModal — add mode", () => {
   });
 
   it("pre-fills Word from initialWord", () => {
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderIntl(
       <WordEntryModal
         open
         onClose={vi.fn()}
@@ -194,7 +195,7 @@ describe("WordEntryModal — add mode", () => {
 
 describe("WordEntryModal — destination picker visibility", () => {
   it("hides picker for editor context with a single collection", () => {
-    const { queryByLabelText } = render(
+    const { queryByLabelText } = renderIntl(
       <WordEntryModal
         open
         onClose={vi.fn()}
@@ -209,7 +210,7 @@ describe("WordEntryModal — destination picker visibility", () => {
   });
 
   it("hides picker when no collections provided", () => {
-    const { queryByLabelText } = render(
+    const { queryByLabelText } = renderIntl(
       <WordEntryModal
         open
         onClose={vi.fn()}
@@ -222,7 +223,7 @@ describe("WordEntryModal — destination picker visibility", () => {
   });
 
   it("shows picker for editor when multiple collections offered", () => {
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderIntl(
       <WordEntryModal
         open
         onClose={vi.fn()}
@@ -254,7 +255,7 @@ describe("WordEntryModal — ALUPEC validator", () => {
     ["ù", "kùza"],
   ])("rejects banned char %s in word %s", (char, candidate) => {
     const onSubmit = vi.fn();
-    const { getByLabelText, getByRole } = render(
+    const { getByLabelText, getByRole } = renderIntl(
       <WordEntryModal
         open
         onClose={vi.fn()}
@@ -281,7 +282,7 @@ describe("WordEntryModal — ALUPEC validator", () => {
   });
 
   it("accepts ALUPEC-clean words", () => {
-    const { getByLabelText, getByRole, queryByRole } = render(
+    const { getByLabelText, getByRole, queryByRole } = renderIntl(
       <WordEntryModal
         open
         onClose={vi.fn()}
@@ -308,7 +309,7 @@ describe("WordEntryModal — ALUPEC validator", () => {
 
 describe("WordEntryModal — edit mode", () => {
   it("pre-fills from a DictEntry", () => {
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderIntl(
       <WordEntryModal
         open
         onClose={vi.fn()}
@@ -333,7 +334,7 @@ describe("WordEntryModal — edit mode", () => {
 
   it("pre-fills from a UserWord and submits an edit payload with entryId", async () => {
     const onSubmit = vi.fn();
-    const { getByLabelText, getByRole } = render(
+    const { getByLabelText, getByRole } = renderIntl(
       <WordEntryModal
         open
         onClose={vi.fn()}
@@ -364,7 +365,7 @@ describe("WordEntryModal — edit mode", () => {
   });
 
   it("eyebrow reads 'Editing · {destination}'", () => {
-    const { getByText } = render(
+    const { getByText } = renderIntl(
       <WordEntryModal
         open
         onClose={vi.fn()}
@@ -382,7 +383,7 @@ describe("WordEntryModal — edit mode", () => {
 
 describe("WordEntryModal — suggest-fix mode", () => {
   it("renders reason picker and omits dialect field", () => {
-    const { getByLabelText, queryByLabelText, getByRole } = render(
+    const { getByLabelText, queryByLabelText, getByRole } = renderIntl(
       <WordEntryModal
         open
         onClose={vi.fn()}
@@ -398,7 +399,7 @@ describe("WordEntryModal — suggest-fix mode", () => {
   });
 
   it("hides destination picker entirely in suggest-fix mode", () => {
-    const { queryByLabelText } = render(
+    const { queryByLabelText } = renderIntl(
       <WordEntryModal
         open
         onClose={vi.fn()}
@@ -415,7 +416,7 @@ describe("WordEntryModal — suggest-fix mode", () => {
 
   it("submits with `suggest-fix` payload including reason and note", async () => {
     const onSubmit = vi.fn();
-    const { getByLabelText, getByRole } = render(
+    const { getByLabelText, getByRole } = renderIntl(
       <WordEntryModal
         open
         onClose={vi.fn()}
@@ -445,7 +446,7 @@ describe("WordEntryModal — suggest-fix mode", () => {
   });
 
   it("eyebrow reads 'Suggest a fix'", () => {
-    const { getAllByText } = render(
+    const { getAllByText } = renderIntl(
       <WordEntryModal
         open
         onClose={vi.fn()}
@@ -462,7 +463,7 @@ describe("WordEntryModal — suggest-fix mode", () => {
 
 describe("WordEntryModal — reset on re-open", () => {
   it("clears form state when modal is closed and re-opened in add mode", () => {
-    const { getByLabelText, rerender } = render(
+    const { getByLabelText, rerender } = renderIntl(
       <WordEntryModal
         open
         onClose={vi.fn()}

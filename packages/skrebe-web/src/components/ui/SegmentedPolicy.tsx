@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
+import { useTranslations } from "next-intl";
 import type { GlossaryPolicy } from "@papia/text-core";
 
 /**
@@ -45,8 +46,11 @@ export function SegmentedPolicy({
   value,
   onChange,
   policies = DEFAULT_POLICIES,
-  ariaLabel = "Policy",
+  ariaLabel,
 }: SegmentedPolicyProps) {
+  // Labels are the same `glossaryPolicy.*` words the Glossary panel's chips
+  // use — one rendering per policy across the app, never the raw identifier.
+  const t = useTranslations("glossaryPolicy");
   // Static class lookup so Tailwind's JIT scanner picks these up at build time.
   const gridCols: Record<number, string> = {
     1: "grid-cols-1",
@@ -59,7 +63,7 @@ export function SegmentedPolicy({
   return (
     <div
       role="group"
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? t("groupLabel")}
       className={`grid w-full ${colsClass} gap-0.5 rounded-[7px] border border-border bg-background p-0.5 md:inline-flex md:w-auto`}
     >
       {policies.map((p) => {
@@ -81,7 +85,7 @@ export function SegmentedPolicy({
             aria-pressed={active}
             onClick={() => onChange(p)}
             style={activeStyle}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-[5px] px-3.5 py-1 text-[12.5px] font-semibold capitalize transition-colors ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-[5px] px-3.5 py-1 text-[12.5px] font-semibold transition-colors ${
               active ? "" : "text-foreground-muted hover:text-foreground"
             }`}
           >
@@ -92,7 +96,7 @@ export function SegmentedPolicy({
                 active ? "" : "bg-foreground-faint"
               }`}
             />
-            {p}
+            {t(p)}
           </button>
         );
       })}

@@ -579,7 +579,7 @@
       "triggerTitle": "Sujeston di IA pa reviza bu testu",
       "wholeDocument": "Dokumentu kompletu",
       "wholeDocumentHint": "Reviza kada paragrafu na painel di direita",
-      "selection": "Seleson",
+      "selection": "Es paragrafu",
       "selectionHint": "So paragrafu ki ten bu kursor",
       "runOptions": "Opson",
       "register": "Nivel di lingua",
@@ -634,7 +634,7 @@
       "acceptChange": "Aseita es mudansa",
       "rejectChange": "Rejeita es mudansa",
       "quickPolish": "Limpa es paragrafu (Reviza)",
-      "looksGood": "Sta bon."
+      "looksGood": "Ka ten mudansa."
     },
     "chips": {
       "calque": "Kalki",
@@ -752,7 +752,7 @@
     "footHintEmpty": "esc  fitxa",
     "keeps": "ta manten",
     "kinds": {
-      "canonical": "kanoniku",
+      "canonical": "disionariu",
       "synonym": "sinonimu",
       "dialect": "dialetu"
     },

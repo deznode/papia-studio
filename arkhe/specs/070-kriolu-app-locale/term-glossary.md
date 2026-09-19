@@ -594,6 +594,42 @@ only restates the sentence.
 
 ---
 
+## Rulings — Joaquim, 2026-09-18 (Wave 2b, T-16 session 1)
+
+The 17 drafting choices `wave-2b-context.md` ranked for review first. **3 revised, 14 kept.**
+
+### Kept as drafted
+
+| English                    | Kriolu                                                                     | Note                                                                                       |
+| -------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| register (formal/informal) | `Nivel di lingua`                                                          | Not `Registu` — that is the Review Log (`Registu di koreson`, Trap 3). Menu label and chip |
+| glossary policy            | `Regra`                                                                    | `Kria regra`, `Regra nobu`, and the composer's policy field                                |
+| needs review (dictionary)  | `Pa konfirma`                                                              | The human check. Not `Pa reviza`: `Reviza` is the AI proofread (Trap 3)                    |
+| English gloss              | `Sinifikadu na ingles`; wrong gloss → `Sinifikadu eradu`                   |                                                                                            |
+| part of speech             | `Klasi di palavra`; `Nomi`, `Verbu`, `Adjetivu`, …                         | Bare category labels with no numeral **mark** the plural: `Nomis`, `Verbus`, …             |
+| style                      | `stilu`                                                                    | Drops the initial vowel (the `skrebe` pattern, not `eskolha`)                              |
+| proofread chips            | `Kalki`, `Asentu`, `Letra {x}`, `{x} duru`, `Digrafu`, `Palavra funsional` | All kept                                                                                   |
+| ✦ button                   | `Limpa es paragrafu (Reviza)`                                              | "Quick" dropped                                                                            |
+| move (keyboard hint)       | `anda`                                                                     | Not another sense on `muda`                                                                |
+| glossary scope, banner     | `Undi ta aplika`; `…ta uzal logu…`                                         |                                                                                            |
+| `prefer` fields            | `Forma pa muda` / `Forma prifiridu` / `primeru ta ganha`                   |                                                                                            |
+| e.g., POS abbreviations    | `ex.:`; English set except `konj`                                          |                                                                                            |
+
+### Revised
+
+| Key                            | Was        | Now               | Why                                                                                                  |
+| ------------------------------ | ---------- | ----------------- | ---------------------------------------------------------------------------------------------------- |
+| `proofread.toolbar.selection`  | `Seleson`  | `Es paragrafu`    | Name what the option does (its hint: the paragraph under the cursor). Matches `Reviza es paragrafu`  |
+| `proofread.overlay.looksGood`  | `Sta bon.` | `Ka ten mudansa.` | Literal — the pill means ✦ found nothing to change; matches `ui.noChanges`                           |
+| `alternatives.kinds.canonical` | `kanoniku` | `disionariu`      | The row is the dictionary headword a variant maps to; say where it comes from. Reuses a settled term |
+
+**Note on the method.** `Es paragrafu` and `disionariu` both replace a transparent borrowing
+with a word that names the thing's _function_ or _source_. That is not a reversal of "keep it
+simple": both replacements are simpler words. Where a borrowing only mirrors an English UI
+abstraction ("selection", "canonical"), prefer the plain description.
+
+---
+
 ## Verification
 
 The ALUPEC linter was run over every proposed Kriolu form in this file (extracted to a

@@ -239,9 +239,27 @@ check.
 
 ---
 
+## T-16 — native-speaker review, session 1 (2026-09-18)
+
+Joaquim ruled on the 17 rows of "Strings a reviewer should look at first".
+**3 revised, 14 kept** — rulings in `term-glossary.md` § Rulings 2026-09-18.
+
+| Key                            | Was        | Now               |
+| ------------------------------ | ---------- | ----------------- |
+| `proofread.toolbar.selection`  | `Seleson`  | `Es paragrafu`    |
+| `proofread.overlay.looksGood`  | `Sta bon.` | `Ka ten mudansa.` |
+| `alternatives.kinds.canonical` | `kanoniku` | `disionariu`      |
+
+Gates after the revisions: catalog gate 612 strings clean, 3 advisories; contract test
+pass; 246 affected tests pass.
+
+**Not yet reviewed:** the ~165 strings outside the flagged set. 2a's session 2 ran the same
+kind of remainder through `review-sweep.py` (word-level rulings + a construction skim).
+
 ## What is NOT done
 
-- **T-16's merge gate — Joaquim's review of the 182 strings.** This branch does not merge on
+- **T-16's merge gate, remainder** — session 1 closed the flagged 17; the unflagged
+  remainder is unreviewed. This branch does not merge on
   drafted copy. Record the revision count here when it closes (2a: 3 of 23 flagged strings in
   session 1; 13 more across the 321 in session 2).
 - **Proposal chips not seen in a browser** (needs a live proofread run).

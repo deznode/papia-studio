@@ -183,14 +183,26 @@
     "dashboard": "Inisiu",
     "dashboardBrand": "Inisiu (Papia Studio)",
     "primary": "Prinsipal",
-    "updatesBadge": "{count, plural, one {# atualizason di {item}} other {# atualizason di {item}}}"
+    "updatesBadge": "{count, plural, one {# atualizason di {item}} other {# atualizason di {item}}}",
+    "brandHome": "Papia Studio — Inisiu"
   },
   "sidebar": {
     "expand": "Expandi barra lateral",
     "expandShortcut": "Expandi barra lateral (Cmd+\\)",
     "collapse": "Fitxa barra lateral",
     "collapseShortcut": "Fitxa barra lateral (Cmd+\\)",
-    "activeDocument": "Dokumentu ativu"
+    "activeDocument": "Dokumentu ativu",
+    "drafts": "Raskunhu",
+    "findTranslation": "Djobe traduson…",
+    "noMarkdownFiles": "Inda ka ten fitxeru markdown na es prujetu.",
+    "retry": "Tenta otu bes",
+    "loadFilesFailed": "Ka konsigi karega fitxeru di prujetu: {message}",
+    "project": "Prujetu",
+    "addGlossary": "Djunta glosariu",
+    "openGlossary": "Abri glosariu",
+    "addTm": "Djunta memoria",
+    "openTm": "Abri memoria",
+    "tm": "Memoria"
   },
   "userMenu": {
     "menu": "Menu",
@@ -809,5 +821,50 @@
       "ocr": "Eru di OCR",
       "nonalupec": "Fora di ALUPEC"
     }
+  },
+  "storage": {
+    "browserStorage": "Memoria di navegador",
+    "showArchived": "Mostra arkivadu",
+    "switchToBrowserStorage": "Muda pa memoria di navegador",
+    "fsRequiresChromium": "Modu di pasta meste un navegador Chromium. Bu dokumentu sta seguru na memoria di navegador."
+  },
+  "migration": {
+    "title": "Muda dokumentu pa es pasta?",
+    "prompt": "{count, plural, one {Nu atxa <b>#</b> dokumentu na memoria di navegador.} other {Nu atxa <b>#</b> dokumentu na memoria di navegador.}} Bu kre gardal komu fitxeru na es pasta? Kopia na memoria di navegador ta fika komu seguransa.",
+    "no": "Nau, abri so pasta",
+    "yes": "Sin, muda {count}",
+    "running": "Ta muda dokumentu… {done} di {total}.",
+    "working": "Ta trabadja…",
+    "aborted": "Trabadju para. {message}",
+    "unknownErrorSentence": "Eru diskonhesidu.",
+    "untouched": "Bu dokumentu na memoria di navegador ka muda.",
+    "completeSuccess": "{count, plural, one {Muda <b>#</b> dokumentu} other {Muda <b>#</b> dokumentu}}",
+    "completeSkippedSuffix": "({count} ja tinha i ka muda)",
+    "completePartial": "Muda <b>{done}</b> di <b>{total}</b> dokumentu.",
+    "completePartialSkipped": "{count} ka muda (ja tinha na pasta).",
+    "completeFailed": "{count} ka konsigi.",
+    "completeIntact": "Bu kopia na memoria di navegador ta fika interu.",
+    "done": "Prontu",
+    "retryFailed": "Tenta otu bes",
+    "errTargetDir": "Ka konsigi le pasta",
+    "errIdbBundles": "Ka konsigi le dokumentu na memoria di navegador",
+    "errVanished": "Dokumentu disparse di memoria di navegador",
+    "errUnknown": "Eru diskonhesidu"
+  },
+  "importScope": {
+    "ariaLabel": "Eskolhe undi pa importa",
+    "title": "Importa glosariu",
+    "question": "Undi ki entrada importadu debe fika?",
+    "scopeLabel": "Undi pa importa",
+    "chooseFile": "Eskolhe fitxeru…"
+  },
+  "restoreDialog": {
+    "title": "Volta pa es verson?",
+    "restore": "Volta",
+    "body": "Antis di volta, nu ta garda bu trabadju di gosi komu un verson. Bu pode disfazel senpri."
+  },
+  "theme": {
+    "toDark": "Muda pa modu skuru",
+    "toLight": "Muda pa modu klaru"
   }
 }

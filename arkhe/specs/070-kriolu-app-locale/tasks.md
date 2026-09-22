@@ -478,18 +478,18 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: feature
 **Priority**: P1
 **Effort**: M
-**Status**: DEFERRED
+**Status**: COMPLETED (2026-09-22) — 1 AC not met, see `wave-2c-context.md` finding 2
 **Dependencies**: T-01
 **Wave**: 2c
 **Files**: `storage/*`, `sidebar/*`, `ImportScopeDialog.tsx`, `RestoreDialog.tsx`, `fs-adapter.ts`, `db.ts`, `settings/types.ts`
 
 #### Acceptance Criteria
 
-- [ ] `"My words"` translated **at collection creation only**; an existing stored name is never rewritten by a locale change
-- [ ] The 20 Dexie index specifications in `db.ts` do not move
-- [ ] DOMException names (`NotFoundError`, `SecurityError`, …) stay as identifiers; only the messages shown to a user move
-- [ ] `fs-adapter.ts`'s "Bilingual documents are not supported in folder mode." (ADR-0023) is translated as user-facing copy
-- [ ] Theme names and model nouns stay untranslated (FR-002)
+- [x] `"My words"` translated **at collection creation only**; an existing stored name is never rewritten by a locale change — pattern held; `SkrebeApp.tsx:101` passes `tCommon("untitledDocument")` at creation
+- [x] The 20 Dexie index specifications in `db.ts` do not move — `db.ts` untouched
+- [x] DOMException names (`NotFoundError`, `SecurityError`, …) stay as identifiers; only the messages shown to a user move — `adapter.ts` error-class `name` fields untouched
+- [ ] ⚠️ **NOT MET** — `fs-adapter.ts`'s "Bilingual documents are not supported in folder mode." (ADR-0023) is **not** user-facing: `StartChooser` disables the card and shows the already-translated `fsBilingualDisabled`, and `SkrebeApp` calls `create()` with no try/catch. See `wave-2c-context.md` finding 2
+- [x] Theme names and model nouns stay untranslated (FR-002) — `Classic` / `DezNode Professional` / `Atlantic` left in `settings/types.ts`
 
 ---
 
@@ -498,17 +498,17 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: content
 **Priority**: P1
 **Effort**: M
-**Status**: DEFERRED
+**Status**: IN REVIEW (2026-09-22) — drafting done; Joaquim's review is the merge gate
 **Dependencies**: T-05, T-17
 **Wave**: 2c
 **Files**: `messages/kea.json`, 2c test files
 
 #### Acceptance Criteria
 
-- [ ] Same copy bar as T-11
-- [ ] Error and migration copy reads as guidance, not as a translated stack trace
-- [ ] Parity + ALUPEC gates green
-- [ ] **Merge gate:** Joaquim reviews the 2c diff; revisions recorded in `wave-2c-context.md`
+- [x] Same copy bar as T-11; terms match `term-glossary.md`
+- [x] Error and migration copy reads as guidance, not as a translated stack trace
+- [x] Parity + ALUPEC gates green — 659 strings clean, 3 pinned advisories; parity exact at 658 keys
+- [ ] **Merge gate:** Joaquim reviews the 2c diff; revisions recorded in `wave-2c-context.md` — packet `wave-2c-review.md` (47 keys, 17 new word types)
 
 ---
 

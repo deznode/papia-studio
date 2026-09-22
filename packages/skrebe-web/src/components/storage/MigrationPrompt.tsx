@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
+
 import { Spinner } from "@/components/ui/Spinner";
 import type { IndexedDBStorageAdapter } from "@/lib/storage/idb-adapter";
 import type { StorageAdapter } from "@/lib/storage/adapter";
@@ -68,6 +70,7 @@ export function MigrationPrompt({
   onClose,
 }: MigrationPromptProps): ReactNode {
   const titleId = useId();
+  const t = useTranslations("migration");
   const cancelRef = useRef<HTMLButtonElement>(null);
   const [phase, setPhase] = useState<Phase>("prompt");
   const [progress, setProgress] = useState({ done: 0, total: bundleCount });
@@ -87,9 +90,7 @@ export function MigrationPrompt({
       existingIds = new Set(await fsAdapter.list());
     } catch (err) {
       setPhase("aborted");
-      setErrorMessage(
-        err instanceof Error ? err.message : "Failed to read target directory"
-      );
+      setErrorMessage(err instanceof Error ? err.message : t("errTargetDir"));
       return;
     }
 
@@ -100,9 +101,7 @@ export function MigrationPrompt({
         : await idbAdapter.list({ includeArchived: false });
     } catch (err) {
       setPhase("aborted");
-      setErrorMessage(
-        err instanceof Error ? err.message : "Failed to read IDB bundles"
-      );
+      setErrorMessage(err instanceof Error ? err.message : t("errIdbBundles"));
       return;
     }
 
@@ -119,7 +118,7 @@ export function MigrationPrompt({
         } else {
           const bundle = await idbAdapter.load(id);
           if (!bundle) {
-            failed.push({ id, error: "Bundle vanished from IDB" });
+            failed.push({ id, error: t("errVanished") });
           } else {
             await fsAdapter.save(bundle);
             await idbAdapter.setArchived(id, true);
@@ -129,7 +128,7 @@ export function MigrationPrompt({
       } catch (err) {
         failed.push({
           id,
-          error: err instanceof Error ? err.message : "Unknown error",
+          error: err instanceof Error ? err.message : t("errUnknown"),
         });
       }
       setProgress((p) => ({ ...p, done: p.done + 1 }));
@@ -189,7 +188,7 @@ export function MigrationPrompt({
         className="relative w-[28rem] max-w-[90vw] rounded-lg border border-border bg-background p-6 shadow-xl"
       >
         <h3 id={titleId} className="text-sm font-bold text-foreground">
-          Move bundles to this folder?
+          {t("title")}
         </h3>
 
         {phase === "prompt" && (
@@ -232,13 +231,15 @@ function PromptBody({
   onNo: () => void;
   cancelRef: React.RefObject<HTMLButtonElement | null>;
 }): ReactNode {
+  const t = useTranslations("migration");
+
   return (
     <>
       <p className="mt-3 text-[12px] leading-relaxed text-foreground-muted">
-        We found <strong>{bundleCount}</strong>{" "}
-        {bundleCount === 1 ? "bundle" : "bundles"} in browser storage. Write
-        them as files into this folder? Your existing bundles stay in browser
-        storage as a backup.
+        {t.rich("prompt", {
+          count: bundleCount,
+          b: (chunks) => <strong>{chunks}</strong>,
+        })}
       </p>
       <div className="mt-5 flex items-center justify-end gap-2">
         <button
@@ -246,13 +247,13 @@ function PromptBody({
           onClick={onNo}
           className="rounded-md border border-border px-3 py-1.5 text-[11px] font-bold text-foreground-muted transition-all hover:bg-background-tertiary hover:text-foreground"
         >
-          No, just open the folder
+          {t("no")}
         </button>
         <button
           onClick={onYes}
           className="rounded-md bg-primary px-4 py-1.5 text-[11px] font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary-hover"
         >
-          Yes, migrate {bundleCount}
+          {t("yes", { count: bundleCount })}
         </button>
       </div>
     </>
@@ -266,11 +267,12 @@ function RunningBody({
   done: number;
   total: number;
 }): ReactNode {
+  const t = useTranslations("migration");
   const pct = total === 0 ? 100 : Math.round((done / total) * 100);
   return (
     <>
       <p className="mt-3 text-[12px] leading-relaxed text-foreground-muted">
-        Migrating bundles… {done} of {total}.
+        {t("running", { done, total })}
       </p>
       <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-background-tertiary">
         <div
@@ -284,7 +286,7 @@ function RunningBody({
       </div>
       <div className="mt-5 flex items-center justify-end gap-2 text-[11px] text-foreground-faint">
         <Spinner className="h-3 w-3" />
-        Working…
+        {t("working")}
       </div>
     </>
   );
@@ -297,20 +299,23 @@ function AbortedBody({
   message: string | null;
   onClose: () => void;
 }): ReactNode {
+  const t = useTranslations("migration");
+  const tUi = useTranslations("ui");
+
   return (
     <>
       <p className="mt-3 text-[12px] leading-relaxed text-destructive">
-        Migration aborted. {message ?? "Unknown error."}
+        {t("aborted", { message: message ?? t("unknownErrorSentence") })}
       </p>
       <p className="mt-2 text-[12px] leading-relaxed text-foreground-muted">
-        Your browser-storage bundles are untouched.
+        {t("untouched")}
       </p>
       <div className="mt-5 flex items-center justify-end">
         <button
           onClick={onClose}
           className="rounded-md border border-border px-3 py-1.5 text-[11px] font-bold text-foreground-muted transition-all hover:bg-background-tertiary hover:text-foreground"
         >
-          Close
+          {tUi("close")}
         </button>
       </div>
     </>
@@ -326,28 +331,35 @@ function CompleteBody({
   onFinish: () => void;
   onRetry?: () => void;
 }): ReactNode {
+  const t = useTranslations("migration");
   const failures = outcome.failed.length;
+  const bold = (chunks: React.ReactNode) => <strong>{chunks}</strong>;
+
   return (
     <>
       <p className="mt-3 text-[12px] leading-relaxed text-foreground-muted">
         {failures === 0 ? (
           <>
-            Migrated <strong>{outcome.succeeded}</strong>{" "}
-            {outcome.succeeded === 1 ? "bundle" : "bundles"}
+            {t.rich("completeSuccess", { count: outcome.succeeded, b: bold })}
             {outcome.skipped > 0 ? (
-              <> ({outcome.skipped} already existed and were skipped)</>
+              <> {t("completeSkippedSuffix", { count: outcome.skipped })}</>
             ) : null}
             .
           </>
         ) : (
           <>
-            Migrated <strong>{outcome.succeeded}</strong> of{" "}
-            <strong>{outcome.total}</strong> bundles.
+            {t.rich("completePartial", {
+              done: outcome.succeeded,
+              total: outcome.total,
+              b: bold,
+            })}
             {outcome.skipped > 0 ? (
-              <> {outcome.skipped} skipped (already on disk).</>
+              <> {t("completePartialSkipped", { count: outcome.skipped })}</>
             ) : null}{" "}
-            <span className="text-destructive">{failures} failed.</span> Your
-            browser-storage copies remain intact.
+            <span className="text-destructive">
+              {t("completeFailed", { count: failures })}
+            </span>{" "}
+            {t("completeIntact")}
           </>
         )}
       </p>
@@ -368,14 +380,14 @@ function CompleteBody({
             onClick={onRetry}
             className="rounded-md border border-border px-3 py-1.5 text-[11px] font-bold text-foreground-muted transition-all hover:bg-background-tertiary hover:text-foreground"
           >
-            Retry failed
+            {t("retryFailed")}
           </button>
         )}
         <button
           onClick={onFinish}
           className="rounded-md bg-primary px-4 py-1.5 text-[11px] font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary-hover"
         >
-          Done
+          {t("done")}
         </button>
       </div>
     </>

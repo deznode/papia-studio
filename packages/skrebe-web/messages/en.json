@@ -174,14 +174,26 @@
     "dashboard": "Dashboard",
     "dashboardBrand": "Dashboard (Papia Studio)",
     "primary": "Primary",
-    "updatesBadge": "{count, plural, one {# {item} update} other {# {item} updates}}"
+    "updatesBadge": "{count, plural, one {# {item} update} other {# {item} updates}}",
+    "brandHome": "Papia Studio — home"
   },
   "sidebar": {
     "expand": "Expand Sidebar",
     "expandShortcut": "Expand Sidebar (Cmd+\\)",
     "collapse": "Collapse Sidebar",
     "collapseShortcut": "Collapse Sidebar (Cmd+\\)",
-    "activeDocument": "Active document"
+    "activeDocument": "Active document",
+    "drafts": "Drafts",
+    "findTranslation": "Find translation…",
+    "noMarkdownFiles": "No markdown files in this project yet.",
+    "retry": "Retry",
+    "loadFilesFailed": "Couldn't load project files: {message}",
+    "project": "Project",
+    "addGlossary": "Add glossary",
+    "openGlossary": "Open glossary",
+    "addTm": "Add TM",
+    "openTm": "Open TM",
+    "tm": "TM"
   },
   "userMenu": {
     "menu": "Menu",
@@ -800,5 +812,50 @@
       "ocr": "OCR artifact",
       "nonalupec": "Non-ALUPEC"
     }
+  },
+  "storage": {
+    "browserStorage": "Browser storage",
+    "showArchived": "Show archived",
+    "switchToBrowserStorage": "Switch to browser storage",
+    "fsRequiresChromium": "Filesystem mode requires a Chromium browser. Your bundles are safe in browser storage."
+  },
+  "migration": {
+    "title": "Move bundles to this folder?",
+    "prompt": "{count, plural, one {We found <b>#</b> bundle in browser storage.} other {We found <b>#</b> bundles in browser storage.}} Write them as files into this folder? Your existing bundles stay in browser storage as a backup.",
+    "no": "No, just open the folder",
+    "yes": "Yes, migrate {count}",
+    "running": "Migrating bundles… {done} of {total}.",
+    "working": "Working…",
+    "aborted": "Migration aborted. {message}",
+    "unknownErrorSentence": "Unknown error.",
+    "untouched": "Your browser-storage bundles are untouched.",
+    "completeSuccess": "{count, plural, one {Migrated <b>#</b> bundle} other {Migrated <b>#</b> bundles}}",
+    "completeSkippedSuffix": "({count} already existed and were skipped)",
+    "completePartial": "Migrated <b>{done}</b> of <b>{total}</b> bundles.",
+    "completePartialSkipped": "{count} skipped (already on disk).",
+    "completeFailed": "{count} failed.",
+    "completeIntact": "Your browser-storage copies remain intact.",
+    "done": "Done",
+    "retryFailed": "Retry failed",
+    "errTargetDir": "Failed to read target directory",
+    "errIdbBundles": "Failed to read IDB bundles",
+    "errVanished": "Bundle vanished from IDB",
+    "errUnknown": "Unknown error"
+  },
+  "importScope": {
+    "ariaLabel": "Choose import destination",
+    "title": "Import Glossary",
+    "question": "Where should imported entries be stored?",
+    "scopeLabel": "Import scope",
+    "chooseFile": "Choose File…"
+  },
+  "restoreDialog": {
+    "title": "Restore Version?",
+    "restore": "Restore",
+    "body": "Your current work will be saved as a snapshot before restoring. You can always undo this action."
+  },
+  "theme": {
+    "toDark": "Switch to dark mode",
+    "toLight": "Switch to light mode"
   }
 }

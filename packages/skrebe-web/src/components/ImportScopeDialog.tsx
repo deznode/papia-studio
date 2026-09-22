@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ScopePillToggle } from "@/components/ui/ScopePillToggle";
 
 type GlossaryScope = "global" | "bundle";
@@ -18,6 +19,10 @@ export function ImportScopeDialog({
   onConfirm,
   onCancel,
 }: ImportScopeDialogProps) {
+  const t = useTranslations("importScope");
+  const tCommon = useTranslations("common");
+  // Scope labels are the same two the Wave 2b glossary composer already owns.
+  const tScope = useTranslations("glossaryEntry.scope");
   const [scope, setScope] = useState<GlossaryScope>("global");
 
   useEffect(() => {
@@ -41,23 +46,23 @@ export function ImportScopeDialog({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Choose import destination"
+        aria-label={t("ariaLabel")}
         className="relative w-96 max-w-[90vw] rounded-lg border border-border bg-background p-6 shadow-xl"
       >
-        <h3 className="text-sm font-bold text-foreground">Import Glossary</h3>
+        <h3 className="text-sm font-bold text-foreground">{t("title")}</h3>
         <p className="mt-2 text-[12px] text-foreground-muted">
-          Where should imported entries be stored?
+          {t("question")}
         </p>
 
         <div className="mt-3">
           <ScopePillToggle<GlossaryScope>
             value={scope}
             onChange={setScope}
-            ariaLabel="Import scope"
+            ariaLabel={t("scopeLabel")}
             options={[
               {
                 value: "global",
-                label: "All documents",
+                label: tScope("global"),
                 icon: (
                   <svg
                     className="h-3.5 w-3.5"
@@ -76,7 +81,7 @@ export function ImportScopeDialog({
               },
               {
                 value: "bundle",
-                label: "This document only",
+                label: tScope("bundle"),
                 icon: (
                   <svg
                     className="h-3.5 w-3.5"
@@ -102,13 +107,13 @@ export function ImportScopeDialog({
             onClick={onCancel}
             className="rounded-md border border-border px-3 py-1.5 text-[11px] font-bold text-foreground-muted transition-all hover:bg-background-tertiary hover:text-foreground"
           >
-            Cancel
+            {tCommon("cancel")}
           </button>
           <button
             onClick={() => onConfirm(scope)}
             className="rounded-md bg-primary px-4 py-1.5 text-[11px] font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary-hover"
           >
-            Choose File…
+            {t("chooseFile")}
           </button>
         </div>
       </div>

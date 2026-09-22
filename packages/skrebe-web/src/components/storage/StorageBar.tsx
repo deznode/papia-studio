@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import type { StorageMode } from "@/components/storage/StorageModeProvider";
 
 interface StorageModeBarProps {
@@ -42,6 +43,7 @@ export function StorageModeBar({
   savedDirectoryName,
   onReopenFolder,
 }: StorageModeBarProps): ReactNode {
+  const t = useTranslations("storage");
   const isFs = mode === "fs";
   const showReopen =
     !isFs &&
@@ -55,10 +57,7 @@ export function StorageModeBar({
         <span aria-hidden className="mt-0.5">
           💾
         </span>
-        <p>
-          Filesystem mode requires a Chromium browser. Your bundles are safe in
-          browser storage.
-        </p>
+        <p>{t("fsRequiresChromium")}</p>
       </div>
     );
   }
@@ -78,7 +77,7 @@ export function StorageModeBar({
           ) : (
             <>
               <span className="font-medium text-foreground">
-                Browser storage
+                {t("browserStorage")}
               </span>{" "}
               <span className="text-foreground-faint">
                 — saved to this device
@@ -107,7 +106,7 @@ export function StorageModeBar({
               onChange={onToggleShowArchived}
               className="h-3.5 w-3.5 accent-primary"
             />
-            Show archived
+            {t("showArchived")}
           </label>
         )}
         {isFs && (
@@ -115,7 +114,7 @@ export function StorageModeBar({
             onClick={onSwitchToIdb}
             className="rounded-md border border-border px-3 py-1.5 text-[13px] font-medium text-foreground-muted transition-all hover:bg-background-tertiary hover:text-foreground"
           >
-            Switch to browser storage
+            {t("switchToBrowserStorage")}
           </button>
         )}
       </div>

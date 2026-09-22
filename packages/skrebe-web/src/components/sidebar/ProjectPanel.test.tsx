@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { renderIntl } from "@/test/intl";
 import {
   PAPIA_GLOSSARY_VERSION,
   PAPIA_TM_VERSION,
@@ -33,7 +34,7 @@ function tmWithEntries(count: number): ProjectTM {
 
 describe("ProjectPanel", () => {
   it("renders 'Add glossary' and 'Add TM' CTAs when both null", () => {
-    render(
+    renderIntl(
       <ProjectPanel
         adapter={makeAdapter()}
         glossary={null}
@@ -58,7 +59,7 @@ describe("ProjectPanel", () => {
       ],
     };
 
-    render(
+    renderIntl(
       <ProjectPanel
         adapter={makeAdapter()}
         glossary={glossary}
@@ -77,7 +78,7 @@ describe("ProjectPanel", () => {
     const adapter = makeAdapter();
     const onReload = vi.fn(async () => {});
 
-    render(
+    renderIntl(
       <ProjectPanel
         adapter={adapter}
         glossary={null}
@@ -105,7 +106,7 @@ describe("ProjectPanel", () => {
     const adapter = makeAdapter();
     const onReload = vi.fn(async () => {});
 
-    render(
+    renderIntl(
       <ProjectPanel
         adapter={adapter}
         glossary={emptyGlossary()}
@@ -139,7 +140,7 @@ describe("ProjectPanel", () => {
       ),
     } as unknown as Parameters<typeof ProjectPanel>[0]["adapter"];
 
-    render(
+    renderIntl(
       <ProjectPanel
         adapter={adapter}
         glossary={null}
@@ -156,7 +157,7 @@ describe("ProjectPanel", () => {
   it("calls onOpenGlossary when glossary row is clicked", () => {
     const onOpenGlossary = vi.fn();
 
-    render(
+    renderIntl(
       <ProjectPanel
         adapter={makeAdapter()}
         glossary={emptyGlossary()}
@@ -173,7 +174,7 @@ describe("ProjectPanel", () => {
   it("calls onOpenTM when TM row is clicked", () => {
     const onOpenTM = vi.fn();
 
-    render(
+    renderIntl(
       <ProjectPanel
         adapter={makeAdapter()}
         glossary={null}
@@ -192,7 +193,7 @@ describe("ProjectPanel", () => {
       version: PAPIA_GLOSSARY_VERSION,
       entries: [{ id: "x", source: "x", targets: ["x"], policy: "must" }],
     };
-    render(
+    renderIntl(
       <ProjectPanel
         adapter={makeAdapter()}
         glossary={glossary}

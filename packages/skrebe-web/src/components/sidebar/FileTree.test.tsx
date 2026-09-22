@@ -1,12 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
-import {
-  render,
-  cleanup,
-  fireEvent,
-  waitFor,
-  act,
-} from "@testing-library/react";
+import { cleanup, fireEvent, waitFor, act } from "@testing-library/react";
+import { renderIntl } from "@/test/intl";
 import type { FileNode, StorageAdapter } from "@/lib/storage/adapter";
 import { FileTree } from "./FileTree";
 
@@ -39,7 +34,7 @@ const file = (path: string): FileNode => {
 describe("FileTree — lifecycle", () => {
   it("calls adapter.listFiles() on mount", async () => {
     const adapter = makeAdapter(async () => [file("a.md")]);
-    render(
+    renderIntl(
       <FileTree
         adapter={adapter}
         activeFilePath={null}
@@ -53,7 +48,7 @@ describe("FileTree — lifecycle", () => {
 
   it("re-fetches on window focus event", async () => {
     const adapter = makeAdapter(async () => [file("a.md")]);
-    render(
+    renderIntl(
       <FileTree
         adapter={adapter}
         activeFilePath={null}
@@ -75,7 +70,7 @@ describe("FileTree — section rendering", () => {
       file("outline.md"),
       file("drafts/lesson-01.md"),
     ]);
-    const { container } = render(
+    const { container } = renderIntl(
       <FileTree
         adapter={adapter}
         activeFilePath={null}
@@ -93,7 +88,7 @@ describe("FileTree — section rendering", () => {
 
   it("hides empty sections", async () => {
     const adapter = makeAdapter(async () => [file("outline.md")]);
-    const { container } = render(
+    const { container } = renderIntl(
       <FileTree
         adapter={adapter}
         activeFilePath={null}
@@ -112,7 +107,7 @@ describe("FileTree — section rendering", () => {
       file("drafts/a.md"),
       file("outline.md"),
     ]);
-    const { getAllByRole } = render(
+    const { getAllByRole } = renderIntl(
       <FileTree
         adapter={adapter}
         activeFilePath="drafts/a.md"
@@ -129,7 +124,7 @@ describe("FileTree — section rendering", () => {
   it("forwards onSelectFile from FileItem clicks", async () => {
     const adapter = makeAdapter(async () => [file("drafts/a.md")]);
     const onSelectFile = vi.fn();
-    const { getAllByRole } = render(
+    const { getAllByRole } = renderIntl(
       <FileTree
         adapter={adapter}
         activeFilePath={null}
@@ -153,7 +148,7 @@ describe("FileTree — loading and error states", () => {
     const adapter = makeAdapter(
       () => new Promise<FileNode[]>((r) => (resolve = r))
     );
-    const { container } = render(
+    const { container } = renderIntl(
       <FileTree
         adapter={adapter}
         activeFilePath={null}
@@ -170,7 +165,7 @@ describe("FileTree — loading and error states", () => {
     const adapter = makeAdapter(async () => {
       throw new Error("Permission denied");
     });
-    const { container, getByRole } = render(
+    const { container, getByRole } = renderIntl(
       <FileTree
         adapter={adapter}
         activeFilePath={null}
@@ -187,7 +182,7 @@ describe("FileTree — loading and error states", () => {
     const adapter = makeAdapter(async () => {
       throw new Error("boom");
     });
-    const { getByRole } = render(
+    const { getByRole } = renderIntl(
       <FileTree
         adapter={adapter}
         activeFilePath={null}
@@ -201,7 +196,7 @@ describe("FileTree — loading and error states", () => {
 
   it("shows empty-state copy when project has no markdown", async () => {
     const adapter = makeAdapter(async () => []);
-    const { container } = render(
+    const { container } = renderIntl(
       <FileTree
         adapter={adapter}
         activeFilePath={null}
@@ -220,7 +215,7 @@ describe("FileTree — sectionConfig override (Wave 3 forward-compatibility)", (
       file("lessons/intro.md"),
       file("drafts/skip.md"),
     ]);
-    const { container } = render(
+    const { container } = renderIntl(
       <FileTree
         adapter={adapter}
         activeFilePath={null}
@@ -246,7 +241,7 @@ describe("FileTree — cleanup", () => {
 
   it("removes the focus listener on unmount", async () => {
     const adapter = makeAdapter(async () => [file("a.md")]);
-    const { unmount } = render(
+    const { unmount } = renderIntl(
       <FileTree
         adapter={adapter}
         activeFilePath={null}

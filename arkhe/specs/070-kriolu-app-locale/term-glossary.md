@@ -630,6 +630,85 @@ abstraction ("selection", "canonical"), prefer the plain description.
 
 ---
 
+## Rulings — Joaquim, 2026-09-21 (Wave 2b, T-16 session 2)
+
+The other 113 keys, packet `wave-2b-review-session-2.md` (5 construction flags, 15 new word
+types, 93 to skim). **5 strings revised, 108 kept.** This closes T-16's merge gate.
+
+### New words kept as drafted (Part B)
+
+| Word                      | Meaning         | Sites | Note                                                                                                                 |
+| ------------------------- | --------------- | ----: | -------------------------------------------------------------------------------------------------------------------- |
+| `opsional`                | optional        |     5 | The `(opsional)` parenthetical is now the settled field-label convention                                             |
+| `kontestu`                | context         |     1 | Kept over `Nota` — the word composer already has its own `Nota (opsional)`                                           |
+| `uzu`                     | usage           |     1 | Noun of `uza` (wordlist conf 1.0) — the strongest evidence any Part B word has                                       |
+| `sinonimu`                | synonym         |     2 | Kept over `Otu palavra`, which would collide with the popover title `Otu opson`                                      |
+| `varianti`                | variant         |     1 | Matches the `dialect_variants` shape the dictionary data actually stores                                             |
+| `neutru`                  | neutral         |     1 | Default register row                                                                                                 |
+| `formal` / `informal`     | formal/informal |     2 | Spelled identically to English, on purpose                                                                           |
+| `parsial`                 | partial         |     1 | TM gutter suffix, beside a `[95-99%]` band                                                                           |
+| `motivu` **and** `pamodi` | reason / why    |     2 | **Both kept** on one control: heading `Pamodi?`, aria-label uses `motivu`                                            |
+| `ex.:`                    | e.g.            |     3 | Held from session 1 even though `ezemplu` → `izemplu` — a conventional abbreviation in its own right, not a clipping |
+
+### Revised
+
+| Key                                                                    | Was                                                 | Now                                            | Why                                                                                                                                                                  |
+| ---------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `editorView.draftUnchanged`                                            | `traduson di agora`                                 | `traduson di gosi`                             | The badiu word for "now" over the Portuguese-shaped `agora`, whose only wordlist record is the `confidence: 0` junk one (`[GLOSS LEAKAGE] Mirror`)                   |
+| `proofread.allSet`                                                     | `Tudu prontu — bu Kriolu ta parse limpu.`           | `Tudu prontu.`                                 | Dropped the tail. `Tudu prontu` was already ruled (`popover.allSet`), so this introduces **no** new word — retires both `limpu` and the unflagged `parse`            |
+| `proofread.rejectConfirm.message`                                      | `…ki inda sta abertu. Bu pode pasa Reviza otu bes…` | `…ki inda falta. Bu pode faze Reviza otu bes…` | Two fixes in one string: `falta` is attested 1.0 and already ruled in `rail.remaining`; `faze otu bes` is the ruled "re-run" (A1)                                    |
+| `proofread.popover.hoverHint`                                          | `Mete kursor riba di un mudansa`                    | `Pasa mouse riba di un mudansa`                | `Mete kursor` is the ruled phrase for the **text** caret (`editor.placeCursorFirst`); these ✓/✕ appear on **mouse** hover. One phrase must not name two devices (A3) |
+| `wordEntry.fields.example` · `glossaryEntry.fields.contextPlaceholder` | `ezemplu`                                           | `izemplu`                                      | `i-` opening, closer to the pronounced unstressed vowel                                                                                                              |
+
+### Words that did **not** enter the catalog
+
+`abertu`, `limpu`, `parse`, `agora` — each displaced by a revision above rather than ruled out
+on its own merits. Also `resolvedu` / `rezolvidu`: offered during the session and withdrawn.
+
+⚠️ **A bad option was offered and corrected mid-session.** `ki inda ka resolvedu` was presented
+as "matching the rail's own resolved vocabulary." It does not — `resolvedu` appears **nowhere**
+in `kea.json`, because `rail.allResolved` deliberately avoids the word (`Ka falta ninhun
+proposta.`). It was also mis-formed: ALUPEC participles are `-adu`/`-idu` with intervocalic
+s→z, so it would be `rezolvidu`, and neither spelling nor the base `rezolvi` is attested. It was
+picked on the strength of the false claim, then re-ruled to `falta` once corrected. **Lesson:
+"reuses existing vocabulary" is a checkable claim — grep the catalog before asserting it.**
+
+### Part A dispositions (construction flags)
+
+| Flag    | String                            | Ruling                                                                              |
+| ------- | --------------------------------- | ----------------------------------------------------------------------------------- |
+| A1      | `proofread.rejectConfirm.message` | **Revised** — see table above                                                       |
+| A2      | `(opsional si e Ka uza)`          | **Kept.** Null-subject copula (`E bon.`) is ordinary Kriolu                         |
+| A3      | `proofread.popover.hoverHint`     | **Revised** — see table above                                                       |
+| A4 / A5 | `wordEntry.eyebrow.editing`       | **Kept** as `Ta edita`, matching the ruled `Ta edita regra` in the sibling composer |
+
+### Part C skim (93 strings) — 5 flags raised, all kept
+
+A reverse-collapse check the sweep script did not run (**many English → one Kriolu**) found 9
+hits across the whole catalog, all benign: casing variants (`Garda mudansa`, `Dokumentu nobu`,
+`Eru di OCR`, `Pa konfirma`) or the same activity on two surfaces (`Ta reviza…` for both
+"Proofreading…" and "Running…"). Nothing to rule.
+
+| Flag | String                             | Ruling                                                                                                                                                            |
+| ---- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C1   | `proofread.rail.ariaLabel`         | **Kept** `Proposta pa reviza`, though `pa` reads "to be proofread" where these come **from** Reviza. Screen-reader-only; lowercase `reviza` reads as the activity |
+| C2   | `proofread.card.editRevision`      | **Kept** `mudansa` for "revision". A revision and a change are one object here; Kriolu need not split them                                                        |
+| C3   | `wordEntry.fields.notePlaceholder` | **Kept** the dropped "Optional" — the field label carries `(opsional)`                                                                                            |
+| C4   | `proofread.popover.title`          | **Kept** the dropped "Proofread" — the popover is visibly a Reviza popover                                                                                        |
+| C5   | `proofread.toolbar.runOptions`     | **Kept** `Opson` for "Run options" — the menu is already inside Reviza ▾                                                                                          |
+
+**Note on the method.** Session 1 replaced borrowings that only mirrored an English UI
+abstraction. Session 2 went further in the same direction and twice removed a word rather than
+choose one: `proofread.allSet` collapsed to an already-ruled phrase, and `abertu` gave way to
+the attested `falta`. Three of the five revisions **reduce** the catalog's new-word count. The
+two that add (`gosi`, `mouse`) each replace a word that was wrong rather than merely unattested.
+
+⚠️ `gosi` is **absent from the wordlist**, as were `agora`'s valid senses, `atual`, `parse` and
+all 15 Part B words. Attestation gave no signal anywhere in this session — the wordlist is a
+partial dictionary and absence is weak evidence. Every ruling here is a speaker judgment.
+
+---
+
 ## Verification
 
 The ALUPEC linter was run over every proposed Kriolu form in this file (extracted to a

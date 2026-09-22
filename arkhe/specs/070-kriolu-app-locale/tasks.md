@@ -456,7 +456,7 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: content
 **Priority**: P0
 **Effort**: L
-**Status**: IN REVIEW (2026-09-18) — drafting done; Joaquim's review is the merge gate
+**Status**: COMPLETED (2026-09-21) — merge gate closed; sessions 1 + 2 ruled all 182 keys
 **Dependencies**: T-05, T-15
 **Wave**: 2b
 **Files**: `messages/kea.json`, 2b test files
@@ -467,7 +467,7 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 - [x] Rule-category chips read naturally in Kriolu — these are the strings a Kriolu user reads most often
 - [x] 2b text-asserting tests pass under `en` unchanged; one 2b component asserted under `kea`
 - [x] Parity + ALUPEC gates green
-- [ ] **Merge gate:** Joaquim reviews the 2b diff; revisions recorded in `wave-2b-context.md`
+- [x] **Merge gate:** Joaquim reviews the 2b diff; revisions recorded in `wave-2b-context.md` — **closed 2026-09-21**, session 2 ruled the remaining 113 keys (5 revised, 108 kept)
 
 ---
 

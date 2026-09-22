@@ -299,7 +299,7 @@
     "tmTranslatedOnly": "{count, plural, one {Traduzidu: # frazi di memoria} other {Traduzidu: # frazi di memoria}}",
     "makeDraft": "Faze un raskunhu",
     "makeDraftDescription": "Skrebe ta le bu testu na ingles i ta faze un primeru raskunhu na Kriolu — bu ta reviza i limpa kada linha.",
-    "draftUnchanged": "Raskunhu di IA e igual ku traduson di agora — ka ten mudansa."
+    "draftUnchanged": "Raskunhu di IA e igual ku traduson di gosi — ka ten mudansa."
   },
   "modeConvert": {
     "monolingual": "Na un lingua so",
@@ -567,11 +567,11 @@
   "proofread": {
     "acceptAll": "Aseita tudu",
     "rejectAll": "Rejeita tudu",
-    "allSet": "Tudu prontu — bu Kriolu ta parse limpu.",
+    "allSet": "Tudu prontu.",
     "proposalCount": "{count, plural, one {# proposta} other {# proposta}}",
     "rejectConfirm": {
       "title": "Rejeita tudu proposta?",
-      "message": "Bu ta perde tudu proposta ki inda sta abertu. Bu pode pasa Reviza otu bes na barra di feramenta pa es volta."
+      "message": "Bu ta perde tudu proposta ki inda falta. Bu pode faze Reviza otu bes na barra di feramenta pa es volta."
     },
     "toolbar": {
       "trigger": "Reviza",
@@ -600,7 +600,7 @@
       "allSet": "Tudu prontu",
       "changeCount": "{count, plural, one {# mudansa} other {# mudansa}}",
       "reject": "Rejeita",
-      "hoverHint": "Mete kursor riba di un mudansa pa ✓ / ✕"
+      "hoverHint": "Pasa mouse riba di un mudansa pa ✓ / ✕"
     },
     "card": {
       "ariaLabel": "Proposta {anchor}",
@@ -676,7 +676,7 @@
       "englishPlaceholder": "ex.: food",
       "pos": "Klasi di palavra",
       "dialect": "Dialetu",
-      "example": "Frazi di ezemplu (opsional)",
+      "example": "Frazi di izemplu (opsional)",
       "examplePlaceholder": "ex.: N ta gosta di kumida.",
       "why": "Pamodi?",
       "note": "Nota (opsional)",
@@ -725,7 +725,7 @@
       "prefilledHint": "Ben di palavra di disionariu, ja na ALUPEC.",
       "policy": "Regra",
       "context": "Kontestu (opsional)",
-      "contextPlaceholder": "Ezemplu di uzu…",
+      "contextPlaceholder": "Izemplu di uzu…",
       "notes": "Nota (opsional)",
       "notesPlaceholder": "Nota pa editor…"
     },

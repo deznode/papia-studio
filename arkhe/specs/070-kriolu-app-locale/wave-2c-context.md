@@ -132,8 +132,12 @@ fails that test and only that test.
 **Approved as drafted:** `dokumentu` for "bundle" throughout (Part C item 2), `Muda pa modu skuru/klaru`,
 `prujetu`, `Mostra arkivadu`, `sin`/`nau`, `komu`, `Chromium`.
 
-**New advisory (false positive):** `ALUPEC_NEGATION_KA_POS` on `migration.errVanished`. The rule
-doesn't know `atxa` is a verb.
+**Wordlist fix it forced:** `Ka atxa dokumentu` raised `ALUPEC_NEGATION_KA_POS`, which broke the
+repo-root `lint:catalogs:test` pin (exactly 3 advisories). The cause was data, not the rule: the
+extraction row for `atxa` read `pos: "noun"`, `english: "Direction"`, although its `sense` was
+already "find". A curator record in `arkhe/audit/wordlist-additions.json` now corrects `pos` → `verb`
+and `english` → `Find`, and the catalog is back to 3 advisories. The package-level gate had passed
+because only the repo-root gate carries the pin.
 
 ## Verification
 

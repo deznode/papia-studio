@@ -10,8 +10,8 @@
     "with_synonyms": 896,
     "by_pos": {
       "pron": 13,
-      "noun": 1689,
-      "verb": 910,
+      "noun": 1688,
+      "verb": 911,
       "adj": 500,
       "intj": 6,
       "adv": 52,
@@ -2673,8 +2673,8 @@
     },
     {
       "word": "atxa",
-      "english": "Direction",
-      "pos": "noun",
+      "english": "Find",
+      "pos": "verb",
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 0.8,

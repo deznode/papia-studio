@@ -110,6 +110,31 @@ see and matching nothing. One `untitled` value now drives both, and the test typ
 rather than asserting the label — **proven non-vacuous**: reverting the filter to `"Untitled"`
 fails that test and only that test.
 
+## Review — Joaquim, 2026-09-25 (T-18 merge gate)
+
+12 of 47 keys revised (plus one Wave 2a key for consistency). The rest were approved as drafted.
+
+| Key                                | Draft                                        | Ruled                                       | Why                                                                               |
+| ---------------------------------- | -------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------- |
+| `migration.aborted`                | `Trabadju para. {message}`                   | `Ka konsigi muda. {message}`                | Names what failed and reuses `ka konsigi` + `muda`, so `para` isn't needed        |
+| `migration.completePartialSkipped` | `{count} ka muda (ja tinha na pasta).`       | `{count} ka muda.`                          | Reason dropped. `tinha` read as non-neutral                                       |
+| `migration.completeSkippedSuffix`  | `({count} ja tinha i ka muda)`               | `({count} ka muda)`                         | Same                                                                              |
+| `migration.completeIntact`         | `…ta fika interu.`                           | `…ka muda.`                                 | Matches `migration.untouched`, so `interu` isn't needed                           |
+| `migration.errVanished`            | `Dokumentu disparse di memoria di navegador` | `Ka atxa dokumentu na memoria di navegador` | Reuses `atxa`, so `disparse` isn't needed                                         |
+| `migration.prompt`                 | `Bu kre gardal komu fitxeru…?`               | `Garda komu fitxeru…?`                      | `-l` was singular for plural bundles. Object dropped instead of switching to `-s` |
+| `restoreDialog.title`              | `Volta pa es verson?`                        | `Uza es verson?`                            | "Use this version"                                                                |
+| `restoreDialog.restore`            | `Volta`                                      | `Uza`                                       | Same                                                                              |
+| `restoreDialog.body`               | `Antis di volta, … Bu pode disfazel senpri.` | `Antis di uza, … Bu pode disfaze senpri.`   | Same, and the clitic object dropped                                               |
+| `importScope.question`             | `Undi ki entrada importadu debe fika?`       | `Undi ki entrada debe fika?`                | The dialog already says "import"                                                  |
+| `storage.fsRequiresChromium`       | `…sta seguru na memoria…`                    | `…sta la na memoria…`                       | Avoids `seguru`                                                                   |
+| `versionHistory.restore` (2a)      | `Volta pa es verson`                         | `Uza es verson`                             | Matches the dialog it opens                                                       |
+
+**Approved as drafted:** `dokumentu` for "bundle" throughout (Part C item 2), `Muda pa modu skuru/klaru`,
+`prujetu`, `Mostra arkivadu`, `sin`/`nau`, `komu`, `Chromium`.
+
+**New advisory (false positive):** `ALUPEC_NEGATION_KA_POS` on `migration.errVanished`. The rule
+doesn't know `atxa` is a verb.
+
 ## Verification
 
 - `pnpm lint` (repo root) — clean; 17 pre-existing warnings, 0 errors

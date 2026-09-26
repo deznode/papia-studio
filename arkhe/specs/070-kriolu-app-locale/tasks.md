@@ -498,7 +498,7 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: content
 **Priority**: P1
 **Effort**: M
-**Status**: IN REVIEW (2026-09-22) — drafting done; Joaquim's review is the merge gate
+**Status**: COMPLETED (2026-09-25) — review closed, 12 keys + 1 Wave 2a key revised
 **Dependencies**: T-05, T-17
 **Wave**: 2c
 **Files**: `messages/kea.json`, 2c test files
@@ -508,7 +508,7 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 - [x] Same copy bar as T-11; terms match `term-glossary.md`
 - [x] Error and migration copy reads as guidance, not as a translated stack trace
 - [x] Parity + ALUPEC gates green — 659 strings clean, 3 pinned advisories; parity exact at 658 keys
-- [ ] **Merge gate:** Joaquim reviews the 2c diff; revisions recorded in `wave-2c-context.md` — packet `wave-2c-review.md` (47 keys, 17 new word types)
+- [x] **Merge gate:** Joaquim reviews the 2c diff; revisions recorded in `wave-2c-context.md` — closed 2026-09-25, 12 of 47 revised (see "Review — Joaquim, 2026-09-25")
 
 ---
 

@@ -498,7 +498,7 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: content
 **Priority**: P1
 **Effort**: M
-**Status**: COMPLETED (2026-09-25) — review closed, 12 keys + 1 Wave 2a key revised
+**Status**: COMPLETED (2026-09-25) — review closed, 11 keys + 1 Wave 2a key revised
 **Dependencies**: T-05, T-17
 **Wave**: 2c
 **Files**: `messages/kea.json`, 2c test files
@@ -508,7 +508,7 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 - [x] Same copy bar as T-11; terms match `term-glossary.md`
 - [x] Error and migration copy reads as guidance, not as a translated stack trace
 - [x] Parity + ALUPEC gates green — 659 strings clean, 3 pinned advisories; parity exact at 658 keys
-- [x] **Merge gate:** Joaquim reviews the 2c diff; revisions recorded in `wave-2c-context.md` — closed 2026-09-25, 12 of 47 revised (see "Review — Joaquim, 2026-09-25")
+- [x] **Merge gate:** Joaquim reviews the 2c diff; revisions recorded in `wave-2c-context.md` — closed 2026-09-25, 11 of 47 revised (see "Review — Joaquim, 2026-09-25")
 
 ---
 
@@ -519,22 +519,23 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: test
 **Priority**: P0
 **Effort**: M
-**Status**: COMPLETED (2026-09-25). 3 defects found and fixed, see below
+**Status**: COMPLETED (2026-09-25). 3 defects found and fixed, plus a 4th from code review, see below
 **Dependencies**: T-13, T-16, T-18
 **Wave**: V
-**Files**: 11 router call sites, `StorageBar.tsx`, `src/__tests__/locale-aware-navigation.test.ts`
+**Files**: 11 router call sites, `StorageBar.tsx`, `src/__tests__/locale-aware-navigation.test.ts`; review follow-up: `EntryDetail.tsx`, `useDictionaryEntries.ts`, `active-file.ts`
 
 #### Acceptance Criteria
 
 - [x] `<html lang>` correct across **client-side** navigation in the app surface. Verified in Chromium against a production build: `kea` on every step of skrebe → new doc → back → reopen → dictionary → skrebe, and `en` ↔ `kea` through the switcher
 - [x] `/kea/skrebe` → open a document → `/kea/editor/{id}` stays prefixed; back returns to `/kea/skrebe`. Verified **with the `NEXT_LOCALE` cookie deleted**, and zero requests to unprefixed app paths
-- [x] No bare `<a href>` or `next/link` drops the prefix. **Defect 1 (fixed):** 11 files took `useRouter`/`redirect` from `next/navigation`, so `router.push("/editor/…")` dropped `/kea`. Measured before the fix: the RSC fetch failed, the router fell back to a full page load, and the proxy 307'd back to `/kea` only because the cookie was set. All 11 now use `@/i18n/navigation`, and `locale-aware-navigation.test.ts` guards it (proven by reintroducing one import). `useDictionaryEntries.ts` is the one allow-listed exception: it pairs `next/navigation`'s router with its _prefixed_ `usePathname`, which is correct
+- [x] No bare `<a href>` or `next/link` drops the prefix. **Defect 1 (fixed):** 11 files took `useRouter`/`redirect` from `next/navigation`, so `router.push("/editor/…")` dropped `/kea`. Measured before the fix: the RSC fetch failed, the router fell back to a full page load, and the proxy 307'd back to `/kea` only because the cookie was set. All 11 now use `@/i18n/navigation`, and `locale-aware-navigation.test.ts` guards it (proven by reintroducing one import). Code review follow-up: `useDictionaryEntries.ts`, the one allow-listed exception, moved to `@/i18n/navigation` too, and the guard now also covers `permanentRedirect`, `next/navigation`'s prefixed `usePathname`, `next/link`, namespace/re-export/dynamic imports and bare `<a href="/…">`. It caught one bare anchor the manual pass missed: `EntryDetail`'s "Open in glossary" link, now the locale-aware `Link`
 - [x] `papia://` desktop-shell deep links resolve under `/kea`. `routeDeepLink` does a full `loadURL`, so `papia://editor/x` reaches `/kea/editor/x` via the cookie redirect (307, curl), and `papia://kea/editor/x` serves 200 with `lang="kea"`. desktop-shell tests 51/51. The Electron app itself was not launched
 
 **Also found and fixed:**
 
 - **Defect 2:** `DictionaryWorkbench` compared the prefixed pathname to `"/dictionary/new"`, so the add-word modal could never open from its URL under `/kea`. It now uses next-intl's `usePathname`.
 - **Defect 3:** T-17 missed five `StorageBar` strings (`— saved to this device`, `— files on disk`, `(folder)`, and Reopen with its tooltip). They rendered English under `/kea` and were found in the browser. Kriolu approved by Joaquim 2026-09-25, and `kea-storage-surface.test.tsx` now pins them.
+- **Defect 4 (code review):** `getActiveFile()` parsed the URL with `parseSkrebeEditorUrl`, which only accepts `/editor/…`. Once the router kept `/kea`, every Kriolu FS-mode URL failed the parse, so `?file=` was ignored and a nested file opened as "Document not found" (or as a root-level namesake). `active-file.ts` now strips the locale segment first; `active-file.test.ts` pins the `/kea` cases.
 
 **Open question (not a regression):** a new document's default title is _stored_ in the creator's locale, so the English sidebar lists `Dokumentu sen titulu` next to `Untitled Document`.
 

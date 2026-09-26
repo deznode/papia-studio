@@ -5,8 +5,10 @@
  * show the "Custom catalog" indicator when the user has overridden the URL.
  *
  * We mock the network/Dexie boundaries (`useCatalog`, `useInstalledPresets`,
- * `useMarketplaceOnboarding`, `next/navigation`) and exercise the settings
+ * `useMarketplaceOnboarding`, `@/i18n/navigation`) and exercise the settings
  * hydration path through the real `settingsService` + fake-indexeddb.
+ * `next/navigation` (the page's `useSearchParams`) comes from the global stub
+ * in `src/test/setup-dom.ts`.
  */
 
 import "fake-indexeddb/auto";
@@ -35,11 +37,6 @@ vi.mock("@/hooks/useMarketplaceOnboarding", () => ({
 }));
 
 const routerReplaceMock = vi.fn();
-vi.mock("next/navigation", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("next/navigation")>()),
-  useSearchParams: () => new URLSearchParams(),
-  usePathname: () => "/marketplace",
-}));
 vi.mock("@/i18n/navigation", () => ({
   useRouter: () => ({ replace: routerReplaceMock, push: vi.fn() }),
 }));

@@ -112,7 +112,7 @@ fails that test and only that test.
 
 ## Review — Joaquim, 2026-09-25 (T-18 merge gate)
 
-12 of 47 keys revised (plus one Wave 2a key for consistency). The rest were approved as drafted.
+11 of 47 keys revised (plus one Wave 2a key for consistency). The rest were approved as drafted.
 
 | Key                                | Draft                                        | Ruled                                       | Why                                                                               |
 | ---------------------------------- | -------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------- |

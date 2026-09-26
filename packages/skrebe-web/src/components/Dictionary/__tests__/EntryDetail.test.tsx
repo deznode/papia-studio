@@ -206,6 +206,27 @@ describe("EntryDetail — glossary inlay (spec 049 T-08)", () => {
     expect(link).not.toBeNull();
   });
 
+  // Spec 070 T-19: under `en` the prefixed and unprefixed URLs coincide, so
+  // only a `kea` render can tell the locale-aware `Link` from the bare
+  // `<a href>` it replaced, which sent a Kriolu reader to the English glossary.
+  it("'Open in glossary' keeps the /kea prefix under kea", () => {
+    const glossary = [glossEntry("g1", "to swallow", ["nguli"], "should")];
+    const index = buildCrossRefIndex(glossary, [], []);
+    const { container } = renderIntl(
+      <EntryDetail
+        entry={makeEntry()}
+        correction={undefined}
+        onSave={vi.fn()}
+        crossRefIndex={index}
+      />,
+      "kea"
+    );
+    const link = container.querySelector(
+      'a[href="/kea/glossary?selectedId=g1"]'
+    );
+    expect(link).not.toBeNull();
+  });
+
   it("Risk 2: lookup uses correction-overridden English (effectiveEnglish), NOT raw entry.gloss", () => {
     // Glossary has an entry for the *corrected* English, NOT the raw entry gloss.
     const glossary = [

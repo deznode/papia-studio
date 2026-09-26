@@ -45,11 +45,10 @@ export function StorageModeBar({
 }: StorageModeBarProps): ReactNode {
   const t = useTranslations("storage");
   const isFs = mode === "fs";
-  const showReopen =
-    !isFs &&
-    fsAvailable &&
-    Boolean(savedDirectoryName) &&
-    Boolean(onReopenFolder);
+  // The saved folder's name when the Reopen CTA should show, else nothing.
+  // Folding the condition into the value narrows it to `string` below.
+  const reopenName =
+    !isFs && fsAvailable && onReopenFolder ? savedDirectoryName : null;
 
   if (!fsAvailable) {
     return (
@@ -88,16 +87,16 @@ export function StorageModeBar({
       </div>
 
       <div className="flex items-center gap-3">
-        {showReopen && (
+        {reopenName ? (
           <button
             onClick={onReopenFolder}
             className="flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-[13px] font-medium text-foreground transition-all hover:bg-background-tertiary"
-            title={t("reopenFolderTitle", { name: savedDirectoryName ?? "" })}
+            title={t("reopenFolderTitle", { name: reopenName })}
           >
             <span aria-hidden>📁</span>
-            {t("reopenFolder", { name: savedDirectoryName ?? "" })}
+            {t("reopenFolder", { name: reopenName })}
           </button>
-        )}
+        ) : null}
         {!isFs && (
           <label className="flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-[13px] font-medium hover:bg-background-tertiary">
             <input

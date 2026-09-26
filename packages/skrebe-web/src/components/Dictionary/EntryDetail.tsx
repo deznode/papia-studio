@@ -28,6 +28,7 @@ import {
 import { isUnverifiedEntry } from "@/lib/dictionary/visibility";
 import { XRefBadge } from "@/components/ui/XRefBadge";
 import { PolicyChip } from "@/components/ui/PolicyChip";
+import { Link } from "@/i18n/navigation";
 
 const DOT_BG: Record<string, string> = {
   primary: "bg-primary",
@@ -636,9 +637,9 @@ export const EntryDetail = forwardRef<EntryDetailHandle, EntryDetailProps>(
  *   "No glossary policy yet" + primary "Create glossary policy" button.
  *   Button is disabled in W2 — W4 will wire it via `onCreateGlossaryPolicy`.
  *
- * The "Open in glossary" link's `/glossary?selectedId=...` route is added
- * in W6; the link will 404 until then (intentional — verified via Playwright
- * in W7). The relative href avoids `useRouter` (Next.js client islands).
+ * The "Open in glossary" link targets `/glossary?selectedId=...` (W6) through
+ * the locale-aware `Link`, so a Kriolu reader keeps the `/kea` prefix — the
+ * same fix `GlossaryEntryModal` got for its duplicate-banner link.
  */
 function GlossaryInlay({
   match,
@@ -665,8 +666,8 @@ function GlossaryInlay({
             Glossary policy
           </span>
           <span aria-hidden className="flex-1" />
-          <a
-            href={`/glossary?selectedId=${encodeURIComponent(match.id)}`}
+          <Link
+            href={{ pathname: "/glossary", query: { selectedId: match.id } }}
             className="inline-flex items-center gap-1 text-[12px] font-semibold text-primary hover:text-primary-hover"
           >
             Open in glossary
@@ -684,7 +685,7 @@ function GlossaryInlay({
                 strokeLinejoin="round"
               />
             </svg>
-          </a>
+          </Link>
         </div>
         {/* Body */}
         <div className="mt-2.5 flex flex-wrap items-center gap-2">

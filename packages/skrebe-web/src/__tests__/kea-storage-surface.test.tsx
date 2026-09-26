@@ -112,6 +112,25 @@ describe("StorageBar under kea", () => {
     expect(screen.getByText(kea.storage.filesOnDisk)).toBeTruthy();
   });
 
+  // The common case, not an edge: `SkrebeApp` only knows the folder's name
+  // right after picking or reopening it, so coming back from the editor in
+  // folder mode renders the fallback.
+  it("renders the unnamed-folder fallback from the kea catalog", () => {
+    renderIntl(
+      <StorageModeBar
+        mode="fs"
+        fsAvailable
+        showArchived={false}
+        onToggleShowArchived={vi.fn()}
+        onSwitchToIdb={vi.fn()}
+      />,
+      "kea"
+    );
+
+    expect(screen.getByText(kea.storage.folderFallback)).toBeTruthy();
+    expect(screen.queryByText(en.storage.folderFallback)).toBeNull();
+  });
+
   // Spec 070 T-19: these suffixes and the Reopen button were missed by T-17 and
   // rendered English under /kea, found in a browser rather than by a test.
   it("renders the storage suffix and the Reopen action from the kea catalog", () => {
@@ -130,12 +149,18 @@ describe("StorageBar under kea", () => {
 
     expect(screen.getByText(kea.storage.savedToDevice)).toBeTruthy();
     expect(screen.queryByText(en.storage.savedToDevice)).toBeNull();
+
+    const withName = (message: string) => message.replace("{name}", "papers");
     const reopen = screen.getByRole("button", {
-      name: /Abri “papers” otu bes/,
+      name: withName(kea.storage.reopenFolder),
     });
     expect(reopen.getAttribute("title")).toBe(
-      "Da permison pa “papers” otu bes i muda pa modu di pasta"
+      withName(kea.storage.reopenFolderTitle)
     );
+    // `textContent`, not `queryByText`: the button's text also carries the
+    // aria-hidden emoji, so an exact-text English query would be null anyway.
+    expect(reopen.textContent).not.toContain(withName(en.storage.reopenFolder));
+    expect(reopen.textContent).not.toContain("{name}");
   });
 });
 

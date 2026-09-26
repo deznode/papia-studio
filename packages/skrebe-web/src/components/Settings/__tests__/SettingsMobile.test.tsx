@@ -5,6 +5,7 @@ import { render, fireEvent } from "@testing-library/react";
 import { SettingsMobile } from "../SettingsMobile";
 import { SettingsProvider } from "@/context/SettingsContext";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { IntlHarness } from "@/test/intl";
 
 beforeEach(() => {
   document.body.replaceChildren();
@@ -23,13 +24,18 @@ beforeEach(() => {
   );
 });
 
+// The intl provider mirrors `(app)/layout.tsx`. Sections that navigate —
+// MarketplaceSection (`useRouter`) and DictionarySection (`Link`), both from
+// `@/i18n/navigation` — throw without it once their category is opened.
 function renderShell() {
   return render(
-    <ThemeProvider>
-      <SettingsProvider>
-        <SettingsMobile onSettingChange={() => {}} />
-      </SettingsProvider>
-    </ThemeProvider>
+    <IntlHarness>
+      <ThemeProvider>
+        <SettingsProvider>
+          <SettingsMobile onSettingChange={() => {}} />
+        </SettingsProvider>
+      </ThemeProvider>
+    </IntlHarness>
   );
 }
 

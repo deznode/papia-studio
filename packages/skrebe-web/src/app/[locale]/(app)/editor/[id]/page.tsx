@@ -993,11 +993,12 @@ export default function EditorPage() {
 
   // Handlers
   // W7 §10b — mode must be chosen explicitly at creation time via the
-  // StartChooser on Home. Bouncing the sidebar `+ New` to `/` keeps a
-  // single creation funnel; silently calling `adapter.create()` here
-  // would drop the bundle into monolingual mode without the chooser.
+  // StartChooser on Home (`/skrebe`; `/` is the marketing landing page).
+  // Bouncing the sidebar `+ New` there keeps a single creation funnel;
+  // silently calling `adapter.create()` here would drop the bundle into
+  // monolingual mode without the chooser.
   const handleNewBundle = () => {
-    router.push("/");
+    router.push("/skrebe");
   };
 
   const handleSelectBundle = (id: string) => {

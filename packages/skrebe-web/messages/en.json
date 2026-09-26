@@ -817,7 +817,12 @@
     "browserStorage": "Browser storage",
     "showArchived": "Show archived",
     "switchToBrowserStorage": "Switch to browser storage",
-    "fsRequiresChromium": "Filesystem mode requires a Chromium browser. Your bundles are safe in browser storage."
+    "fsRequiresChromium": "Filesystem mode requires a Chromium browser. Your bundles are safe in browser storage.",
+    "savedToDevice": "— saved to this device",
+    "filesOnDisk": "— files on disk",
+    "folderFallback": "(folder)",
+    "reopenFolder": "Reopen “{name}”",
+    "reopenFolderTitle": "Re-grant permission for \"{name}\" and switch to filesystem mode"
   },
   "migration": {
     "title": "Move bundles to this folder?",

@@ -109,6 +109,33 @@ describe("StorageBar under kea", () => {
 
     expect(screen.getByText(kea.storage.switchToBrowserStorage)).toBeTruthy();
     expect(screen.queryByText(en.storage.switchToBrowserStorage)).toBeNull();
+    expect(screen.getByText(kea.storage.filesOnDisk)).toBeTruthy();
+  });
+
+  // Spec 070 T-19: these suffixes and the Reopen button were missed by T-17 and
+  // rendered English under /kea, found in a browser rather than by a test.
+  it("renders the storage suffix and the Reopen action from the kea catalog", () => {
+    renderIntl(
+      <StorageModeBar
+        mode="idb"
+        fsAvailable
+        savedDirectoryName="papers"
+        onReopenFolder={vi.fn()}
+        showArchived={false}
+        onToggleShowArchived={vi.fn()}
+        onSwitchToIdb={vi.fn()}
+      />,
+      "kea"
+    );
+
+    expect(screen.getByText(kea.storage.savedToDevice)).toBeTruthy();
+    expect(screen.queryByText(en.storage.savedToDevice)).toBeNull();
+    const reopen = screen.getByRole("button", {
+      name: /Abri “papers” otu bes/,
+    });
+    expect(reopen.getAttribute("title")).toBe(
+      "Da permison pa “papers” otu bes i muda pa modu di pasta"
+    );
   });
 });
 

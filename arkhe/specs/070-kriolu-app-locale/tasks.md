@@ -519,17 +519,24 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: test
 **Priority**: P0
 **Effort**: M
-**Status**: DEFERRED
+**Status**: COMPLETED (2026-09-25). 3 defects found and fixed, see below
 **Dependencies**: T-13, T-16, T-18
 **Wave**: V
-**Files**: —
+**Files**: 11 router call sites, `StorageBar.tsx`, `src/__tests__/locale-aware-navigation.test.ts`
 
 #### Acceptance Criteria
 
-- [ ] `<html lang>` correct across **client-side** navigation in the app surface — verified in a browser, not by `curl`
-- [ ] `/kea/skrebe` → open a document → `/kea/editor/{id}` stays prefixed; back returns to `/kea/skrebe`
-- [ ] No bare `<a href>` or `next/link` drops the prefix; note that `Link locale="en"` emits `/en/...` and a 307 — the English URL is the unprefixed one
-- [ ] `papia://` desktop-shell deep links resolve under `/kea`
+- [x] `<html lang>` correct across **client-side** navigation in the app surface. Verified in Chromium against a production build: `kea` on every step of skrebe → new doc → back → reopen → dictionary → skrebe, and `en` ↔ `kea` through the switcher
+- [x] `/kea/skrebe` → open a document → `/kea/editor/{id}` stays prefixed; back returns to `/kea/skrebe`. Verified **with the `NEXT_LOCALE` cookie deleted**, and zero requests to unprefixed app paths
+- [x] No bare `<a href>` or `next/link` drops the prefix. **Defect 1 (fixed):** 11 files took `useRouter`/`redirect` from `next/navigation`, so `router.push("/editor/…")` dropped `/kea`. Measured before the fix: the RSC fetch failed, the router fell back to a full page load, and the proxy 307'd back to `/kea` only because the cookie was set. All 11 now use `@/i18n/navigation`, and `locale-aware-navigation.test.ts` guards it (proven by reintroducing one import). `useDictionaryEntries.ts` is the one allow-listed exception: it pairs `next/navigation`'s router with its _prefixed_ `usePathname`, which is correct
+- [x] `papia://` desktop-shell deep links resolve under `/kea`. `routeDeepLink` does a full `loadURL`, so `papia://editor/x` reaches `/kea/editor/x` via the cookie redirect (307, curl), and `papia://kea/editor/x` serves 200 with `lang="kea"`. desktop-shell tests 51/51. The Electron app itself was not launched
+
+**Also found and fixed:**
+
+- **Defect 2:** `DictionaryWorkbench` compared the prefixed pathname to `"/dictionary/new"`, so the add-word modal could never open from its URL under `/kea`. It now uses next-intl's `usePathname`.
+- **Defect 3:** T-17 missed five `StorageBar` strings (`— saved to this device`, `— files on disk`, `(folder)`, and Reopen with its tooltip). They rendered English under `/kea` and were found in the browser. Kriolu approved by Joaquim 2026-09-25, and `kea-storage-surface.test.tsx` now pins them.
+
+**Open question (not a regression):** a new document's default title is _stored_ in the creator's locale, so the English sidebar lists `Dokumentu sen titulu` next to `Untitled Document`.
 
 ---
 
@@ -538,20 +545,20 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: test
 **Priority**: P0
 **Effort**: M
-**Status**: DEFERRED
+**Status**: IN PROGRESS (2026-09-25). 3 workflows + desktop launch remain
 **Dependencies**: T-19
 **Wave**: V
 **Files**: —
 
 #### Acceptance Criteria
 
-- [ ] `pnpm lint` clean at the **repo root** (also runs the docs-frontmatter checker)
-- [ ] `pnpm test:web` and `pnpm -r test` pass
-- [ ] `pnpm build:web` succeeds; route manifest inspected for unexpected pre-rendering losses
-- [ ] Autosave, proofread run, AI draft, TM reuse, glossary add, dictionary import each exercised under **both** `/` and `/kea`
-- [ ] `api/translate` and `api/proofread` prompt bytes **unchanged** (ADR-0021)
-- [ ] No Dexie schema version change; no bundle/glossary/preset schema change
-- [ ] Desktop shell loads a working page at its resolved target URL
+- [x] `pnpm lint` clean at the **repo root** (also runs the docs-frontmatter checker). It caught a 4th catalog advisory the package gate missed, fixed at the source (`atxa` curator record, `20e05ba`)
+- [x] `pnpm test:web` and `pnpm -r test` pass: 7 packages, skrebe-web 193 files / 2127 tests. ⚠️ Pre-existing flake: `SettingsDesktop.test.tsx` intermittently raises an unhandled `window is not defined` (IDB load resolves after teardown). It reproduced with this branch's change reverted, so it is not caused by 070
+- [x] `pnpm build:web` succeeds; route manifest inspected. Every `[locale]` route is `ƒ`, as ADR-0033's `force-dynamic` requires, so there were no pre-rendering losses
+- [ ] Autosave, proofread run, AI draft, TM reuse, glossary add, dictionary import each exercised under **both** `/` and `/kea`. **Partial:** autosave (type → reload → persisted), proofread (`/api/proofread` 200) and AI draft (`/api/translate` 200) pass in both locales on a `PAPIA_LOCAL_MODE=1` dev server. Checked by HTTP status, not by the content of the drafts or proposals. **Not yet exercised: TM reuse, glossary add, dictionary import.** (A production `next start` returns 500 on both APIs locally, because rate limiting needs Upstash credentials. That is environmental.)
+- [x] `api/translate` and `api/proofread` prompt bytes **unchanged** (ADR-0021). `@papia/llm-core` has no diff against `main`, and no changed file builds rule hints
+- [x] No Dexie schema version change; no bundle/glossary/preset schema change. The only storage-adjacent file touched is `BundleList.tsx` (UI)
+- [ ] Desktop shell loads a working page at its resolved target URL. **Not done:** the Electron app was not launched
 
 #### Verification
 

@@ -826,7 +826,12 @@
     "browserStorage": "Memoria di navegador",
     "showArchived": "Mostra arkivadu",
     "switchToBrowserStorage": "Muda pa memoria di navegador",
-    "fsRequiresChromium": "Modu di pasta meste un navegador Chromium. Bu dokumentu sta la na memoria di navegador."
+    "fsRequiresChromium": "Modu di pasta meste un navegador Chromium. Bu dokumentu sta la na memoria di navegador.",
+    "savedToDevice": "— sta na es komputador",
+    "filesOnDisk": "— fitxeru na pasta",
+    "folderFallback": "(pasta)",
+    "reopenFolder": "Abri “{name}” otu bes",
+    "reopenFolderTitle": "Da permison pa “{name}” otu bes i muda pa modu di pasta"
   },
   "migration": {
     "title": "Muda dokumentu pa es pasta?",

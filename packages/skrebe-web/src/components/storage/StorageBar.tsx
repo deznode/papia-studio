@@ -70,9 +70,9 @@ export function StorageModeBar({
           {isFs ? (
             <>
               <span className="font-medium text-foreground">
-                {directoryName ?? "(folder)"}
+                {directoryName ?? t("folderFallback")}
               </span>{" "}
-              <span className="text-foreground-faint">— files on disk</span>
+              <span className="text-foreground-faint">{t("filesOnDisk")}</span>
             </>
           ) : (
             <>
@@ -80,7 +80,7 @@ export function StorageModeBar({
                 {t("browserStorage")}
               </span>{" "}
               <span className="text-foreground-faint">
-                — saved to this device
+                {t("savedToDevice")}
               </span>
             </>
           )}
@@ -92,10 +92,10 @@ export function StorageModeBar({
           <button
             onClick={onReopenFolder}
             className="flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-[13px] font-medium text-foreground transition-all hover:bg-background-tertiary"
-            title={`Re-grant permission for "${savedDirectoryName}" and switch to filesystem mode`}
+            title={t("reopenFolderTitle", { name: savedDirectoryName ?? "" })}
           >
             <span aria-hidden>📁</span>
-            Reopen &ldquo;{savedDirectoryName}&rdquo;
+            {t("reopenFolder", { name: savedDirectoryName ?? "" })}
           </button>
         )}
         {!isFs && (

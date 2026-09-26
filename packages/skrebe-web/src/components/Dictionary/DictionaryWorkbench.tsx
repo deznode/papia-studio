@@ -1,7 +1,10 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+// Both from `@/i18n/navigation`: the `/dictionary/new` check below needs the
+// unprefixed pathname, and the router must add `/kea` back on push.
+import { usePathname, useRouter } from "@/i18n/navigation";
 import {
   type Dialect,
   type DictEntry,

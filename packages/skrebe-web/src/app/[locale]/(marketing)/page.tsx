@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 import { Hero } from "@/components/marketing/Hero";
 import { VerbStrip } from "@/components/marketing/VerbStrip";
@@ -8,6 +7,7 @@ import { StudioGrid } from "@/components/marketing/StudioGrid";
 import { DocsBand } from "@/components/marketing/DocsBand";
 import { getLocale } from "next-intl/server";
 import { isLocalMode } from "@/lib/local-mode";
+import { redirect } from "@/i18n/navigation";
 import { OG_LOCALE, asLocale } from "@/i18n/routing";
 
 /**
@@ -54,7 +54,7 @@ export default async function MarketingHome() {
   // would throw. Treat local dev as signed-out — render marketing page.
   if (!isLocalMode()) {
     const { userId } = await auth();
-    if (userId) redirect("/skrebe");
+    if (userId) redirect({ href: "/skrebe", locale: await getLocale() });
   }
 
   return (

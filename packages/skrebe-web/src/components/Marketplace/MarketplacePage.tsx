@@ -15,7 +15,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { AlertTriangle, Link as LinkIcon } from "lucide-react";
 import { DEFAULT_CATALOG_URL, type IndexEntry } from "@papia/text-core";
 import { AppHeader } from "@/components/AppHeader";

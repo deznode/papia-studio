@@ -35,10 +35,13 @@ vi.mock("@/hooks/useMarketplaceOnboarding", () => ({
 }));
 
 const routerReplaceMock = vi.fn();
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: routerReplaceMock, push: vi.fn() }),
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
   useSearchParams: () => new URLSearchParams(),
   usePathname: () => "/marketplace",
+}));
+vi.mock("@/i18n/navigation", () => ({
+  useRouter: () => ({ replace: routerReplaceMock, push: vi.fn() }),
 }));
 
 vi.mock("next/link", () => ({

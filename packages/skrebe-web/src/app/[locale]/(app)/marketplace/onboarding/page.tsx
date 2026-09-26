@@ -31,7 +31,7 @@ import {
   type ReactNode,
 } from "react";
 import { Link } from "@/i18n/navigation";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { Sparkles, AlertTriangle, Check } from "lucide-react";
 import { DEFAULT_CATALOG_URL, type IndexEntry } from "@papia/text-core";
 import { AppHeader } from "@/components/AppHeader";

@@ -7,7 +7,7 @@
 "use client";
 
 import { useCallback, useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";

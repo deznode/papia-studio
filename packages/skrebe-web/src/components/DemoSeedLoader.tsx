@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useRouter, usePathname } from "next/navigation";
+// `usePathname` stays on next/navigation: it feeds `window.history`, which
+// needs the real (prefixed) URL. Only the router must be locale-aware.
+import { usePathname } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 
 /**
  * Invisible component that detects ?seed=demo in the URL,

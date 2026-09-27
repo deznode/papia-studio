@@ -6,9 +6,30 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.5.0] — 2026-09-27
+
+Minor release. It adds `--strict-spec`, the `prefer` glossary policy and a new spelling rule that `papia fix` applies automatically, and it moves `papia suggest` to a current Gemini model. **Two changes can break a CI job that passed on 0.4.1:** Node 22 is now required, and `papia lint` checks text inside `{…}` again.
+
+### Breaking
+
+- **Node.js 22 or later is required** (was 20.10). `engines.node` is now `>=22.0.0`, following the `nanoid` 6 runtime dependency. Node 20 reached end of life in April 2026.
+- **`papia lint` checks text inside `{…}` again.** Before, any `{…}` span was skipped, which hid real errors. Now all ALUPEC rules run there, including the seven error-level ones (such as `ALUPEC_DIGRAPH_TX` and `ALUPEC_CHAR_CEDILLA`). So `papia lint` can exit 1 on a file that passed under 0.4.1. **This applies to `.mdx` files run through the CLI as well**: the CLI does not pass an MDX mode, so JSX-style `{…}` expressions are linted like prose. `{…}` inside an HTML/JSX tag is still skipped.
+
+### Added
+
+- **`--strict-spec` flag** on `lint`, `fix` and `suggest`. It turns on the spec-strict "and" rules: `ALUPEC_FUNC_AND_COPULA` (warning) and `ALUPEC_FUNC_AND_NP_NUDGE` (info). **`alupec.strictSpec: true` in `papia.config.json` is now honoured too.** 0.4.1 accepted that key but ignored it, so projects that already set it will start seeing these findings.
+- **`ALUPEC_VARIANT_CORRECTION`**: flags known non-standard spellings (warning) and **`papia fix` rewrites them** to the canonical form. Examples: `tchobe → txobe`, `trabaja → trabadja`, `kasa → kaza`, `fla-m → flam`, and a stray final accent on verbs (`mandá → manda`, `pegá → pega`).
+- **`prefer` glossary policy** in `papia.glossary.json`: flags a disfavored Kriolu form (warning) and `papia fix` replaces it with `targets[0]`. A `prefer` match also hides other ALUPEC findings on the same span. Applies to `lint` and `fix`. In 0.4.1 a glossary containing `prefer` failed validation and the command exited 2.
+
+### Changed
+
+- **`papia suggest` defaults to `gemini-3.1-flash-lite`** (was `gemini-2.5-flash`). Google now serves the Gemini 2.5 family only to accounts that used it before, so with a new API key the old default could fail. A `papia.config.json` that sets `aiModel` is unaffected.
+- **`ALUPEC_CALQUE_MAS` no longer rewrites `mas → ma`.** `mas` is correct Kriolu for "more"; it only means "but" through Portuguese interference, so the rule now just warns, with a message asking whether "but" was meant. In `--format json` the finding no longer carries a `fix`.
+- **`kaza` is now the headword and `kasa` its variant** (they were swapped), so `papia fix` rewrites `kasa → kaza`. `kaza` is recorded as both "house" and the verb "to marry", so `El ka kaza ku el` ("he doesn't marry her") is not flagged.
+
 ### Fixed
 
-- **`papia suggest` now defaults to `gemini-3.1-flash-lite`** (was `gemini-2.5-flash`). Google now serves the Gemini 2.5 family only to accounts that used it before, so with a new API key the old default could fail. A `papia.config.json` that sets `aiModel` explicitly is unaffected. This is the model the Skrebe web app has used since June 2026.
+- **`ka atxa` ("doesn't find") is no longer flagged** by `ALUPEC_NEGATION_KA_POS`. `atxa` was recorded as a noun; it is the verb "find".
 
 ## [0.4.1] — 2026-06-11
 

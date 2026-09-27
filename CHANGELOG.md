@@ -102,7 +102,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Fixed at the source rather than in the shipped file, and ten other entries in the same shape were disarmed by a structural guard. A whole-corpus check — no variant spelling may also be a headword — now protects the wordlist.
 - **Braces no longer hide orthography errors in plain Markdown.** Anything inside `{…}` was treated as a JSX expression and skipped, so Kriolu prose containing braces went unchecked entirely — `before {ç} after` reported nothing while `before ç after` reported a cedilla violation.
   - Linting now assumes Markdown unless told otherwise, and the VS Code extension, which knows the document language, passes MDX through.
-  - **Expect new findings** in documents that use braces in prose: these were previously dropped in silence. MDX files are unaffected.
+  - **Expect new findings** in documents that use braces in prose: these were previously dropped in silence. MDX files opened in the VS Code extension are unaffected. _(Corrected 2026-09-27: the `papia` CLI has no MDX mode, so it lints braces in `.mdx` files too, starting with `@papia/text-cli` 0.5.0.)_
 - **The `mas` calque no longer rewrites your text automatically** (defuse-first per spec 042): the rule matched the bare word with no sense of context, so `papia fix` rewrote correct sentences into `ma` — a meaning change hiding behind a one-character diff. The warning still appears; only the automatic rewrite is withheld, pending a context-aware rule.
 
 ## [0.15.0] - 2026-06-28

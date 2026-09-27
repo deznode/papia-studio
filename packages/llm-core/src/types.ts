@@ -26,7 +26,7 @@ export interface SuggestOptions {
   ruleId?: string;
   /** Google Generative AI API key (resolved upstream). */
   apiKey: string;
-  /** Optional Gemini model id (defaults to `gemini-2.5-flash`). */
+  /** Optional Gemini model id (defaults to `DEFAULT_GEMINI_MODEL`). */
   model?: string;
   /** Cancellation signal propagated to the underlying provider. */
   signal?: AbortSignal;

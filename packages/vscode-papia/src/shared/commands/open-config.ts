@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import { DEFAULT_GEMINI_MODEL } from "@papia/llm-core";
 import type { PapiaConfig } from "@papia/text-core";
 
 const CONFIG_FILENAME = "papia.config.json";
@@ -15,7 +16,7 @@ const CONFIG_FILENAME = "papia.config.json";
 export const DEFAULT_CONFIG_TEMPLATE: PapiaConfig = {
   version: 1,
   aiProvider: "google",
-  aiModel: "gemini-2.5-flash",
+  aiModel: DEFAULT_GEMINI_MODEL,
   apiKey: { envVar: "GOOGLE_GENERATIVE_AI_API_KEY" },
 };
 

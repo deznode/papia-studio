@@ -6,6 +6,10 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Fixed
+
+- **`papia suggest` now defaults to `gemini-3.1-flash-lite`** (was `gemini-2.5-flash`). Google now serves the Gemini 2.5 family only to accounts that used it before, so with a new API key the old default could fail. A `papia.config.json` that sets `aiModel` explicitly is unaffected. This is the model the Skrebe web app has used since June 2026.
+
 ## [0.4.1] — 2026-06-11
 
 Patch release: rebuilds against `@papia/text-core` ALUPEC refinements that flow through `papia lint` / `fix` / `suggest`. No `packages/text-cli/` source changes — the bundled rule engine updated.

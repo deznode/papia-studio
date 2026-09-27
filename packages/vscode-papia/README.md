@@ -169,7 +169,7 @@ The same schema is consumed by Skrebe and the future CLI.
 {
   "version": 1,
   "aiProvider": "google",
-  "aiModel": "gemini-2.5-flash",
+  "aiModel": "gemini-3.1-flash-lite",
   "apiKey": { "envVar": "GOOGLE_GENERATIVE_AI_API_KEY" }
 }
 ```

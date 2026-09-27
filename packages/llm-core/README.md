@@ -47,7 +47,7 @@ export { suggest, parseSuggestions } from "@papia/llm-core";
 export type { SuggestOptions, SuggestionResult } from "@papia/llm-core";
 ```
 
-`DEFAULT_GEMINI_MODEL` is `gemini-2.5-flash`. The provider is constructed on demand from `opts.apiKey`; pass a `providerOverride` to inject a fake for tests.
+`DEFAULT_GEMINI_MODEL` is `gemini-3.1-flash-lite`, the same model as the Skrebe web default. The provider is constructed on demand from `opts.apiKey`; pass a `providerOverride` to inject a fake for tests.
 
 ## Environment variables
 

@@ -19,9 +19,11 @@ export interface ProviderConfig {
 export const DEFAULT_GOOGLE_MODEL = "gemini-3.1-flash-lite";
 
 // Model catalog last refreshed: 2026-06-15 (validated against live provider APIs).
-// REVIEW BY 2026-09-15 — Gemini 2.5 family shuts down 2026-10-16; re-run this
-// audit before then and whenever a provider ships a new generation. See
-// docs/research/ai-model-catalog-june-2026.md.
+// Checked 2026-09-27: Google withdrew the 2.5 shutdown, but now serves 2.5 only
+// to accounts that used it before, so no 2.5 id may be a default anywhere.
+// REVIEW BY 2027-04-07 — gemini-3.1-flash-lite shuts down 2027-05-07 (Google's
+// replacement: gemini-3.5-flash-lite). Re-run this audit before then and whenever
+// a provider ships a new generation. See docs/research/ai-model-catalog-june-2026.md.
 export const PROVIDER_CONFIGS: Record<AIProvider, ProviderConfig> = {
   google: {
     name: "Google Gemini",

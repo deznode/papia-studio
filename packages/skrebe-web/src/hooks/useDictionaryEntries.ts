@@ -165,6 +165,11 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
     () => db.collectionEntries.toArray(),
     []
   );
+  // Bumped after every snapshot pass, so memos that read a provider's
+  // in-place snapshot recompute on the render *after* `setSnapshot` rather
+  // than on the render that delivered the rows (#220: the memo was one render
+  // behind, and after an import no later emit came along to catch it up).
+  const [snapshotVersion, setSnapshotVersion] = useState(0);
   useEffect(() => {
     if (!collectionEntriesQuery) return;
     // Group rows by collectionId, then `setSnapshot` each provider.
@@ -179,7 +184,12 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
     for (const [id, provider] of collectionProviders) {
       provider.setSnapshot(grouped.get(id) ?? []);
     }
-  }, [collectionEntriesQuery, collectionProviders]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the providers are a mutable store outside React; this re-renders the memos that read it once the snapshot is in place
+    setSnapshotVersion((v) => v + 1);
+    // `registryVersion` re-runs this when a collection registers after the
+    // emit that carried its rows; otherwise it would stay empty until the
+    // next emit.
+  }, [collectionEntriesQuery, collectionProviders, registryVersion]);
 
   const [page, setPage] = useState(0);
   const [pageSize, setPageSizeRaw] = useState(getStoredPageSize);
@@ -305,13 +315,13 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
   // dynamically registered user-collection providers. Track BOTH the
   // `registryVersion` counter (bumped POST-reconciliation by
   // `useCollectionRegistry` — covers add/remove/rename of any collection,
-  // including empty ones) and `collectionEntriesQuery` (covers in-place
+  // including empty ones) and `snapshotVersion` (covers in-place
   // `meta.entryCount` mutations driven by `setSnapshot`).
   // See spec 048 W6/T-29.5 hotfix.
   const providers = useMemo(
     () => registry.listProviders(),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [registry, registryVersion, collectionEntriesQuery]
+    [registry, registryVersion, snapshotVersion]
   );
 
   // Partition providers into bundled vs collection metas for the sidebar
@@ -348,7 +358,12 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
 
   const provider = useMemo(
     () => registry.getProvider(activeProvider),
-    [registry, activeProvider]
+    // `registryVersion` is load-bearing (#220): an import selects its new
+    // collection before `useCollectionRegistry` has registered it, so the
+    // first lookup returns `undefined`. Without this dep that miss stays
+    // memoized and the list renders empty until the user reselects.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [registry, activeProvider, registryVersion]
   );
 
   const allEntries = useMemo(
@@ -358,11 +373,11 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
     },
     // Per-collection providers mutate their snapshot in place — `provider`
     // stays referentially equal but `provider.meta.entryCount` shifts.
-    // Tracking `collectionEntriesQuery` is what forces recompute after a
-    // `setSnapshot` fires. Same pattern as spec-047 W7/T-33 (formerly
-    // `userWordsQuery`).
+    // `snapshotVersion` is what forces recompute after `setSnapshot` fires.
+    // It replaces the spec-047 W7/T-33 `collectionEntriesQuery` dep, which
+    // fired one render too early (#220).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [provider, collectionEntriesQuery]
+    [provider, snapshotVersion]
   );
 
   /**

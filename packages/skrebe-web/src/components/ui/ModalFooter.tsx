@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 interface ModalFooterProps {
   /** e.g. `"⌘ ⏎ to save"`. Hidden below `md:`. */
   kbdHint: string;
@@ -37,6 +39,7 @@ export function ModalFooter({
   submitting = false,
   disabled = false,
 }: ModalFooterProps) {
+  const tCommon = useTranslations("common");
   const isDisabled = disabled || submitting;
   return (
     <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-border bg-background-secondary px-[22px] py-3.5">
@@ -51,7 +54,7 @@ export function ModalFooter({
           onClick={onCancel}
           className="min-h-11 rounded-md border border-border bg-transparent px-3 py-1.5 text-[12.5px] font-medium text-foreground-muted hover:text-foreground md:min-h-0"
         >
-          Cancel
+          {tCommon("cancel")}
         </button>
         <button
           type={onSubmit ? "button" : "submit"}

@@ -328,7 +328,7 @@ export function EditorView({
         if (proposals.length > 0) {
           onAiDraftProposals?.(proposals);
         } else {
-          toast.info("AI draft matches the current translation — no changes.");
+          toast.info(t("draftUnchanged"));
         }
       } else {
         // Wholesale path — empty-target first draft, or paragraph structure

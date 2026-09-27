@@ -1,12 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { renderIntl } from "@/test/intl";
 import type { DocumentBundle } from "@papia/text-core";
 import type { StorageAdapter } from "@/lib/storage/adapter";
 import type { IndexedDBStorageAdapter } from "@/lib/storage/idb-adapter";
@@ -70,7 +65,7 @@ describe("MigrationPrompt", () => {
 
   it('renders the initial prompt with the bundle count and "Yes" / "No" actions', () => {
     const onClose = vi.fn();
-    render(
+    renderIntl(
       <MigrationPrompt
         idbAdapter={makeIdbAdapter([])}
         fsAdapter={makeFsAdapter()}
@@ -85,7 +80,7 @@ describe("MigrationPrompt", () => {
   });
 
   it("singular phrasing when bundleCount is 1", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <MigrationPrompt
         idbAdapter={makeIdbAdapter([])}
         fsAdapter={makeFsAdapter()}
@@ -99,7 +94,7 @@ describe("MigrationPrompt", () => {
 
   it('"No" closes the dialog and sets the dismiss flag (30-day reminder reset)', () => {
     const onClose = vi.fn();
-    render(
+    renderIntl(
       <MigrationPrompt
         idbAdapter={makeIdbAdapter([])}
         fsAdapter={makeFsAdapter()}
@@ -117,7 +112,7 @@ describe("MigrationPrompt", () => {
     const fs = makeFsAdapter({ existingIds: [] });
     const onClose = vi.fn();
 
-    render(
+    renderIntl(
       <MigrationPrompt
         idbAdapter={idb}
         fsAdapter={fs}
@@ -146,7 +141,7 @@ describe("MigrationPrompt", () => {
     const idb = makeIdbAdapter(bundles);
     const fs = makeFsAdapter({ existingIds: ["b"] });
 
-    render(
+    renderIntl(
       <MigrationPrompt
         idbAdapter={idb}
         fsAdapter={fs}
@@ -173,7 +168,7 @@ describe("MigrationPrompt", () => {
       },
     });
 
-    render(
+    renderIntl(
       <MigrationPrompt
         idbAdapter={idb}
         fsAdapter={fs}
@@ -208,7 +203,7 @@ describe("MigrationPrompt", () => {
       },
     });
 
-    render(
+    renderIntl(
       <MigrationPrompt
         idbAdapter={idb}
         fsAdapter={fs}
@@ -237,7 +232,7 @@ describe("MigrationPrompt", () => {
     });
     const onClose = vi.fn();
 
-    render(
+    renderIntl(
       <MigrationPrompt
         idbAdapter={idb}
         fsAdapter={fs}

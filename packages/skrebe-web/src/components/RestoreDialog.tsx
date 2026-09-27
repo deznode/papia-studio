@@ -1,6 +1,8 @@
 "use client";
 
 import { useId } from "react";
+import { useTranslations } from "next-intl";
+import { useLocaleFormat } from "@/hooks/useLocaleFormat";
 import type { Version } from "@papia/text-core";
 import { Modal } from "@/components/ui/Modal";
 
@@ -20,9 +22,15 @@ export function RestoreDialog({
   onCancel,
 }: RestoreDialogProps) {
   const titleId = useId();
+  const t = useTranslations("restoreDialog");
+  const tCommon = useTranslations("common");
+  const tVersion = useTranslations("versionHistory");
+  const { dateTime } = useLocaleFormat();
 
-  const label = version.message ?? "Auto-save";
-  const timestamp = new Date(version.timestamp).toLocaleString();
+  const label = version.message ?? tVersion("autoSave");
+  // `toLocaleString()` passes the bare `kea` tag to Intl, which Chromium
+  // resolves to en-US; `useLocaleFormat` maps it through INTL_LOCALES.
+  const timestamp = dateTime(version.timestamp);
 
   return (
     <Modal
@@ -32,7 +40,7 @@ export function RestoreDialog({
       className="w-96 max-w-[90vw] rounded-lg border border-border bg-background p-6 shadow-xl"
     >
       <h3 id={titleId} className="text-sm font-bold text-foreground">
-        Restore Version?
+        {t("title")}
       </h3>
 
       <div className="mt-3 space-y-2">
@@ -46,8 +54,7 @@ export function RestoreDialog({
       </div>
 
       <p className="mt-4 text-[12px] leading-relaxed text-foreground-muted">
-        Your current work will be saved as a snapshot before restoring. You can
-        always undo this action.
+        {t("body")}
       </p>
 
       <div className="mt-5 flex items-center justify-end gap-2">
@@ -55,13 +62,13 @@ export function RestoreDialog({
           onClick={onCancel}
           className="rounded-md border border-border px-3 py-1.5 text-[11px] font-bold text-foreground-muted transition-all hover:bg-background-tertiary hover:text-foreground"
         >
-          Cancel
+          {tCommon("cancel")}
         </button>
         <button
           onClick={onConfirm}
           className="rounded-md bg-primary px-4 py-1.5 text-[11px] font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary-hover"
         >
-          Restore
+          {t("restore")}
         </button>
       </div>
     </Modal>

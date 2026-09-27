@@ -16,10 +16,11 @@ import {
 } from "@papia/text-core";
 import type { CorrectionFlag, WordCorrection } from "@/lib/storage/db";
 import {
-  DIALECT_OPTIONS,
+  DIALECT_VALUES,
   FLAG_DOT_TOKEN,
-  POS_OPTIONS,
+  POS_VALUES,
 } from "@/lib/dictionary-constants";
+import { useDictionaryLabels } from "@/hooks/useDictionaryLabels";
 import {
   glossaryForEntry,
   type CrossRefIndex,
@@ -27,6 +28,7 @@ import {
 import { isUnverifiedEntry } from "@/lib/dictionary/visibility";
 import { XRefBadge } from "@/components/ui/XRefBadge";
 import { PolicyChip } from "@/components/ui/PolicyChip";
+import { Link } from "@/i18n/navigation";
 
 const DOT_BG: Record<string, string> = {
   primary: "bg-primary",
@@ -225,6 +227,7 @@ export const EntryDetail = forwardRef<EntryDetailHandle, EntryDetailProps>(
     const [word, setWord] = useState(baseWord);
     const [english, setEnglish] = useState(baseEnglish);
     const [pos, setPos] = useState<PartOfSpeech | "">(basePos);
+    const dictLabels = useDictionaryLabels();
     const [dialect, setDialect] = useState<Dialect | "">(baseDialect);
     const [flags, setFlags] = useState<Set<CorrectionFlag>>(baseFlags);
     const [notes, setNotes] = useState(baseNotes);
@@ -478,7 +481,13 @@ export const EntryDetail = forwardRef<EntryDetailHandle, EntryDetailProps>(
                 label="Part of speech"
                 value={pos}
                 onChange={(v) => setPos(v as PartOfSpeech | "")}
-                options={[{ value: "", label: "— Choose —" }, ...POS_OPTIONS]}
+                options={[
+                  { value: "", label: "— Choose —" },
+                  ...POS_VALUES.map((value) => ({
+                    value,
+                    label: dictLabels.pos(value),
+                  })),
+                ]}
               />
               <FieldSelect<Dialect | "">
                 label="Dialect"
@@ -486,7 +495,10 @@ export const EntryDetail = forwardRef<EntryDetailHandle, EntryDetailProps>(
                 onChange={(v) => setDialect(v as Dialect | "")}
                 options={[
                   { value: "", label: "— Choose —" },
-                  ...DIALECT_OPTIONS,
+                  ...DIALECT_VALUES.map((value) => ({
+                    value,
+                    label: dictLabels.dialect(value),
+                  })),
                 ]}
               />
             </div>
@@ -625,9 +637,9 @@ export const EntryDetail = forwardRef<EntryDetailHandle, EntryDetailProps>(
  *   "No glossary policy yet" + primary "Create glossary policy" button.
  *   Button is disabled in W2 — W4 will wire it via `onCreateGlossaryPolicy`.
  *
- * The "Open in glossary" link's `/glossary?selectedId=...` route is added
- * in W6; the link will 404 until then (intentional — verified via Playwright
- * in W7). The relative href avoids `useRouter` (Next.js client islands).
+ * The "Open in glossary" link targets `/glossary?selectedId=...` (W6) through
+ * the locale-aware `Link`, so a Kriolu reader keeps the `/kea` prefix — the
+ * same fix `GlossaryEntryModal` got for its duplicate-banner link.
  */
 function GlossaryInlay({
   match,
@@ -654,8 +666,8 @@ function GlossaryInlay({
             Glossary policy
           </span>
           <span aria-hidden className="flex-1" />
-          <a
-            href={`/glossary?selectedId=${encodeURIComponent(match.id)}`}
+          <Link
+            href={{ pathname: "/glossary", query: { selectedId: match.id } }}
             className="inline-flex items-center gap-1 text-[12px] font-semibold text-primary hover:text-primary-hover"
           >
             Open in glossary
@@ -673,7 +685,7 @@ function GlossaryInlay({
                 strokeLinejoin="round"
               />
             </svg>
-          </a>
+          </Link>
         </div>
         {/* Body */}
         <div className="mt-2.5 flex flex-wrap items-center gap-2">

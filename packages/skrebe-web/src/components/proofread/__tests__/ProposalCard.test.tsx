@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import { cleanup, fireEvent } from "@testing-library/react";
 
 import { ProposalCard } from "../ProposalCard";
 import type { ProofreadProposal } from "@/lib/proofread/types";
+import { renderIntl } from "@/test/intl";
 
 function makeProposal(
   overrides: Partial<ProofreadProposal> = {}
@@ -25,7 +26,7 @@ afterEach(cleanup);
 describe("ProposalCard", () => {
   it("renders anchor + chip + rationale + Accept/Ignore/Edit footer in default state", () => {
     const proposal = makeProposal();
-    const { getByText, queryByText } = render(
+    const { getByText, queryByText } = renderIntl(
       <ProposalCard proposal={proposal} anchor="#1" />
     );
     expect(getByText("#1")).toBeTruthy();
@@ -53,7 +54,7 @@ describe("ProposalCard", () => {
   it("Accept button fires onAccept with paragraph ID and stops propagation", () => {
     const onAccept = vi.fn();
     const onSelect = vi.fn();
-    const { getByText } = render(
+    const { getByText } = renderIntl(
       <ProposalCard
         proposal={makeProposal()}
         anchor="#1"
@@ -69,7 +70,7 @@ describe("ProposalCard", () => {
 
   it("Ignore button fires onIgnore", () => {
     const onIgnore = vi.fn();
-    const { getByText } = render(
+    const { getByText } = renderIntl(
       <ProposalCard proposal={makeProposal()} anchor="#1" onIgnore={onIgnore} />
     );
     fireEvent.click(getByText("Ignore"));
@@ -78,7 +79,7 @@ describe("ProposalCard", () => {
 
   it("clicking the card body surfaces onSelect with the paragraph ID", () => {
     const onSelect = vi.fn();
-    const { getByRole } = render(
+    const { getByRole } = renderIntl(
       <ProposalCard proposal={makeProposal()} anchor="#1" onSelect={onSelect} />
     );
     fireEvent.click(getByRole("article"));
@@ -87,7 +88,7 @@ describe("ProposalCard", () => {
 
   it("renders the outdated footer (↻ Re-run only) when status is 'outdated'", () => {
     const onRerun = vi.fn();
-    const { getByText, queryByText } = render(
+    const { getByText, queryByText } = renderIntl(
       <ProposalCard
         proposal={makeProposal()}
         anchor="#1"
@@ -107,7 +108,7 @@ describe("ProposalCard", () => {
   });
 
   it("hides actions in `applied` and `ignored` states", () => {
-    const { queryByText } = render(
+    const { queryByText } = renderIntl(
       <ProposalCard proposal={makeProposal()} anchor="#1" status="applied" />
     );
     expect(queryByText("Accept")).toBeNull();
@@ -117,7 +118,7 @@ describe("ProposalCard", () => {
 
   it("`Edit` swaps the body for a textarea + Save/Cancel footer", () => {
     const onEditAndAccept = vi.fn();
-    const { getByText, getByRole, queryByText } = render(
+    const { getByText, getByRole, queryByText } = renderIntl(
       <ProposalCard
         proposal={makeProposal()}
         anchor="#1"
@@ -144,7 +145,7 @@ describe("ProposalCard", () => {
 
   it("Cancel returns to the default footer without firing the callback", () => {
     const onEditAndAccept = vi.fn();
-    const { getByText, queryByRole } = render(
+    const { getByText, queryByRole } = renderIntl(
       <ProposalCard
         proposal={makeProposal()}
         anchor="#1"
@@ -160,7 +161,7 @@ describe("ProposalCard", () => {
   });
 
   it("focus state stamps aria-current and the focus-ring class", () => {
-    const { getByRole, rerender } = render(
+    const { getByRole, rerender } = renderIntl(
       <ProposalCard proposal={makeProposal()} anchor="#1" isFocused={false} />
     );
     expect(getByRole("article").getAttribute("aria-current")).toBeNull();
@@ -182,7 +183,7 @@ describe("ProposalCard", () => {
       categories: ["orthography", "glossary", "style"],
       ruleIds: ["ALUPEC_CALQUE_MAS", "ALUPEC_FORBIDDEN_ACCENT_ACUTE"],
     });
-    const { getByText, queryByText } = render(
+    const { getByText, queryByText } = renderIntl(
       <ProposalCard proposal={proposal} anchor="#1" />
     );
     // Three chips total; rule-derived labels come first.
@@ -201,7 +202,7 @@ describe("ProposalCard", () => {
   it("drops the Tailwind `uppercase` class from chip spans", () => {
     // Refactor W2: chips are authored title-case (`Calque`, `Orthography`);
     // the rendered span must not force-uppercase them via CSS.
-    const { getByText } = render(
+    const { getByText } = renderIntl(
       <ProposalCard proposal={makeProposal()} anchor="#1" />
     );
     const chip = getByText("Calque");
@@ -215,7 +216,7 @@ describe("ProposalCard", () => {
       categories: ["orthography"],
       ruleIds: ["3", "", "ALUPEC_TX_DIGRAPH"],
     });
-    const { getByText, queryByText } = render(
+    const { getByText, queryByText } = renderIntl(
       <ProposalCard proposal={proposal} anchor="#1" />
     );
     expect(getByText("Digraph")).toBeTruthy();
@@ -224,7 +225,7 @@ describe("ProposalCard", () => {
   });
 
   it("data-status reflects the prop value (default = 'pending')", () => {
-    const { getByRole, rerender } = render(
+    const { getByRole, rerender } = renderIntl(
       <ProposalCard proposal={makeProposal()} anchor="#1" />
     );
     expect(getByRole("article").getAttribute("data-status")).toBe("pending");

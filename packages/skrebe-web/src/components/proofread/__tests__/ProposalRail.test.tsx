@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import { cleanup, fireEvent } from "@testing-library/react";
 
 import { ProposalRail } from "../ProposalRail";
 import type {
   ProofreadProposal,
   ProofreadProposalStatus,
 } from "@/lib/proofread/types";
+import { renderIntl } from "@/test/intl";
 
 function proposal(
   id: string,
@@ -28,7 +29,7 @@ afterEach(cleanup);
 
 describe("ProposalRail", () => {
   it("renders the proofread eyebrow, count pill, and header actions", () => {
-    const { getByText, getByLabelText } = render(
+    const { getByText, getByLabelText } = renderIntl(
       <ProposalRail
         proposals={[proposal("a:0"), proposal("b:10")]}
         anchors={{ "a:0": "#1", "b:10": "#2" }}
@@ -46,7 +47,7 @@ describe("ProposalRail", () => {
   });
 
   it("renders one card per proposal in the order given", () => {
-    const { getAllByRole } = render(
+    const { getAllByRole } = renderIntl(
       <ProposalRail
         proposals={[proposal("a:0"), proposal("b:10"), proposal("c:20")]}
         anchors={{ "a:0": "#1", "b:10": "#2", "c:20": "#3" }}
@@ -65,7 +66,7 @@ describe("ProposalRail", () => {
 
   it("Accept all button fires onAcceptAll", () => {
     const onAcceptAll = vi.fn();
-    const { getByText } = render(
+    const { getByText } = renderIntl(
       <ProposalRail
         proposals={[proposal("a:0")]}
         anchors={{ "a:0": "#1" }}
@@ -81,7 +82,7 @@ describe("ProposalRail", () => {
 
   it("Reject all opens a ConfirmDialog; onRejectAll fires only on confirm", () => {
     const onRejectAll = vi.fn();
-    const { getByText, getAllByText, queryByText } = render(
+    const { getByText, getAllByText, queryByText } = renderIntl(
       <ProposalRail
         proposals={[proposal("a:0")]}
         anchors={{ "a:0": "#1" }}
@@ -114,7 +115,7 @@ describe("ProposalRail", () => {
 
   it("Close button fires onClose", () => {
     const onClose = vi.fn();
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderIntl(
       <ProposalRail
         proposals={[]}
         anchors={{}}
@@ -133,7 +134,7 @@ describe("ProposalRail", () => {
     // into a secondary toolbar row that only mounts when visibleCount > 0.
     // Empty-state docked rail at 320px doesn't waste real estate on disabled
     // buttons; the empty-state copy / Run-CTA owns the body instead.
-    const { getByText, getAllByRole, queryByText } = render(
+    const { getByText, getAllByRole, queryByText } = renderIntl(
       <ProposalRail
         proposals={[]}
         anchors={{}}
@@ -160,7 +161,7 @@ describe("ProposalRail", () => {
   });
 
   it("returns null on mobile (sheet handles the mobile viewport)", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <ProposalRail
         proposals={[proposal("a:0")]}
         anchors={{ "a:0": "#1" }}
@@ -175,7 +176,7 @@ describe("ProposalRail", () => {
   });
 
   it("renders the j/k/y/n/Esc kbd hint footer", () => {
-    const { getByText } = render(
+    const { getByText } = renderIntl(
       <ProposalRail
         proposals={[proposal("a:0")]}
         anchors={{ "a:0": "#1" }}
@@ -196,7 +197,7 @@ describe("ProposalRail", () => {
     const onAccept = vi.fn();
     const onIgnore = vi.fn();
     const onSelect = vi.fn();
-    const { getAllByText, getByText } = render(
+    const { getAllByText, getByText } = renderIntl(
       <ProposalRail
         proposals={[proposal("a:0")]}
         anchors={{ "a:0": "#1" }}
@@ -219,7 +220,7 @@ describe("ProposalRail", () => {
   });
 
   it("forwards getStatus result through to the card chrome", () => {
-    const { getByText } = render(
+    const { getByText } = renderIntl(
       <ProposalRail
         proposals={[proposal("a:0")]}
         anchors={{ "a:0": "#1" }}
@@ -238,7 +239,7 @@ describe("ProposalRail", () => {
   // / WordListPanel siblings. Width is now owned by PanelDock; panels use
   // `hidden` (display:none) when collapsed so transient UI state is preserved.
   it("docked variant is hidden when isExpanded=false (matches sibling panels)", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <ProposalRail
         docked
         isExpanded={false}
@@ -261,7 +262,7 @@ describe("ProposalRail", () => {
   });
 
   it("docked variant renders w-full + border-l when isExpanded=true", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <ProposalRail
         docked
         isExpanded={true}
@@ -286,7 +287,7 @@ describe("ProposalRail", () => {
   // sheet.
   it("renders the Run-CTA empty state when hasRun=false + onRunWholeDocument supplied", () => {
     const onRunWholeDocument = vi.fn();
-    const { getByText, queryByText } = render(
+    const { getByText, queryByText } = renderIntl(
       <ProposalRail
         proposals={[]}
         anchors={{}}
@@ -306,7 +307,7 @@ describe("ProposalRail", () => {
   });
 
   it("renders the All-set copy (not the Run-CTA) when hasRun=true and no proposals", () => {
-    const { getByText, queryByText } = render(
+    const { getByText, queryByText } = renderIntl(
       <ProposalRail
         proposals={[]}
         anchors={{}}

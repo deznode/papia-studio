@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import type { FileNode, StorageAdapter } from "@/lib/storage/adapter";
 import {
   classifySections,
@@ -115,23 +116,27 @@ function FileTreeError({
   message: string;
   onRetry: () => void;
 }) {
+  const t = useTranslations("sidebar");
+
   return (
     <div className="px-5 py-4 text-xs text-foreground-muted" role="alert">
-      <p className="mb-2">Couldn&apos;t load project files: {message}</p>
+      <p className="mb-2">{t("loadFilesFailed", { message })}</p>
       <button
         onClick={onRetry}
         className="rounded-md border border-border px-2 py-1 text-xs font-medium transition-colors hover:bg-background-tertiary"
       >
-        Retry
+        {t("retry")}
       </button>
     </div>
   );
 }
 
 function FileTreeEmpty() {
+  const t = useTranslations("sidebar");
+
   return (
     <p className="px-5 py-4 text-xs text-foreground-faint">
-      No markdown files in this project yet.
+      {t("noMarkdownFiles")}
     </p>
   );
 }

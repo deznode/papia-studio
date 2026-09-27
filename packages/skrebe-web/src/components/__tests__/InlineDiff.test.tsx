@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup } from "@testing-library/react";
 
 import { InlineDiff } from "../InlineDiff";
 import type { DiffSegment } from "@papia/skrebe-editor";
+import { renderIntl } from "@/test/intl";
 
 afterEach(cleanup);
 
@@ -22,7 +23,7 @@ describe("InlineDiff (refactor W2 segment spacing)", () => {
       [-1, "world"],
       [1, "everyone"],
     ];
-    const { getByTestId } = render(<InlineDiff segments={segments} />);
+    const { getByTestId } = renderIntl(<InlineDiff segments={segments} />);
 
     const del = getByTestId("inline-diff-del");
     const ins = getByTestId("inline-diff-ins");
@@ -38,7 +39,7 @@ describe("InlineDiff (refactor W2 segment spacing)", () => {
       [-1, "Mas"],
       [1, "Ma"],
     ];
-    const { getByTestId } = render(<InlineDiff segments={segments} />);
+    const { getByTestId } = renderIntl(<InlineDiff segments={segments} />);
 
     const ins = getByTestId("inline-diff-ins");
     expect(ins.style.marginLeft).toBe("2px");
@@ -46,7 +47,7 @@ describe("InlineDiff (refactor W2 segment spacing)", () => {
 
   it("renders the no-changes empty state for an all-equal segment set", () => {
     const segments: DiffSegment[] = [[0, "Same text both sides"]];
-    const { getByText } = render(<InlineDiff segments={segments} />);
+    const { getByText } = renderIntl(<InlineDiff segments={segments} />);
     expect(getByText("No changes")).toBeTruthy();
   });
 });

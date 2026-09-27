@@ -8,7 +8,10 @@ import {
   type DialectTag,
 } from "@papia/text-core";
 import { useLiveQuery } from "dexie-react-hooks";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+// Locale-aware pair (spec 070): `pathname` is unprefixed and the router adds
+// `/kea` back, so `writeParam`'s `${pathname}?${qs}` keeps the reader's locale.
+import { usePathname, useRouter } from "@/i18n/navigation";
 import { db } from "@/lib/storage/db";
 import type { CollectionEntry, WordCorrection } from "@/lib/storage/db";
 import {

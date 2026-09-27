@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { useTranslations } from "next-intl";
 import { Modal } from "./Modal";
 
 interface ConfirmDialogProps {
@@ -19,11 +20,13 @@ interface ConfirmDialogProps {
 export function ConfirmDialog({
   title,
   message,
-  confirmLabel = "Confirm",
+  confirmLabel,
   variant = "default",
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const tCommon = useTranslations("common");
+  const tUi = useTranslations("ui");
   const titleId = useId();
 
   const confirmClasses =
@@ -51,13 +54,13 @@ export function ConfirmDialog({
           onClick={onCancel}
           className="rounded-md border border-border px-3 py-1.5 text-[11px] font-bold text-foreground-muted transition-all hover:bg-background-tertiary hover:text-foreground"
         >
-          Cancel
+          {tCommon("cancel")}
         </button>
         <button
           onClick={onConfirm}
           className={`rounded-md px-4 py-1.5 text-[11px] font-bold shadow-sm transition-all ${confirmClasses}`}
         >
-          {confirmLabel}
+          {confirmLabel ?? tUi("confirm")}
         </button>
       </div>
     </Modal>

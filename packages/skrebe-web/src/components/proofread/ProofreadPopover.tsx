@@ -17,6 +17,7 @@
 "use client";
 
 import { useId } from "react";
+import { useTranslations } from "next-intl";
 
 import type { ActiveProposal } from "@/lib/editor/proofread-overlay";
 
@@ -68,14 +69,15 @@ export function ProofreadPopover({
   onAcceptAll,
   onReject,
 }: ProofreadPopoverProps) {
+  const t = useTranslations("proofread");
   const titleId = useId();
   if (!proposal || !anchorRect) return null;
 
   const changeCount = proposal.hunks.length;
   const countLabel =
     changeCount === 0
-      ? "All set"
-      : `${changeCount} change${changeCount === 1 ? "" : "s"}`;
+      ? t("popover.allSet")
+      : t("popover.changeCount", { count: changeCount });
 
   // Defense in depth: chips are pre-truncated to 3 at the call-site, but
   // re-clip here so this component is self-sufficient if reused.
@@ -124,7 +126,7 @@ export function ProofreadPopover({
     >
       <header className="mb-2 flex items-center gap-2">
         <span id={titleId} className="sr-only">
-          Proofread proposal for paragraph {proposal.paragraphId}
+          {t("popover.title", { paragraph: proposal.paragraphId })}
         </span>
         {chips.length > 0 && (
           <div className="inline-flex flex-wrap gap-1">
@@ -177,7 +179,7 @@ export function ProofreadPopover({
           }}
           data-testid="proofread-popover-accept-all"
         >
-          Accept all
+          {t("acceptAll")}
         </button>
         <button
           type="button"
@@ -191,13 +193,13 @@ export function ProofreadPopover({
           }}
           data-testid="proofread-popover-reject"
         >
-          Reject
+          {t("popover.reject")}
         </button>
         <span
           className="ml-auto hidden text-[11px] md:inline"
           style={{ color: "var(--foreground-faint)" }}
         >
-          Hover a change for ✓ / ✕
+          {t("popover.hoverHint")}
         </span>
       </div>
     </div>

@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, fireEvent, act } from "@testing-library/react";
+import { fireEvent, act } from "@testing-library/react";
 import type { DictEntry, GlossaryEntry } from "@papia/text-core";
 import { DictionaryListRow } from "../DictionaryListRow";
+import { renderIntl } from "@/test/intl";
 
 beforeEach(() => {
   // Manual DOM reset between tests — @testing-library/react's automatic
@@ -50,7 +51,7 @@ function renderRow(extras: {
   glossaryMatch?: GlossaryEntry | null;
   hasFlag?: boolean;
 }) {
-  return render(
+  return renderIntl(
     <DictionaryListRow
       entry={entry()}
       selected={false}
@@ -77,7 +78,7 @@ describe("DictionaryListRow — G badge (spec 049 T-09)", () => {
   });
 
   it("does NOT render the G badge when `glossaryMatch` is undefined (workbench still loading)", () => {
-    const { queryByLabelText } = render(
+    const { queryByLabelText } = renderIntl(
       <DictionaryListRow
         entry={entry()}
         selected={false}
@@ -134,7 +135,7 @@ describe("DictionaryListRow — G badge (spec 049 T-09)", () => {
       onSelect: vi.fn(),
       onToggleCheck: vi.fn(),
     };
-    const { queryByLabelText, rerender } = render(
+    const { queryByLabelText, rerender } = renderIntl(
       <DictionaryListRow {...baseProps} glossaryMatch={null} />
     );
     expect(queryByLabelText(/Glossary:/i)).toBeNull();
@@ -168,12 +169,14 @@ describe("DictionaryListRow — row kebab (spec 049 T-18)", () => {
   }
 
   it("does NOT render the kebab when onCreateGlossaryPolicy is undefined", () => {
-    const { queryByLabelText } = render(<DictionaryListRow {...baseProps()} />);
+    const { queryByLabelText } = renderIntl(
+      <DictionaryListRow {...baseProps()} />
+    );
     expect(queryByLabelText(/Actions for /i)).toBeNull();
   });
 
   it("renders the kebab and opens the menu on click", () => {
-    const { getByLabelText, queryByRole } = render(
+    const { getByLabelText, queryByRole } = renderIntl(
       <DictionaryListRow {...baseProps()} onCreateGlossaryPolicy={vi.fn()} />
     );
     expect(queryByRole("menu")).toBeNull();
@@ -183,7 +186,7 @@ describe("DictionaryListRow — row kebab (spec 049 T-18)", () => {
 
   it("menu item invokes onCreateGlossaryPolicy and closes the menu", () => {
     const onCreate = vi.fn();
-    const { getByLabelText, getByText, queryByRole } = render(
+    const { getByLabelText, getByText, queryByRole } = renderIntl(
       <DictionaryListRow {...baseProps()} onCreateGlossaryPolicy={onCreate} />
     );
     fireEvent.click(getByLabelText(/Actions for /i));
@@ -196,7 +199,7 @@ describe("DictionaryListRow — row kebab (spec 049 T-18)", () => {
 
   it("menu item is disabled with tooltip when hasEffectiveEnglish=false", () => {
     const onCreate = vi.fn();
-    const { getByLabelText, getByText } = render(
+    const { getByLabelText, getByText } = renderIntl(
       <DictionaryListRow
         {...baseProps()}
         onCreateGlossaryPolicy={onCreate}

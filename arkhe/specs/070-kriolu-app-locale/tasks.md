@@ -35,13 +35,13 @@ locale validation, `setRequestLocale`, and `HtmlLangSync`.
 
 #### Acceptance Criteria
 
-- [ ] `src/i18n/client-namespaces.ts` declares `MARKETING_NAMESPACES`, `APP_NAMESPACES`, and `SHARED_NAMESPACES`, typed against the catalog's key union so a namespace not in the catalog is a **type error**
-- [ ] `(app)/layout.tsx` provides the **union** of `APP_NAMESPACES` and `SHARED_NAMESPACES` — `use-intl`'s provider replaces rather than merges messages (`react.js:44`), so the outer catalog is not inherited
-- [ ] Both group layouts become `async` to `await getMessages()`; neither takes a `locale` prop (`NextIntlClientProviderServer` resolves it via `getLocaleCached()`)
-- [ ] In `(app)`, the intl provider wraps `SettingsProvider` / `StorageModeProvider` so client components beneath resolve translations
-- [ ] `CLIENT_NAMESPACES` is removed from `[locale]/layout.tsx`; that file still validates the segment (`notFound` on unknown), calls `setRequestLocale`, and renders `HtmlLangSync`
-- [ ] Marketing client payload is **byte-identical** to before the change
-- [ ] `LocaleSwitcher` renders correctly in the **app** header — the specific failure this design risks
+- [x] `src/i18n/client-namespaces.ts` declares `MARKETING_NAMESPACES`, `APP_NAMESPACES`, and `SHARED_NAMESPACES`, typed against the catalog's key union so a namespace not in the catalog is a **type error** _(verified 2026-09-27: each list is `as const satisfies readonly Namespace[]`, with `Namespace = keyof typeof EnMessages`)_
+- [x] `(app)/layout.tsx` provides the **union** of `APP_NAMESPACES` and `SHARED_NAMESPACES` — `use-intl`'s provider replaces rather than merges messages (`react.js:44`), so the outer catalog is not inherited _(verified 2026-09-27: passes `APP_CLIENT_NAMESPACES`, the union with `SHARED_NAMESPACES`)_
+- [x] Both group layouts become `async` to `await getMessages()`; neither takes a `locale` prop (`NextIntlClientProviderServer` resolves it via `getLocaleCached()`) _(verified 2026-09-27: both `async`, both `await getMessages()`, neither passes `locale`)_
+- [x] In `(app)`, the intl provider wraps `SettingsProvider` / `StorageModeProvider` so client components beneath resolve translations _(verified 2026-09-27: `NextIntlClientProvider` is the outermost element around `SettingsProvider` → `StorageModeProvider`)_
+- [x] `CLIENT_NAMESPACES` is removed from `[locale]/layout.tsx`; that file still validates the segment (`notFound` on unknown), calls `setRequestLocale`, and renders `HtmlLangSync` _(verified 2026-09-27: `[locale]/layout.tsx` keeps only `isLocale`→`notFound`, `setRequestLocale`, `HtmlLangSync`)_
+- [x] Marketing client payload is **byte-identical** to before the change _(verified 2026-09-27: `wave-0-context.md` T-06 table: `/` identical in both locales (202 B / 214 B); key order made shared-first so bytes match)_
+- [x] `LocaleSwitcher` renders correctly in the **app** header — the specific failure this design risks _(verified 2026-09-27: by test in Wave 0 (fails with `MISSING_MESSAGE` when the union is dropped), then in a browser under T-19 and in the T-20 desktop-shell check)_
 
 #### Verification
 
@@ -110,11 +110,11 @@ regress through a later copy edit. Closes the other half of 068's Wave 4.
 
 #### Acceptance Criteria
 
-- [ ] Fails the build on any `error`-severity finding
-- [ ] Output names file and key, not just a count
-- [ ] Checks forbidden characters (`ç`, `ã`, `õ`, `ñ`) and Portuguese digraphs where `tx`/`dj`/`lh`/`nh` are correct
-- [ ] Runs on the existing 85-string catalog first and passes — a gate that fails on arrival tells you nothing about later edits
-- [ ] Does not lint `en.json`
+- [x] Fails the build on any `error`-severity finding _(verified 2026-09-27: injecting `Proteçãu` into `kea.json` → exit 1; wired into root `pnpm lint` (`lint:catalogs`), so CI's Lint job runs it)_
+- [x] Output names file and key, not just a count _(verified 2026-09-27: `packages/skrebe-web/messages/kea.json → common.untitledDocument  [ALUPEC_CHAR_CEDILLA]`)_
+- [x] Checks forbidden characters (`ç`, `ã`, `õ`, `ñ`) and Portuguese digraphs where `tx`/`dj`/`lh`/`nh` are correct _(verified 2026-09-27: runs the full text-core ALUPEC rule set. Note: `ç` is `error`, but `ã` reported as `warning` — checked, yet not build-failing on its own)_
+- [x] Runs on the existing 85-string catalog first and passes — a gate that fails on arrival tells you nothing about later edits _(verified 2026-09-27: `wave-0-context.md`: 86 strings clean at arrival; today 664 strings clean)_
+- [x] Does not lint `en.json` _(verified 2026-09-27: skips `defaultLocale` read from `routing.ts` (`translated = locales.filter(l => l !== defaultLocale)`))_
 
 #### Verification
 
@@ -141,11 +141,11 @@ marketing components. Generalize the docs and add what app-surface components ne
 
 #### Acceptance Criteria
 
-- [ ] `renderIntl` helper covers app-surface client components, including the global router mock those need
-- [ ] `CATALOGS` keeps its `satisfies Record<Locale, …>` constraint
-- [ ] Documentation no longer claims marketing scope
-- [ ] `next-intl` stays in vitest's `inline` deps (`next` ships no `exports` map)
-- [ ] An existing marketing test still passes unchanged
+- [x] `renderIntl` helper covers app-surface client components, including the global router mock those need _(verified 2026-09-27: `renderIntl` in `src/test/intl.tsx`; the global `next/navigation` mock lives in `src/test/setup-dom.ts`)_
+- [x] `CATALOGS` keeps its `satisfies Record<Locale, …>` constraint _(verified 2026-09-27: `src/test/intl.tsx:40`)_
+- [x] Documentation no longer claims marketing scope _(verified 2026-09-27: no marketing-only wording left in `src/test/intl.tsx`)_
+- [x] `next-intl` stays in vitest's `inline` deps (`next` ships no `exports` map) _(verified 2026-09-27: `vitest.config.ts` `inline: ["next-intl"]`)_
+- [x] An existing marketing test still passes unchanged _(verified 2026-09-27: full skrebe-web suite green in CI on `edd4a15`)_
 
 #### Verification
 
@@ -218,10 +218,10 @@ forward as the yardstick when 649 strings land.
 
 #### Acceptance Criteria
 
-- [ ] Payload recorded for `/` and `/editor/{id}` in both locales, before and after T-01
-- [ ] Marketing payload confirmed unchanged
-- [ ] Numbers recorded in `wave-0-context.md`
-- [ ] Note that `force-dynamic` (ADR-0033) means this payload is uncached per request — the reason the measurement matters
+- [x] Payload recorded for `/` and `/editor/{id}` in both locales, before and after T-01 _(verified 2026-09-27: `wave-0-context.md` T-06 table, en + kea, before/after)_
+- [x] Marketing payload confirmed unchanged _(verified 2026-09-27: `/` identical in both locales)_
+- [x] Numbers recorded in `wave-0-context.md` _(verified 2026-09-27: section "T-06 — payload measurements")_
+- [x] Note that `force-dynamic` (ADR-0033) means this payload is uncached per request — the reason the measurement matters _(verified 2026-09-27: recorded in that section's intro and in `(marketing)/layout.tsx`'s doc comment)_
 
 ---
 
@@ -409,19 +409,19 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: refactor
 **Priority**: P0
 **Effort**: M
-**Status**: DEFERRED
+**Status**: COMPLETED (2026-09-18)
 **Dependencies**: T-01
 **Wave**: 2b
 **Files**: `proofread-overlay.ts`, `rule-labels.ts`, `dictionary-constants.ts`
 
 #### Acceptance Criteria
 
-- [ ] Overlay labels delivered via `ProofreadOverlayBridge` (`:122`), held in `bridgeField` (`:290`); the three `setAttribute` sites (`:357`, `:365`, `:825`) read from it
-- [ ] Labels reconfigurable on locale change, not frozen at extension construction
-- [ ] `rule-labels.ts` keeps junk rule-ID filtering and title-case consistency
-- [ ] `dictionary-constants.ts` split per FR-002 — POS **labels** move, POS **codes** stay
-- [ ] A test asserts the overlay renders Kriolu `aria-label`s under a `kea` bridge
-- [ ] No added work in the CodeMirror decoration hot path
+- [x] Overlay labels delivered via `ProofreadOverlayBridge` (`:122`), held in `bridgeField` (`:290`); the three `setAttribute` sites (`:357`, `:365`, `:825`) read from it
+- [x] Labels reconfigurable on locale change, not frozen at extension construction
+- [x] `rule-labels.ts` keeps junk rule-ID filtering and title-case consistency
+- [x] `dictionary-constants.ts` split per FR-002 — POS **labels** move, POS **codes** stay
+- [x] A test asserts the overlay renders Kriolu `aria-label`s under a `kea` bridge
+- [x] No added work in the CodeMirror decoration hot path
 
 ---
 
@@ -430,7 +430,7 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: feature
 **Priority**: P0
 **Effort**: L
-**Status**: DEFERRED
+**Status**: COMPLETED (2026-09-18)
 **Dependencies**: T-14
 **Wave**: 2b
 **Files**: `proofread/*`, `proofread/mobile/*`, `Dictionary/WordEntryModal.tsx`, `Dictionary/GlossaryEntryModal.tsx`, `GlossaryPanel.tsx`, `WordListPanel.tsx`, `AlternativesPopover.tsx`, `AnnotationTooltip.tsx`, `InlineDiff.tsx`
@@ -443,11 +443,11 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 
 #### Acceptance Criteria
 
-- [ ] All 2b strings extracted per the audit
-- [ ] **FR-002 boundary held**: no lexicon gloss, dictionary entry, or glossary entry reaches a catalog — the highest-risk task in the spec for that failure
-- [ ] Shared `ui/` primitives (`ModalHeader`, `ModalFooter`, `ChipInput`, `SegmentedPolicy`, `ScopePillToggle`) translated once, not per-composer
-- [ ] `GlossaryPanel` / `WordListPanel` count strings use ICU plurals
-- [ ] Both composers behave identically in `Modal` and `BottomSheet` shells
+- [x] All 2b strings extracted per the audit
+- [x] **FR-002 boundary held**: no lexicon gloss, dictionary entry, or glossary entry reaches a catalog — the highest-risk task in the spec for that failure
+- [x] Shared `ui/` primitives (`ModalHeader`, `ModalFooter`, `ChipInput`, `SegmentedPolicy`, `ScopePillToggle`) translated once, not per-composer
+- [x] `GlossaryPanel` / `WordListPanel` count strings use ICU plurals
+- [x] Both composers behave identically in `Modal` and `BottomSheet` shells
 
 ---
 
@@ -456,18 +456,18 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: content
 **Priority**: P0
 **Effort**: L
-**Status**: DEFERRED
+**Status**: COMPLETED (2026-09-21) — merge gate closed; sessions 1 + 2 ruled all 182 keys
 **Dependencies**: T-05, T-15
 **Wave**: 2b
 **Files**: `messages/kea.json`, 2b test files
 
 #### Acceptance Criteria
 
-- [ ] Same copy bar as T-11; terms match `term-glossary.md`
-- [ ] Rule-category chips read naturally in Kriolu — these are the strings a Kriolu user reads most often
-- [ ] 2b text-asserting tests pass under `en` unchanged; one 2b component asserted under `kea`
-- [ ] Parity + ALUPEC gates green
-- [ ] **Merge gate:** Joaquim reviews the 2b diff; revisions recorded in `wave-2b-context.md`
+- [x] Same copy bar as T-11; terms match `term-glossary.md`
+- [x] Rule-category chips read naturally in Kriolu — these are the strings a Kriolu user reads most often
+- [x] 2b text-asserting tests pass under `en` unchanged; one 2b component asserted under `kea`
+- [x] Parity + ALUPEC gates green
+- [x] **Merge gate:** Joaquim reviews the 2b diff; revisions recorded in `wave-2b-context.md` — **closed 2026-09-21**, session 2 ruled the remaining 113 keys (5 revised, 108 kept)
 
 ---
 
@@ -478,18 +478,18 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: feature
 **Priority**: P1
 **Effort**: M
-**Status**: DEFERRED
+**Status**: COMPLETED (2026-09-22). AC4 closed as not applicable 2026-09-26, see `wave-2c-context.md` finding 2
 **Dependencies**: T-01
 **Wave**: 2c
 **Files**: `storage/*`, `sidebar/*`, `ImportScopeDialog.tsx`, `RestoreDialog.tsx`, `fs-adapter.ts`, `db.ts`, `settings/types.ts`
 
 #### Acceptance Criteria
 
-- [ ] `"My words"` translated **at collection creation only**; an existing stored name is never rewritten by a locale change
-- [ ] The 20 Dexie index specifications in `db.ts` do not move
-- [ ] DOMException names (`NotFoundError`, `SecurityError`, …) stay as identifiers; only the messages shown to a user move
-- [ ] `fs-adapter.ts`'s "Bilingual documents are not supported in folder mode." (ADR-0023) is translated as user-facing copy
-- [ ] Theme names and model nouns stay untranslated (FR-002)
+- [x] `"My words"` translated **at collection creation only**; an existing stored name is never rewritten by a locale change — pattern held; `SkrebeApp.tsx:101` passes `tCommon("untitledDocument")` at creation
+- [x] The 20 Dexie index specifications in `db.ts` do not move — `db.ts` untouched
+- [x] DOMException names (`NotFoundError`, `SecurityError`, …) stay as identifiers; only the messages shown to a user move — `adapter.ts` error-class `name` fields untouched
+- [x] **Closed as not applicable (2026-09-26).** `fs-adapter.ts`'s "Bilingual documents are not supported in folder mode." (ADR-0023) is **not** user-facing, so there is nothing to translate: `StartChooser` disables the card and shows the already-translated `fsBilingualDisabled`, and `SkrebeApp` calls `create()` with no try/catch. See `wave-2c-context.md` finding 2
+- [x] Theme names and model nouns stay untranslated (FR-002) — `Classic` / `DezNode Professional` / `Atlantic` left in `settings/types.ts`
 
 ---
 
@@ -498,17 +498,17 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: content
 **Priority**: P1
 **Effort**: M
-**Status**: DEFERRED
+**Status**: COMPLETED (2026-09-25) — review closed, 11 keys + 1 Wave 2a key revised
 **Dependencies**: T-05, T-17
 **Wave**: 2c
 **Files**: `messages/kea.json`, 2c test files
 
 #### Acceptance Criteria
 
-- [ ] Same copy bar as T-11
-- [ ] Error and migration copy reads as guidance, not as a translated stack trace
-- [ ] Parity + ALUPEC gates green
-- [ ] **Merge gate:** Joaquim reviews the 2c diff; revisions recorded in `wave-2c-context.md`
+- [x] Same copy bar as T-11; terms match `term-glossary.md`
+- [x] Error and migration copy reads as guidance, not as a translated stack trace
+- [x] Parity + ALUPEC gates green — 659 strings clean, 3 pinned advisories; parity exact at 658 keys
+- [x] **Merge gate:** Joaquim reviews the 2c diff; revisions recorded in `wave-2c-context.md` — closed 2026-09-25, 11 of 47 revised (see "Review — Joaquim, 2026-09-25")
 
 ---
 
@@ -519,17 +519,25 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: test
 **Priority**: P0
 **Effort**: M
-**Status**: DEFERRED
+**Status**: COMPLETED (2026-09-25). 3 defects found and fixed, plus a 4th from code review, see below
 **Dependencies**: T-13, T-16, T-18
 **Wave**: V
-**Files**: —
+**Files**: 11 router call sites, `StorageBar.tsx`, `src/__tests__/locale-aware-navigation.test.ts`; review follow-up: `EntryDetail.tsx`, `useDictionaryEntries.ts`, `active-file.ts`
 
 #### Acceptance Criteria
 
-- [ ] `<html lang>` correct across **client-side** navigation in the app surface — verified in a browser, not by `curl`
-- [ ] `/kea/skrebe` → open a document → `/kea/editor/{id}` stays prefixed; back returns to `/kea/skrebe`
-- [ ] No bare `<a href>` or `next/link` drops the prefix; note that `Link locale="en"` emits `/en/...` and a 307 — the English URL is the unprefixed one
-- [ ] `papia://` desktop-shell deep links resolve under `/kea`
+- [x] `<html lang>` correct across **client-side** navigation in the app surface. Verified in Chromium against a production build: `kea` on every step of skrebe → new doc → back → reopen → dictionary → skrebe, and `en` ↔ `kea` through the switcher
+- [x] `/kea/skrebe` → open a document → `/kea/editor/{id}` stays prefixed; back returns to `/kea/skrebe`. Verified **with the `NEXT_LOCALE` cookie deleted**, and zero requests to unprefixed app paths
+- [x] No bare `<a href>` or `next/link` drops the prefix. **Defect 1 (fixed):** 11 files took `useRouter`/`redirect` from `next/navigation`, so `router.push("/editor/…")` dropped `/kea`. Measured before the fix: the RSC fetch failed, the router fell back to a full page load, and the proxy 307'd back to `/kea` only because the cookie was set. All 11 now use `@/i18n/navigation`, and `locale-aware-navigation.test.ts` guards it (proven by reintroducing one import). Code review follow-up: `useDictionaryEntries.ts`, the one allow-listed exception, moved to `@/i18n/navigation` too, and the guard now also covers `permanentRedirect`, `next/navigation`'s prefixed `usePathname`, `next/link`, namespace/re-export/dynamic imports and bare `<a href="/…">`. It caught one bare anchor the manual pass missed: `EntryDetail`'s "Open in glossary" link, now the locale-aware `Link`
+- [x] `papia://` desktop-shell deep links resolve under `/kea`. `routeDeepLink` does a full `loadURL`, so `papia://editor/x` reaches `/kea/editor/x` via the cookie redirect (307, curl), and `papia://kea/editor/x` serves 200 with `lang="kea"`. desktop-shell tests 51/51. The Electron app itself was not launched
+
+**Also found and fixed:**
+
+- **Defect 2:** `DictionaryWorkbench` compared the prefixed pathname to `"/dictionary/new"`, so the add-word modal could never open from its URL under `/kea`. It now uses next-intl's `usePathname`.
+- **Defect 3:** T-17 missed five `StorageBar` strings (`— saved to this device`, `— files on disk`, `(folder)`, and Reopen with its tooltip). They rendered English under `/kea` and were found in the browser. Kriolu approved by Joaquim 2026-09-25, and `kea-storage-surface.test.tsx` now pins them.
+- **Defect 4 (code review):** `getActiveFile()` parsed the URL with `parseSkrebeEditorUrl`, which only accepts `/editor/…`. Once the router kept `/kea`, every Kriolu FS-mode URL failed the parse, so `?file=` was ignored and a nested file opened as "Document not found" (or as a root-level namesake). `active-file.ts` now strips the locale segment first; `active-file.test.ts` pins the `/kea` cases.
+
+**Open question (not a regression):** a new document's default title is _stored_ in the creator's locale, so the English sidebar lists `Dokumentu sen titulu` next to `Untitled Document`.
 
 ---
 
@@ -538,20 +546,20 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: test
 **Priority**: P0
 **Effort**: M
-**Status**: DEFERRED
+**Status**: COMPLETED (2026-09-26)
 **Dependencies**: T-19
 **Wave**: V
 **Files**: —
 
 #### Acceptance Criteria
 
-- [ ] `pnpm lint` clean at the **repo root** (also runs the docs-frontmatter checker)
-- [ ] `pnpm test:web` and `pnpm -r test` pass
-- [ ] `pnpm build:web` succeeds; route manifest inspected for unexpected pre-rendering losses
-- [ ] Autosave, proofread run, AI draft, TM reuse, glossary add, dictionary import each exercised under **both** `/` and `/kea`
-- [ ] `api/translate` and `api/proofread` prompt bytes **unchanged** (ADR-0021)
-- [ ] No Dexie schema version change; no bundle/glossary/preset schema change
-- [ ] Desktop shell loads a working page at its resolved target URL
+- [x] `pnpm lint` clean at the **repo root** (also runs the docs-frontmatter checker). It caught a 4th catalog advisory the package gate missed, fixed at the source (`atxa` curator record, `20e05ba`)
+- [x] `pnpm test:web` and `pnpm -r test` pass: 7 packages, skrebe-web 193 files / 2127 tests. ⚠️ Pre-existing flake: `SettingsDesktop.test.tsx` intermittently raises an unhandled `window is not defined` (IDB load resolves after teardown). It reproduced with this branch's change reverted, so it is not caused by 070
+- [x] `pnpm build:web` succeeds; route manifest inspected. Every `[locale]` route is `ƒ`, as ADR-0033's `force-dynamic` requires, so there were no pre-rendering losses
+- [x] Autosave, proofread run, AI draft, TM reuse, glossary add, dictionary import each exercised under **both** `/` and `/kea`. Autosave (type → reload → persisted), proofread (`/api/proofread` 200) and AI draft (`/api/translate` 200) passed on 2026-09-25 on a `PAPIA_LOCAL_MODE=1` dev server, checked by HTTP status, not by the content of the drafts or proposals. (A production `next start` returns 500 on both APIs locally, because rate limiting needs Upstash credentials. That is environmental.) The remaining three passed on 2026-09-26, each checked in the UI and by reading IndexedDB back, in fresh Playwright contexts: **TM reuse**: a seeded `translationMemory` row, then "Make a draft" / "Faze un raskunhu" filled the target from memory. The toast read "Traduzidu: 1 frazi di memoria" under `/kea`, a `.cm-tm-exact` gutter marker appeared, and **no** `/api/translate` call was made. **Glossary add**: `/glossary` → New policy → "Kria regra di glosariu" modal → "Kria regra". The count went 0→1, `?selectedId=` stayed under `/kea`, and a `globalGlossary` row was written with `policy: must`. **Dictionary import**: a one-row CSV went through the preview and "Import 1 word". One `collections` row and one `collectionEntries` row were written (`kaza`, `needs-review`). ⚠️ Not a 070 regression: right after the import, the auto-selected new collection lists "0 of 0" until it is clicked again or the page is reloaded. This happens in both locales. `handleImportLanded` and `ImportCollectionDialog` are unchanged on this branch, so this is most likely pre-existing. It was not reproduced on `main`.
+- [x] `api/translate` and `api/proofread` prompt bytes **unchanged** (ADR-0021). `@papia/llm-core` has no diff against `main`, and no changed file builds rule hints
+- [x] No Dexie schema version change; no bundle/glossary/preset schema change. The only storage-adjacent file touched is `BundleList.tsx` (UI)
+- [x] Desktop shell loads a working page at its resolved target URL. Verified 2026-09-26 with `electron-vite dev --remoteDebuggingPort` over CDP. It resolved `http://localhost:3001/` (`lang=en`); in the shell, navigating to `/kea` gave `lang=kea` with the Kriolu landing, and `/kea/papia` rendered with the `electronAPI` preload bridge present. The managed sidecar started and its `/api/health` probe returned 200, so no status banner appeared. `/papia`'s copy is English, as expected: it is deferred in spec.md
 
 #### Verification
 

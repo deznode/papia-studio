@@ -5,7 +5,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   CatalogUnavailableError,
@@ -45,6 +45,7 @@ vi.mock("sonner", () => ({
 }));
 
 import { InstallButton, __resetInstallRegistryForTest } from "./InstallButton";
+import { renderIntl } from "@/test/intl";
 
 function makeIndexEntry(overrides: Partial<IndexEntry> = {}): IndexEntry {
   return {
@@ -113,12 +114,12 @@ describe("InstallButton", () => {
   });
 
   it("renders 'Install' for a not-installed preset", () => {
-    render(<InstallButton entry={makeIndexEntry()} />);
+    renderIntl(<InstallButton entry={makeIndexEntry()} />);
     expect(screen.getByRole("button", { name: /^install$/i })).toBeTruthy();
   });
 
   it("renders 'Installed (vX.Y.Z)' for an installed preset at current version", () => {
-    render(
+    renderIntl(
       <InstallButton entry={makeIndexEntry()} installed={makeInstalled()} />
     );
     expect(
@@ -127,7 +128,7 @@ describe("InstallButton", () => {
   });
 
   it("renders 'Update to vX.Y.Z' when installed version is older", () => {
-    render(
+    renderIntl(
       <InstallButton
         entry={makeIndexEntry({ latestVersion: "2.0.0" })}
         installed={makeInstalled({ installedVersion: "1.0.0" })}
@@ -141,7 +142,7 @@ describe("InstallButton", () => {
   it("calls installPreset on click and surfaces success toast", async () => {
     const user = userEvent.setup();
     installPresetMock.mockResolvedValue(makeInstalled());
-    render(<InstallButton entry={makeIndexEntry()} />);
+    renderIntl(<InstallButton entry={makeIndexEntry()} />);
 
     await user.click(screen.getByRole("button", { name: /install/i }));
 
@@ -162,7 +163,7 @@ describe("InstallButton", () => {
       })
     );
 
-    render(<InstallButton entry={makeIndexEntry()} />);
+    renderIntl(<InstallButton entry={makeIndexEntry()} />);
     await user.click(screen.getByRole("button", { name: /install/i }));
 
     expect(screen.getByRole("button", { name: /installing…/i })).toBeTruthy();
@@ -182,7 +183,7 @@ describe("InstallButton", () => {
       new CatalogUnavailableError("network down")
     );
 
-    render(<InstallButton entry={makeIndexEntry()} />);
+    renderIntl(<InstallButton entry={makeIndexEntry()} />);
     await user.click(screen.getByRole("button", { name: /install/i }));
 
     await waitFor(() => {
@@ -194,7 +195,7 @@ describe("InstallButton", () => {
 
   it("opens the uninstall dialog when an installed preset is clicked", async () => {
     const user = userEvent.setup();
-    render(
+    renderIntl(
       <InstallButton entry={makeIndexEntry()} installed={makeInstalled()} />
     );
 
@@ -215,7 +216,7 @@ describe("InstallButton", () => {
     installPresetMock.mockResolvedValue(
       makeInstalled({ installedVersion: "2.0.0" })
     );
-    render(
+    renderIntl(
       <InstallButton
         entry={makeIndexEntry({ latestVersion: "2.0.0" })}
         installed={makeInstalled({ installedVersion: "1.0.0" })}
@@ -238,13 +239,13 @@ describe("InstallButton", () => {
       })
     );
 
-    const { unmount } = render(<InstallButton entry={makeIndexEntry()} />);
+    const { unmount } = renderIntl(<InstallButton entry={makeIndexEntry()} />);
     await user.click(screen.getByRole("button", { name: /install/i }));
     expect(screen.getByRole("button", { name: /installing…/i })).toBeTruthy();
 
     // Unmount and remount — registry should keep the in-flight state.
     unmount();
-    render(<InstallButton entry={makeIndexEntry()} />);
+    renderIntl(<InstallButton entry={makeIndexEntry()} />);
     expect(screen.getByRole("button", { name: /installing…/i })).toBeTruthy();
 
     await act(async () => {
@@ -270,7 +271,7 @@ describe("UninstallDialog (via InstallButton)", () => {
   it("calls InstalledPresetService.uninstall on confirm", async () => {
     const user = userEvent.setup();
     uninstallMock.mockResolvedValue(true);
-    render(
+    renderIntl(
       <InstallButton entry={makeIndexEntry()} installed={makeInstalled()} />
     );
 
@@ -289,7 +290,7 @@ describe("UninstallDialog (via InstallButton)", () => {
 
   it("dismisses on cancel without calling uninstall", async () => {
     const user = userEvent.setup();
-    render(
+    renderIntl(
       <InstallButton entry={makeIndexEntry()} installed={makeInstalled()} />
     );
 

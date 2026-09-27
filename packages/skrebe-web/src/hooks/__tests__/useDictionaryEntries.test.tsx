@@ -36,8 +36,11 @@ const routerReplaceMock = vi.fn();
 let currentSearchParams = new URLSearchParams();
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: routerReplaceMock, push: vi.fn() }),
   useSearchParams: () => currentSearchParams,
+}));
+// The hook takes its router and pathname from the locale-aware barrel.
+vi.mock("@/i18n/navigation", () => ({
+  useRouter: () => ({ replace: routerReplaceMock, push: vi.fn() }),
   usePathname: () => "/dictionary",
 }));
 

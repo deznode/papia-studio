@@ -122,7 +122,7 @@ export function MobileList(props: MobileListProps) {
             inputMode="search"
             defaultValue={filters.search}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buska palavra…"
+            placeholder="Search…"
             aria-label="Search dictionary"
             className="block h-10 w-full rounded-[10px] bg-[#F2F2F7] pr-3 pl-9 text-[15px] text-[#1C1C1E] placeholder:text-[#A1A1A6] focus:ring-2 focus:ring-[var(--ring)] focus:ring-offset-2 focus:ring-offset-white focus:outline-none"
           />

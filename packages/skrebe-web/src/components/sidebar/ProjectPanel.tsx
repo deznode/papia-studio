@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   PAPIA_GLOSSARY_VERSION,
   PAPIA_TM_VERSION,
@@ -50,6 +51,8 @@ export function ProjectPanel({
   onOpenGlossary,
   onOpenTM,
 }: ProjectPanelProps) {
+  const t = useTranslations("sidebar");
+  const tNav = useTranslations("appNav");
   const [busy, setBusy] = useState<"glossary" | "tm" | null>(null);
 
   const handleAddGlossary = async () => {
@@ -83,14 +86,14 @@ export function ProjectPanel({
   return (
     <div className="border-t border-border px-3 py-3">
       <h3 className="mb-2 px-2 text-[10px] font-bold tracking-[0.15em] text-foreground-faint uppercase">
-        Project
+        {t("project")}
       </h3>
 
       {/* Glossary row */}
       {glossary === null ? (
         <button
           type="button"
-          aria-label="Add glossary"
+          aria-label={t("addGlossary")}
           disabled={busy !== null}
           onClick={handleAddGlossary}
           className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-xs font-medium text-foreground-muted hover:bg-background-tertiary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
@@ -98,17 +101,17 @@ export function ProjectPanel({
           <span aria-hidden="true" className="text-foreground-faint">
             +
           </span>
-          <span>Add glossary</span>
+          <span>{t("addGlossary")}</span>
         </button>
       ) : (
         <button
           type="button"
-          aria-label="Open glossary"
+          aria-label={t("openGlossary")}
           onClick={onOpenGlossary}
           disabled={!onOpenGlossary}
           className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-xs font-medium text-foreground-muted hover:bg-background-tertiary hover:text-foreground disabled:cursor-default"
         >
-          <span>Glossary</span>
+          <span>{tNav("glossary")}</span>
           <span className="text-foreground-faint">
             {entryCount(glossary.entries.length)}
           </span>
@@ -119,7 +122,7 @@ export function ProjectPanel({
       {tm === null ? (
         <button
           type="button"
-          aria-label="Add TM"
+          aria-label={t("addTm")}
           disabled={busy !== null}
           onClick={handleAddTM}
           className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-xs font-medium text-foreground-muted hover:bg-background-tertiary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
@@ -127,17 +130,17 @@ export function ProjectPanel({
           <span aria-hidden="true" className="text-foreground-faint">
             +
           </span>
-          <span>Add TM</span>
+          <span>{t("addTm")}</span>
         </button>
       ) : (
         <button
           type="button"
-          aria-label="Open TM"
+          aria-label={t("openTm")}
           onClick={onOpenTM}
           disabled={!onOpenTM}
           className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-xs font-medium text-foreground-muted hover:bg-background-tertiary hover:text-foreground disabled:cursor-default"
         >
-          <span>TM</span>
+          <span>{t("tm")}</span>
           <span className="text-foreground-faint">
             {entryCount(tm.entries.length)}
           </span>

@@ -5,6 +5,7 @@ import { render, fireEvent } from "@testing-library/react";
 import { SettingsDesktop } from "../SettingsDesktop";
 import { SettingsProvider } from "@/context/SettingsContext";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { IntlHarness } from "@/test/intl";
 
 beforeEach(() => {
   document.body.replaceChildren();
@@ -23,13 +24,18 @@ beforeEach(() => {
   );
 });
 
+// The intl provider mirrors `(app)/layout.tsx`. Sections that navigate —
+// MarketplaceSection (`useRouter`) and DictionarySection (`Link`), both from
+// `@/i18n/navigation` — throw without it once their category is opened.
 function renderShell() {
   return render(
-    <ThemeProvider>
-      <SettingsProvider>
-        <SettingsDesktop onSettingChange={() => {}} />
-      </SettingsProvider>
-    </ThemeProvider>
+    <IntlHarness>
+      <ThemeProvider>
+        <SettingsProvider>
+          <SettingsDesktop onSettingChange={() => {}} />
+        </SettingsProvider>
+      </ThemeProvider>
+    </IntlHarness>
   );
 }
 
@@ -51,4 +57,17 @@ describe("SettingsDesktop", () => {
       getByRole("button", { name: /Advanced/ }).getAttribute("aria-current")
     ).toBe("page");
   });
+
+  it.each(["Editor & quality", "Translation & AI"])(
+    "renders the %s category, whose sections navigate locale-aware",
+    (category) => {
+      const { getByRole } = renderShell();
+      fireEvent.click(getByRole("button", { name: new RegExp(category) }));
+      expect(
+        getByRole("button", { name: new RegExp(category) }).getAttribute(
+          "aria-current"
+        )
+      ).toBe("page");
+    }
+  );
 });

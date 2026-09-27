@@ -1,10 +1,20 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll } from "vitest";
 import { buildGlossarySource } from "../glossary-completion";
+import { extensionLabels } from "../extension-labels";
+import { CATALOGS } from "@/test/intl";
 import type { GlossaryEntry } from "@papia/text-core";
 import type {
   CompletionContext,
   CompletionResult,
 } from "@codemirror/autocomplete";
+
+// The page wires this via `useEditorExtensionLabels`; here, English directly.
+beforeAll(() => {
+  extensionLabels.current = {
+    ...extensionLabels.current,
+    glossaryCompletionSection: CATALOGS.en.panels.glossary,
+  };
+});
 
 function entry(
   source: string,
@@ -54,7 +64,10 @@ describe("buildGlossarySource", () => {
     expect(result.options[0]!.detail).toBe("hello");
     expect(result.options[0]!.type).toBe("glossary");
     expect(result.options[0]!.boost).toBe(10);
-    expect(result.options[0]!.section).toEqual({ name: "Glossary", rank: 1 });
+    expect(result.options[0]!.section).toEqual({
+      name: CATALOGS.en.panels.glossary,
+      rank: 1,
+    });
   });
 
   it("filters correctly by prefix", () => {

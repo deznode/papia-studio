@@ -15,8 +15,29 @@
  * through every file the user touched.
  */
 import { parseSkrebeEditorUrl } from "@papia/text-core";
+import { isLocale } from "@/i18n/routing";
 
 const ACTIVE_FILE_PARAM = "file";
+
+/**
+ * The current URL with its locale segment removed: `/kea/editor/x?file=…`
+ * becomes `/editor/x?file=…`.
+ *
+ * The `/kea` prefix is app routing (`localePrefix: "as-needed"`), not part of
+ * the deep-link contract `parseSkrebeEditorUrl` validates — CLI links are
+ * always unprefixed. Without this, every Kriolu editor URL failed the parser's
+ * `^/editor/` anchor, so FS mode ignored `?file=` and fell back to a root-level
+ * `load(bundleId)`: a nested file opened as "Document not found", or as a
+ * root-level namesake.
+ */
+function withoutLocalePrefix(href: string): URL {
+  const url = new URL(href);
+  const first = url.pathname.split("/")[1];
+  if (isLocale(first)) {
+    url.pathname = url.pathname.slice(first.length + 1) || "/";
+  }
+  return url;
+}
 
 /**
  * Read the active file path from the current URL via `parseSkrebeEditorUrl`.
@@ -25,11 +46,14 @@ const ACTIVE_FILE_PARAM = "file";
  * caller renders a "no file selected" state. The parser handles trimming
  * and empty-string normalization; non-editor routes throw and we fall
  * through to `null` so unrelated routes calling this helper don't crash.
+ * A locale prefix (`/kea/editor/…`) is stripped first; see
+ * `withoutLocalePrefix`.
  */
 export function getActiveFile(): string | null {
   if (typeof window === "undefined") return null;
+  const url = withoutLocalePrefix(window.location.href);
   try {
-    const parsed = parseSkrebeEditorUrl(window.location.href);
+    const parsed = parseSkrebeEditorUrl(url.href);
     return parsed.filePath ?? null;
   } catch (err) {
     // Non-editor route (e.g. /settings, /papia) — expected, stay quiet.
@@ -38,7 +62,7 @@ export function getActiveFile(): string | null {
     // during integration. Production stays quiet on both.
     if (
       process.env.NODE_ENV !== "production" &&
-      window.location.pathname.startsWith("/editor/")
+      url.pathname.startsWith("/editor/")
     ) {
       console.warn("[active-file] parseSkrebeEditorUrl failed", err);
     }

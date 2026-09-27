@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, beforeAll } from "vitest";
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import {
@@ -7,6 +7,16 @@ import {
   updateTMGutterDecorations,
   type TMGutterDecoration,
 } from "../tm-gutter";
+import { extensionLabels } from "../extension-labels";
+import { CATALOGS } from "@/test/intl";
+
+// The page wires this via `useEditorExtensionLabels`; here, English directly.
+beforeAll(() => {
+  extensionLabels.current = {
+    ...extensionLabels.current,
+    tmPartial: CATALOGS.en.translationMemory.gutterPartial,
+  };
+});
 
 const views: EditorView[] = [];
 

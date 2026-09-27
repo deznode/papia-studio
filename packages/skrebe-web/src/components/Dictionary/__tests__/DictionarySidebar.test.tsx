@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, fireEvent } from "@testing-library/react";
+import { fireEvent } from "@testing-library/react";
 import type { DictMeta } from "@papia/text-core";
 import { DictionarySidebar } from "../DictionarySidebar";
 import type {
@@ -9,6 +9,7 @@ import type {
   FlagFilter,
 } from "@/hooks/useDictionaryEntries";
 import { DEFAULT_COLLECTION_ID } from "@/lib/storage/db";
+import { renderIntl } from "@/test/intl";
 
 beforeEach(() => {
   document.body.replaceChildren();
@@ -67,7 +68,7 @@ const FOGO = makeMeta({
 
 describe("DictionarySidebar — Datasets section (bundled)", () => {
   it("renders bundled providers with a read-only lock affordance", () => {
-    const { getByText, getByLabelText } = render(
+    const { getByText, getByLabelText } = renderIntl(
       <DictionarySidebar
         bundledProviders={[PC]}
         collectionProviders={[]}
@@ -86,7 +87,7 @@ describe("DictionarySidebar — Datasets section (bundled)", () => {
 
   it("calls onSelectProvider when a bundled row is clicked", () => {
     const onSelect = vi.fn();
-    const { getByText } = render(
+    const { getByText } = renderIntl(
       <DictionarySidebar
         bundledProviders={[PC]}
         collectionProviders={[]}
@@ -107,7 +108,7 @@ describe("DictionarySidebar — Datasets section (bundled)", () => {
 describe("DictionarySidebar — My Collections section", () => {
   it("renders the dashed CTA when no collections exist (FR-007)", () => {
     const onCreate = vi.fn();
-    const { getByText, queryByText } = render(
+    const { getByText, queryByText } = renderIntl(
       <DictionarySidebar
         bundledProviders={[PC]}
         collectionProviders={[]}
@@ -129,7 +130,7 @@ describe("DictionarySidebar — My Collections section", () => {
   });
 
   it("renders a NavRow per collection with name + count + default tag", () => {
-    const { getByText } = render(
+    const { getByText } = renderIntl(
       <DictionarySidebar
         bundledProviders={[PC]}
         collectionProviders={[DEFAULT_COLLECTION, FOGO]}
@@ -153,7 +154,7 @@ describe("DictionarySidebar — My Collections section", () => {
     const onRename = vi.fn();
     const onExport = vi.fn();
     const onDelete = vi.fn();
-    const { getByLabelText, getByText } = render(
+    const { getByLabelText, getByText } = renderIntl(
       <DictionarySidebar
         bundledProviders={[PC]}
         collectionProviders={[FOGO]}
@@ -180,7 +181,7 @@ describe("DictionarySidebar — My Collections section", () => {
 
   it("forwards the format argument when Export CSV / JSON are clicked", () => {
     const onExport = vi.fn();
-    const { getByLabelText, getByText } = render(
+    const { getByLabelText, getByText } = renderIntl(
       <DictionarySidebar
         bundledProviders={[PC]}
         collectionProviders={[FOGO]}
@@ -205,7 +206,7 @@ describe("DictionarySidebar — My Collections section", () => {
   });
 
   it("renders the Bundle export item beneath Export JSON (spec-049 T-21)", () => {
-    const { getByLabelText, getByText } = render(
+    const { getByLabelText, getByText } = renderIntl(
       <DictionarySidebar
         bundledProviders={[PC]}
         collectionProviders={[FOGO]}
@@ -227,7 +228,7 @@ describe("DictionarySidebar — My Collections section", () => {
 
   it("Bundle export forwards format 'bundle' to onExportCollection (spec-049 T-21)", () => {
     const onExport = vi.fn();
-    const { getByLabelText, getByText } = render(
+    const { getByLabelText, getByText } = renderIntl(
       <DictionarySidebar
         bundledProviders={[PC]}
         collectionProviders={[FOGO]}
@@ -249,7 +250,7 @@ describe("DictionarySidebar — My Collections section", () => {
 
   it("Bundle item is disabled with tooltip when glossaryEmpty=true (spec-049 FR-007 AC)", () => {
     const onExport = vi.fn();
-    const { getByLabelText, getByText } = render(
+    const { getByLabelText, getByText } = renderIntl(
       <DictionarySidebar
         bundledProviders={[PC]}
         collectionProviders={[FOGO]}
@@ -281,7 +282,7 @@ describe("DictionarySidebar — My Collections section", () => {
 
   it("renders Delete as disabled (with default badge) for the default collection", () => {
     const onDelete = vi.fn();
-    const { getByLabelText, getAllByText } = render(
+    const { getByLabelText, getAllByText } = renderIntl(
       <DictionarySidebar
         bundledProviders={[PC]}
         collectionProviders={[DEFAULT_COLLECTION]}
@@ -308,7 +309,7 @@ describe("DictionarySidebar — My Collections section", () => {
 
   it("Delete on a non-default row fires onDeleteCollection with id", () => {
     const onDelete = vi.fn();
-    const { getByLabelText, getByText } = render(
+    const { getByLabelText, getByText } = renderIntl(
       <DictionarySidebar
         bundledProviders={[PC]}
         collectionProviders={[FOGO]}
@@ -330,7 +331,7 @@ describe("DictionarySidebar — My Collections section", () => {
 
   it("selecting a collection row calls onSelectProvider with id", () => {
     const onSelect = vi.fn();
-    const { getByText } = render(
+    const { getByText } = renderIntl(
       <DictionarySidebar
         bundledProviders={[PC]}
         collectionProviders={[FOGO]}
@@ -349,7 +350,7 @@ describe("DictionarySidebar — My Collections section", () => {
   });
 
   it("renders the section header '+' button only when onCreateCollection is provided", () => {
-    const { queryByLabelText, rerender } = render(
+    const { queryByLabelText, rerender } = renderIntl(
       <DictionarySidebar
         bundledProviders={[PC]}
         collectionProviders={[FOGO]}
@@ -384,7 +385,7 @@ describe("DictionarySidebar — My Collections section", () => {
 
 describe("DictionarySidebar — translation-context toggles (spec-049 FR-005)", () => {
   it("renders a MiniToggle on each writable collection row when handler is wired", () => {
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderIntl(
       <DictionarySidebar
         bundledProviders={[PC]}
         collectionProviders={[DEFAULT_COLLECTION, FOGO]}
@@ -409,7 +410,7 @@ describe("DictionarySidebar — translation-context toggles (spec-049 FR-005)", 
   });
 
   it("does NOT render a MiniToggle on bundled rows even when handler is wired", () => {
-    const { queryByLabelText } = render(
+    const { queryByLabelText } = renderIntl(
       <DictionarySidebar
         bundledProviders={[PC]}
         collectionProviders={[FOGO]}
@@ -428,7 +429,7 @@ describe("DictionarySidebar — translation-context toggles (spec-049 FR-005)", 
   });
 
   it("does NOT render any MiniToggle when onToggleTranslationContext is absent", () => {
-    const { queryByLabelText } = render(
+    const { queryByLabelText } = renderIntl(
       <DictionarySidebar
         bundledProviders={[PC]}
         collectionProviders={[FOGO]}
@@ -447,7 +448,7 @@ describe("DictionarySidebar — translation-context toggles (spec-049 FR-005)", 
   });
 
   it("reflects checked state from enabledTranslationContextIds", () => {
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderIntl(
       <DictionarySidebar
         bundledProviders={[PC]}
         collectionProviders={[DEFAULT_COLLECTION, FOGO]}
@@ -474,7 +475,7 @@ describe("DictionarySidebar — translation-context toggles (spec-049 FR-005)", 
 
   it("fires onToggleTranslationContext(id) when the switch is clicked", () => {
     const onToggle = vi.fn();
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderIntl(
       <DictionarySidebar
         bundledProviders={[PC]}
         collectionProviders={[FOGO]}
@@ -498,7 +499,7 @@ describe("DictionarySidebar — translation-context toggles (spec-049 FR-005)", 
   it("toggle click does not bubble to row select", () => {
     const onSelect = vi.fn();
     const onToggle = vi.fn();
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderIntl(
       <DictionarySidebar
         bundledProviders={[PC]}
         collectionProviders={[FOGO]}
@@ -520,7 +521,7 @@ describe("DictionarySidebar — translation-context toggles (spec-049 FR-005)", 
   });
 
   it("renders the FR-005 caption when handler is wired (under My Collections)", () => {
-    const { getByText } = render(
+    const { getByText } = renderIntl(
       <DictionarySidebar
         bundledProviders={[PC]}
         collectionProviders={[FOGO]}
@@ -541,7 +542,7 @@ describe("DictionarySidebar — translation-context toggles (spec-049 FR-005)", 
   });
 
   it("does NOT render the caption when no handler is wired", () => {
-    const { queryByText } = render(
+    const { queryByText } = renderIntl(
       <DictionarySidebar
         bundledProviders={[PC]}
         collectionProviders={[FOGO]}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import type { BundleListItem } from "@/types";
 
 interface BundleListProps {
@@ -14,22 +15,26 @@ export function BundleList({
   activeBundleId,
   onSelectBundle,
 }: BundleListProps) {
+  const t = useTranslations("sidebar");
+  const tCommon = useTranslations("common");
   const [searchQuery, setSearchQuery] = useState("");
+
+  const untitled = tCommon("untitled");
 
   const filteredBundles = useMemo(() => {
     if (!searchQuery.trim()) return bundles;
     const query = searchQuery.toLowerCase();
     return bundles.filter((b) =>
-      (b.title || "Untitled").toLowerCase().includes(query)
+      (b.title || untitled).toLowerCase().includes(query)
     );
-  }, [bundles, searchQuery]);
+  }, [bundles, searchQuery, untitled]);
 
   return (
     <div className="no-scrollbar flex-1 overflow-y-auto py-3">
       <div className="px-3">
         <div className="mb-2 flex items-center justify-between px-2">
           <h3 className="text-[10px] font-bold tracking-[0.15em] text-foreground-faint uppercase">
-            Drafts
+            {t("drafts")}
           </h3>
           <span className="rounded bg-background-tertiary px-1 text-[9px] font-bold text-foreground-faint">
             {filteredBundles.length}
@@ -54,7 +59,7 @@ export function BundleList({
             </svg>
             <input
               type="text"
-              placeholder="Find translation…"
+              placeholder={t("findTranslation")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full rounded-md border border-border bg-background-tertiary py-1.5 pr-3 pl-9 text-xs text-foreground placeholder-foreground-faint transition-all outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/20"
@@ -87,7 +92,7 @@ export function BundleList({
                     d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                   />
                 </svg>
-                <span className="truncate">{bundle.title || "Untitled"}</span>
+                <span className="truncate">{bundle.title || untitled}</span>
               </div>
               {activeBundleId === bundle.id && (
                 <div className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary"></div>

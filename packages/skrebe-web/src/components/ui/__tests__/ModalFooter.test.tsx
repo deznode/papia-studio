@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, fireEvent } from "@testing-library/react";
+import { fireEvent } from "@testing-library/react";
 import { ModalFooter } from "../ModalFooter";
+import { renderIntl } from "@/test/intl";
 
 describe("ModalFooter", () => {
   beforeEach(() => {
@@ -9,7 +10,7 @@ describe("ModalFooter", () => {
   });
 
   it("renders kbd hint inside a <kbd> element with mobile-hidden chrome", () => {
-    const { container, getByText } = render(
+    const { container, getByText } = renderIntl(
       <ModalFooter
         kbdHint="⌘ ⏎ to save"
         primaryLabel="Add word"
@@ -26,7 +27,7 @@ describe("ModalFooter", () => {
   });
 
   it("renders primary label, swaps to `<label>…` when submitting, and disables", () => {
-    const { getByRole, rerender } = render(
+    const { getByRole, rerender } = renderIntl(
       <ModalFooter
         kbdHint="x"
         primaryLabel="Save changes"
@@ -50,7 +51,7 @@ describe("ModalFooter", () => {
   });
 
   it("disables the submit button when disabled=true regardless of submitting", () => {
-    const { getByRole } = render(
+    const { getByRole } = renderIntl(
       <ModalFooter
         kbdHint="x"
         primaryLabel="Add word"
@@ -68,7 +69,7 @@ describe("ModalFooter", () => {
   it("fires onCancel and onSubmit on the respective button clicks", () => {
     const onCancel = vi.fn();
     const onSubmit = vi.fn();
-    const { getByRole } = render(
+    const { getByRole } = renderIntl(
       <ModalFooter
         kbdHint="x"
         primaryLabel="Add word"
@@ -83,7 +84,7 @@ describe("ModalFooter", () => {
   });
 
   it("buttons carry mobile-first min-h-11 tap targets and md:min-h-0 shrink", () => {
-    const { getByRole } = render(
+    const { getByRole } = renderIntl(
       <ModalFooter
         kbdHint="x"
         primaryLabel="Add word"

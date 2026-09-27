@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import type { DictMeta } from "@papia/text-core";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
-import { DATASET_DOT_TOKEN, FLAG_OPTIONS } from "@/lib/dictionary-constants";
+import { DATASET_DOT_TOKEN, FLAG_VALUES } from "@/lib/dictionary-constants";
+import { useDictionaryLabels } from "@/hooks/useDictionaryLabels";
 import type { CorrectionFlag } from "@/lib/storage/db";
 import type { DictionaryProgress } from "@/hooks/useDictionaryEntries";
 import { DictionaryExport } from "./DictionaryExport";
@@ -313,6 +314,7 @@ function BulkActionButton({
 }
 
 function FlagPicker({ onPick }: { onPick: (flag: CorrectionFlag) => void }) {
+  const dictLabels = useDictionaryLabels();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useOnClickOutside(ref, () => setOpen(false));
@@ -332,18 +334,18 @@ function FlagPicker({ onPick }: { onPick: (flag: CorrectionFlag) => void }) {
           role="menu"
           className="absolute top-full left-0 z-30 mt-1 w-48 rounded-md border border-border bg-popover py-1 shadow-md"
         >
-          {FLAG_OPTIONS.map((f) => (
-            <li key={f.value}>
+          {FLAG_VALUES.map((flag) => (
+            <li key={flag}>
               <button
                 type="button"
                 role="menuitem"
                 onClick={() => {
-                  onPick(f.value);
+                  onPick(flag);
                   setOpen(false);
                 }}
                 className="block w-full px-3 py-1.5 text-left text-[13px] text-foreground-muted hover:bg-background-secondary hover:text-foreground"
               >
-                {f.label}
+                {dictLabels.flag(flag)}
               </button>
             </li>
           ))}

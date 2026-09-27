@@ -171,5 +171,11 @@
     },
     "orthographic_variants": [],
     "synonyms": []
+  },
+  {
+    "word": "atxa",
+    "english": "Find",
+    "pos": "verb",
+    "_source_note": "Spec 070 T-18, 2026-09-25, native-speaker ruling (Joaquim): `atxa` = 'find' (verb), as in the shipped catalog copy `Nu atxa # dokumentu` and `Ka atxa dokumentu`. The Peace Corps extraction row is misaligned: its `sense` already says 'find', but `english` ('Direction') and `pos` ('noun') came from a neighbouring row. The misread POS made `ALUPEC_NEGATION_KA_POS` flag `ka atxa` as ka + noun. Only `english` and `pos` are overridden. The synonyms `ret`, `kontra` and `tema` are still present, because curator-override merges synonyms by union and cannot remove them. They come from three extraction rows that dedup merged, not from this one: `ret` from this misaligned row, `kontra` from a separate `Encounter` (verb) row, and `tema` from an OCR-garbled `I think` row. Removing any of them needs a synonym curation list in the pipeline, and whether `kontra` belongs is a separate ruling."
   }
 ]

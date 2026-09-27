@@ -5,6 +5,7 @@ import {
   RangeSetBuilder,
   MapMode,
 } from "@codemirror/state";
+import { extensionLabels } from "./extension-labels";
 import { EditorView, GutterMarker, gutter } from "@codemirror/view";
 import type { TMBand } from "@papia/text-core";
 
@@ -54,16 +55,19 @@ function bandToClass(band: TMBand): string {
 
 /**
  * Build the gutter marker's hover tooltip, appending `(partial)` when the
- * decoration covers a paragraph with mixed TM/LLM sentence coverage.
+ * decoration covers a paragraph with mixed TM/LLM sentence coverage. The
+ * match line itself is band + quoted user text, with no words of its own;
+ * only the partial suffix is copy (`translationMemory.gutterPartial`).
  */
 function buildTooltip(d: TMGutterDecoration): string | undefined {
+  const partial = extensionLabels.current.tmPartial;
   if (!d.matchedSource && !d.matchedTarget) {
-    return d.partial ? "(partial)" : undefined;
+    return d.partial ? partial : undefined;
   }
   const src = truncate(d.matchedSource ?? "");
   const tgt = truncate(d.matchedTarget ?? "");
   const base = `[${d.band}] "${src}" → "${tgt}"`;
-  return d.partial ? `${base} (partial)` : base;
+  return d.partial ? `${base} ${partial}` : base;
 }
 
 function truncate(s: string, max = 80): string {

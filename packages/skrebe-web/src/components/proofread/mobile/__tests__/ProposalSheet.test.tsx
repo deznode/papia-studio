@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 
 import { ProposalSheet } from "../ProposalSheet";
 import type {
   ProofreadProposal,
   ProofreadProposalStatus,
 } from "@/lib/proofread/types";
+import { renderIntl } from "@/test/intl";
 
 function proposal(
   id: string,
@@ -28,7 +29,7 @@ afterEach(cleanup);
 
 describe("ProposalSheet (spec 050 W5 T-26)", () => {
   it("renders nothing when open=false", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <ProposalSheet
         open={false}
         onClose={() => {}}
@@ -43,7 +44,7 @@ describe("ProposalSheet (spec 050 W5 T-26)", () => {
   });
 
   it("renders header count + Accept all / Reject all when open with proposals", () => {
-    render(
+    renderIntl(
       <ProposalSheet
         open
         onClose={() => {}}
@@ -60,7 +61,7 @@ describe("ProposalSheet (spec 050 W5 T-26)", () => {
   });
 
   it("renders the empty-state copy when there are no proposals", () => {
-    render(
+    renderIntl(
       <ProposalSheet
         open
         onClose={() => {}}
@@ -82,7 +83,7 @@ describe("ProposalSheet (spec 050 W5 T-26)", () => {
   // the queue is empty + nothing has been run yet.
   it("renders a Run-CTA when open + no proposals + hasRun=false", () => {
     const onRunWholeDocument = vi.fn();
-    render(
+    renderIntl(
       <ProposalSheet
         open
         onClose={() => {}}
@@ -102,7 +103,7 @@ describe("ProposalSheet (spec 050 W5 T-26)", () => {
   });
 
   it("renders one ProposalCard per proposal in the order given", () => {
-    render(
+    renderIntl(
       <ProposalSheet
         open
         onClose={() => {}}
@@ -121,7 +122,7 @@ describe("ProposalSheet (spec 050 W5 T-26)", () => {
   });
 
   it("opens at 50% by default and expands to 10% (90% height) when a card is selected", () => {
-    const { container, rerender } = render(
+    const { container, rerender } = renderIntl(
       <ProposalSheet
         open
         onClose={() => {}}
@@ -156,7 +157,7 @@ describe("ProposalSheet (spec 050 W5 T-26)", () => {
 
   it("calls onAcceptAll when the header Accept all button is clicked", () => {
     const onAcceptAll = vi.fn();
-    render(
+    renderIntl(
       <ProposalSheet
         open
         onClose={() => {}}
@@ -172,7 +173,7 @@ describe("ProposalSheet (spec 050 W5 T-26)", () => {
   });
 
   it("disables header CTAs when the proposal list is empty", () => {
-    render(
+    renderIntl(
       <ProposalSheet
         open
         onClose={() => {}}
@@ -193,7 +194,7 @@ describe("ProposalSheet (spec 050 W5 T-26)", () => {
 
   it("opens a confirm dialog before invoking onRejectAll", () => {
     const onRejectAll = vi.fn();
-    render(
+    renderIntl(
       <ProposalSheet
         open
         onClose={() => {}}
@@ -221,7 +222,7 @@ describe("ProposalSheet (spec 050 W5 T-26)", () => {
     // protects against a future refactor accidentally collapsing them.
     const onClose = vi.fn();
     const onRejectAll = vi.fn();
-    const { container } = render(
+    const { container } = renderIntl(
       <ProposalSheet
         open
         onClose={onClose}
@@ -239,7 +240,7 @@ describe("ProposalSheet (spec 050 W5 T-26)", () => {
   });
 
   it("the body never contains the desktop j/k/y/n kbd hints (FR-009: mobile is tap-only)", () => {
-    render(
+    renderIntl(
       <ProposalSheet
         open
         onClose={() => {}}

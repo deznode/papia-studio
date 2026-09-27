@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from "vitest";
-import { render } from "@testing-library/react";
+
 import type { DictEntry, GlossaryEntry } from "@papia/text-core";
 import { DictionaryListRow } from "../Dictionary/DictionaryListRow";
 import { GlossaryListRow } from "../Glossary/GlossaryListRow";
 import type { CollectionHit } from "@/lib/dictionary/cross-ref";
+import { renderIntl } from "@/test/intl";
 
 beforeEach(() => {
   // Manual DOM reset between tests — @testing-library/react's automatic
@@ -68,7 +69,7 @@ function hit(collectionName: string, entryUid: string): CollectionHit {
 
 describe("DictionaryListRow — selected-row contrast", () => {
   it("uses faint for the POS label when the row is NOT selected", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <DictionaryListRow
         entry={dictEntry()}
         selected={false}
@@ -87,7 +88,7 @@ describe("DictionaryListRow — selected-row contrast", () => {
   });
 
   it("steps the POS label up to muted when the row IS selected", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <DictionaryListRow
         entry={dictEntry()}
         selected={true}
@@ -108,7 +109,7 @@ describe("GlossaryListRow — selected-row contrast", () => {
   const hits = [hit("Peace Corps", "peace-corps:ku"), hit("My words", "u:ku")];
 
   it("uses faint for the multi-hit count when NOT selected", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <GlossaryListRow
         entry={glossEntry()}
         selected={false}
@@ -121,7 +122,7 @@ describe("GlossaryListRow — selected-row contrast", () => {
   });
 
   it("steps the multi-hit count up to muted when selected", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <GlossaryListRow
         entry={glossEntry()}
         selected={true}
@@ -140,7 +141,7 @@ describe("GlossaryListRow — selected-row contrast", () => {
   });
 
   it("steps the em-dash empty state up to muted when selected", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <GlossaryListRow
         entry={glossEntry()}
         selected={true}

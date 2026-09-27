@@ -47,6 +47,42 @@ describe("active-file", () => {
       window.history.replaceState(null, "", "/settings?file=stuck.md");
       expect(getActiveFile()).toBeNull();
     });
+
+    // Spec 070: the locale-aware router keeps `/kea` on every editor push, so
+    // a Kriolu reader's editor URL is always prefixed.
+    describe("under a locale prefix", () => {
+      it("reads ?file= from a /kea editor URL", () => {
+        window.history.replaceState(
+          null,
+          "",
+          "/kea/editor/lesson-01?file=drafts%2Flesson-01.md"
+        );
+        expect(getActiveFile()).toBe("drafts/lesson-01.md");
+      });
+
+      it("returns null on a /kea editor URL with no ?file=", () => {
+        window.history.replaceState(null, "", "/kea/editor/scratch");
+        expect(getActiveFile()).toBeNull();
+      });
+
+      it("returns null on a /kea non-editor route", () => {
+        window.history.replaceState(null, "", "/kea/settings?file=stuck.md");
+        expect(getActiveFile()).toBeNull();
+      });
+
+      it("does not strip a segment that is not a locale", () => {
+        window.history.replaceState(null, "", "/xx/editor/a?file=a.md");
+        expect(getActiveFile()).toBeNull();
+      });
+
+      it("round-trips setActiveFile and keeps the prefix", () => {
+        window.history.replaceState(null, "", "/kea/editor/scratch");
+        setActiveFile("drafts/a.md");
+
+        expect(window.location.pathname).toBe("/kea/editor/scratch");
+        expect(getActiveFile()).toBe("drafts/a.md");
+      });
+    });
   });
 
   describe("setActiveFile", () => {

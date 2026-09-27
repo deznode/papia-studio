@@ -19,6 +19,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 
@@ -44,6 +45,7 @@ export function ProofreadToolbar({
   onRegisterChange,
   onSkipStyleChange,
 }: ProofreadToolbarProps): React.ReactElement {
+  const t = useTranslations("proofread.toolbar");
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   useOnClickOutside(menuRef, () => setMenuOpen(false), menuOpen);
@@ -63,9 +65,9 @@ export function ProofreadToolbar({
         disabled={isBusy}
         aria-haspopup="menu"
         aria-expanded={menuOpen}
-        title="AI-assisted proofread suggestions"
+        title={t("triggerTitle")}
       >
-        {isBusy ? "Proofreading…" : "Proofread"}
+        {isBusy ? t("busy") : t("trigger")}
         <span aria-hidden="true">▾</span>
       </button>
       {menuOpen && (
@@ -80,10 +82,10 @@ export function ProofreadToolbar({
             onClick={() => pick("whole")}
           >
             <div className="text-[13px] font-semibold text-foreground">
-              Whole document
+              {t("wholeDocument")}
             </div>
             <div className="text-[11px] text-foreground-muted">
-              Review every paragraph in the right rail
+              {t("wholeDocumentHint")}
             </div>
           </button>
           <button
@@ -93,17 +95,17 @@ export function ProofreadToolbar({
             onClick={() => pick("selection")}
           >
             <div className="text-[13px] font-semibold text-foreground">
-              Selection
+              {t("selection")}
             </div>
             <div className="text-[11px] text-foreground-muted">
-              Just the paragraph with your cursor
+              {t("selectionHint")}
             </div>
           </button>
 
           <div className="my-1 border-t border-border" />
 
           <div className="px-2.5 pt-2 pb-1 text-[10px] font-bold tracking-[0.1em] text-foreground-faint uppercase">
-            Run options
+            {t("runOptions")}
           </div>
 
           <div className="flex items-center justify-between gap-2 px-2.5 py-1.5">
@@ -111,7 +113,7 @@ export function ProofreadToolbar({
               htmlFor="proofread-register"
               className="text-[12px] text-foreground-muted"
             >
-              Register
+              {t("register")}
             </label>
             <select
               id="proofread-register"
@@ -122,14 +124,14 @@ export function ProofreadToolbar({
               }
               disabled={isBusy}
             >
-              <option value="neutral">Neutral</option>
-              <option value="formal">Formal</option>
-              <option value="informal">Informal</option>
+              <option value="neutral">{t("registers.neutral")}</option>
+              <option value="formal">{t("registers.formal")}</option>
+              <option value="informal">{t("registers.informal")}</option>
             </select>
           </div>
 
           <label className="flex cursor-pointer items-center justify-between gap-2 px-2.5 py-1.5 text-[12px] text-foreground-muted">
-            <span>Skip style rewrites</span>
+            <span>{t("skipStyle")}</span>
             <input
               type="checkbox"
               className="rounded border-border accent-primary"

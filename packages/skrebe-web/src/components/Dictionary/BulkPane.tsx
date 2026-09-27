@@ -6,9 +6,10 @@ import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 import type { CorrectionFlag } from "@/lib/storage/db";
 import {
   DATASET_DOT_TOKEN,
-  DIALECT_OPTIONS,
-  FLAG_OPTIONS,
+  DIALECT_VALUES,
+  FLAG_VALUES,
 } from "@/lib/dictionary-constants";
+import { useDictionaryLabels } from "@/hooks/useDictionaryLabels";
 
 const DOT_BG: Record<string, string> = {
   primary: "bg-primary",
@@ -248,6 +249,7 @@ function ActionTile({
 }
 
 function AddFlagTile({ onPick }: { onPick: (flag: CorrectionFlag) => void }) {
+  const dictLabels = useDictionaryLabels();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useOnClickOutside(ref, () => setOpen(false));
@@ -264,18 +266,18 @@ function AddFlagTile({ onPick }: { onPick: (flag: CorrectionFlag) => void }) {
           role="menu"
           className="absolute top-full right-0 z-30 mt-1 w-48 rounded-md border border-border bg-popover py-1 shadow-md"
         >
-          {FLAG_OPTIONS.map((f) => (
-            <li key={f.value}>
+          {FLAG_VALUES.map((flag) => (
+            <li key={flag}>
               <button
                 type="button"
                 role="menuitem"
                 onClick={() => {
-                  onPick(f.value);
+                  onPick(flag);
                   setOpen(false);
                 }}
                 className="block w-full px-3 py-1.5 text-left text-[13px] text-foreground-muted hover:bg-background-secondary hover:text-foreground"
               >
-                {f.label}
+                {dictLabels.flag(flag)}
               </button>
             </li>
           ))}
@@ -286,6 +288,7 @@ function AddFlagTile({ onPick }: { onPick: (flag: CorrectionFlag) => void }) {
 }
 
 function ChangeDialectTile({ onPick }: { onPick: (dialect: Dialect) => void }) {
+  const dictLabels = useDictionaryLabels();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useOnClickOutside(ref, () => setOpen(false));
@@ -302,18 +305,18 @@ function ChangeDialectTile({ onPick }: { onPick: (dialect: Dialect) => void }) {
           role="menu"
           className="absolute top-full right-0 z-30 mt-1 w-56 rounded-md border border-border bg-popover py-1 shadow-md"
         >
-          {DIALECT_OPTIONS.map((d) => (
-            <li key={d.value}>
+          {DIALECT_VALUES.map((dialect) => (
+            <li key={dialect}>
               <button
                 type="button"
                 role="menuitem"
                 onClick={() => {
-                  onPick(d.value);
+                  onPick(dialect);
                   setOpen(false);
                 }}
                 className="block w-full px-3 py-1.5 text-left text-[13px] text-foreground-muted hover:bg-background-secondary hover:text-foreground"
               >
-                {d.label}
+                {dictLabels.dialect(dialect)}
               </button>
             </li>
           ))}

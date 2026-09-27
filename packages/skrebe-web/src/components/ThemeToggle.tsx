@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Sun, Moon } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
 import { cn } from "@/lib/utils";
@@ -24,9 +26,10 @@ interface ThemeToggleProps {
  * reader announces and what a pointer user sees can never disagree (FR-003).
  */
 export function ThemeToggle({ className, strokeWidth }: ThemeToggleProps) {
+  const t = useTranslations("theme");
   const { theme, toggleTheme } = useTheme();
   const isDark = theme === "dark";
-  const label = isDark ? "Switch to light mode" : "Switch to dark mode";
+  const label = isDark ? t("toLight") : t("toDark");
 
   return (
     <button

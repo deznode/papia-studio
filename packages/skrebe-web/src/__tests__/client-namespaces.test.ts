@@ -103,19 +103,42 @@ describe("pickNamespaces", () => {
     );
   });
 
-  it("preserves list order, keeping the marketing payload byte-identical to pre-T-01", () => {
-    // The refactor must not change a single byte of what the marketing surface
-    // ships. Equivalent-but-reordered would satisfy a key-set comparison and
-    // still alter the serialized payload, so this compares the bytes.
+  it("adds exactly one namespace to the marketing payload, in list order", () => {
+    // Through Wave 2b this asserted byte-identity with PRE_T01_NAMESPACES: the
+    // provider refactor must not change a single byte of what the marketing
+    // surface ships. Wave 2c supersedes that, deliberately and by exactly two
+    // strings — the same way Wave 2a inverted the app-tree comparison below.
+    //
+    // `ThemeToggle` renders in `marketing/MarketingHeader.tsx` as well as the
+    // app shell. Its label was a hardcoded English literal, so the marketing
+    // tree never had to carry it; translating it means the marketing tree must
+    // now ship `theme`, because IntlProvider replaces rather than merges. There
+    // is no namespace placement that avoids this — the growth is inherent to
+    // translating a component that renders in both trees, not a placement
+    // mistake. What still must not drift is anything *else*, so this pins the
+    // expected set exactly rather than relaxing to a subset check.
+    const WAVE_2C_MARKETING = ["localeSwitcher", "theme", "nav"] as const;
+
+    expect([...MARKETING_CLIENT_NAMESPACES]).toEqual([...WAVE_2C_MARKETING]);
+
+    // Equivalent-but-reordered would satisfy a key-set comparison and still
+    // alter the serialized payload, so this compares the bytes.
     for (const locale of routing.locales) {
       const catalog = loadCatalog(locale);
-      const before = JSON.stringify(
-        pickNamespaces(catalog, PRE_T01_NAMESPACES)
+      const expected = JSON.stringify(
+        pickNamespaces(catalog, WAVE_2C_MARKETING)
       );
-      const after = JSON.stringify(
+      const actual = JSON.stringify(
         pickNamespaces(catalog, MARKETING_CLIENT_NAMESPACES)
       );
-      expect(after).toBe(before);
+      expect(actual).toBe(expected);
+
+      // Everything that shipped before T-01 still ships, unchanged.
+      const pre = pickNamespaces(catalog, PRE_T01_NAMESPACES);
+      const now = pickNamespaces(catalog, MARKETING_CLIENT_NAMESPACES);
+      for (const ns of PRE_T01_NAMESPACES) {
+        expect(JSON.stringify(now[ns])).toBe(JSON.stringify(pre[ns]));
+      }
     }
   });
 

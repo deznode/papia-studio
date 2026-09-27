@@ -16,7 +16,9 @@ import type { UserWord } from "@/lib/storage/db";
 import { ModalFooter } from "@/components/ui/ModalFooter";
 import { ModalHeader } from "@/components/ui/ModalHeader";
 import { useResponsiveModalShell } from "@/components/ui/useResponsiveModalShell";
-import { DIALECT_OPTIONS, POS_OPTIONS } from "@/lib/dictionary-constants";
+import { DIALECT_VALUES, POS_VALUES } from "@/lib/dictionary-constants";
+import { useDictionaryLabels } from "@/hooks/useDictionaryLabels";
+import { useTranslations } from "next-intl";
 
 export type WordEntryModalMode = "add" | "edit" | "suggest-fix";
 export type WordEntryModalContext =
@@ -97,11 +99,12 @@ interface WordEntryModalProps {
   onSubmit: (payload: WordEntrySubmission) => Promise<void> | void;
 }
 
-const REASON_OPTIONS: { value: WordEntryReason; label: string }[] = [
-  { value: "wrong-gloss", label: "Wrong gloss" },
-  { value: "ocr-error", label: "OCR error in original" },
-  { value: "wrong-pos", label: "Wrong part of speech" },
-  { value: "other", label: "Other" },
+/** Reason codes in display order; labels are `wordEntry.reasons.{code}`. */
+const REASON_VALUES: readonly WordEntryReason[] = [
+  "wrong-gloss",
+  "ocr-error",
+  "wrong-pos",
+  "other",
 ];
 
 const ALUPEC_FORBIDDEN_PATTERN = /[çõñãêîôûàèìòù]/i;
@@ -186,6 +189,9 @@ export const WordEntryModal = forwardRef<
   },
   ref
 ) {
+  const t = useTranslations("wordEntry");
+  const tUi = useTranslations("ui");
+  const dictLabels = useDictionaryLabels();
   const titleId = useId();
   const wordInputId = useId();
   const englishInputId = useId();
@@ -279,8 +285,8 @@ export const WordEntryModal = forwardRef<
     if (!ALUPEC_FORBIDDEN_PATTERN.test(word)) return null;
     const matches = word.match(ALUPEC_FORBIDDEN_PATTERN_G) ?? [];
     const unique = [...new Set(matches)];
-    return `Contains non-ALUPEC characters: ${unique.join(", ")}`;
-  }, [word]);
+    return t("alupecError", { chars: unique.join(", ") });
+  }, [word, t]);
 
   const trimmedWord = word.trim();
   const trimmedEnglish = english.trim();
@@ -338,7 +344,7 @@ export const WordEntryModal = forwardRef<
         }
         await onSubmit(payload);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Could not save");
+        setError(err instanceof Error ? err.message : tUi("saveFailed"));
       } finally {
         setSubmitting(false);
       }
@@ -356,6 +362,7 @@ export const WordEntryModal = forwardRef<
       note,
       entry,
       onSubmit,
+      tUi,
     ]
   );
 
@@ -376,25 +383,28 @@ export const WordEntryModal = forwardRef<
   );
 
   // Eyebrow derivation per mode + context.
+  // The collection name is the user's own data, so it is a placeholder in
+  // one message rather than a fragment glued onto a translated one.
   const eyebrowLabel = useMemo(() => {
-    if (mode === "suggest-fix") return "Suggest a fix";
-    const destinationSuffix = destinationName ? ` · ${destinationName}` : "";
-    if (mode === "edit") return `Editing${destinationSuffix}`;
-    return `New entry${destinationSuffix}`;
-  }, [mode, destinationName]);
+    if (mode === "suggest-fix") return t("suggestFix");
+    const key = mode === "edit" ? "editing" : "newEntry";
+    return destinationName
+      ? t(`eyebrow.${key}In`, { collection: destinationName })
+      : t(`eyebrow.${key}`);
+  }, [mode, destinationName, t]);
 
   const titleLabel =
     mode === "suggest-fix"
-      ? "Suggest a fix"
+      ? t("suggestFix")
       : mode === "edit"
-        ? "Edit word"
-        : "Add a word";
+        ? t("title.edit")
+        : t("title.add");
   const primaryLabel =
     mode === "suggest-fix"
-      ? "Send"
+      ? t("primary.send")
       : mode === "edit"
-        ? "Save changes"
-        : "Add word";
+        ? t("primary.save")
+        : t("primary.add");
 
   if (!open) return null;
 
@@ -438,7 +448,11 @@ export const WordEntryModal = forwardRef<
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-[22px] py-5">
           {showDestinationPicker ? (
-            <Field label="Add to" required htmlFor={collectionSelectId}>
+            <Field
+              label={t("fields.addTo")}
+              required
+              htmlFor={collectionSelectId}
+            >
               <select
                 id={collectionSelectId}
                 value={destinationCollectionId}
@@ -455,56 +469,60 @@ export const WordEntryModal = forwardRef<
           ) : null}
 
           <div className="grid grid-cols-1 gap-[14px] md:grid-cols-2">
-            <Field label="Word (ALUPEC)" required htmlFor={wordInputId}>
+            <Field label={t("fields.word")} required htmlFor={wordInputId}>
               <input
                 id={wordInputId}
                 type="text"
                 value={word}
                 onChange={(e) => setWord(e.target.value)}
-                placeholder="e.g. kumida"
+                placeholder={t("fields.wordPlaceholder")}
                 autoFocus
                 aria-invalid={alupecError !== null}
                 aria-required
                 className="w-full rounded-[5px] border border-border bg-background px-2.5 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-none"
               />
             </Field>
-            <Field label="English gloss" required htmlFor={englishInputId}>
+            <Field
+              label={t("fields.english")}
+              required
+              htmlFor={englishInputId}
+            >
               <input
                 id={englishInputId}
                 type="text"
                 value={english}
                 onChange={(e) => setEnglish(e.target.value)}
-                placeholder="e.g. food"
+                placeholder={t("fields.englishPlaceholder")}
                 aria-required
                 className="w-full rounded-[5px] border border-border bg-background px-2.5 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-none"
               />
             </Field>
-            <Field label="Part of speech" htmlFor={posInputId}>
+            <Field label={t("fields.pos")} htmlFor={posInputId}>
               <select
                 id={posInputId}
                 value={pos}
                 onChange={(e) => setPos(e.target.value as PartOfSpeech | "")}
                 className="w-full rounded-[5px] border border-border bg-background px-2 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-none"
               >
-                <option value="">— Choose —</option>
-                {POS_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
+                <option value="">{tUi("choose")}</option>
+                {POS_VALUES.map((value) => (
+                  <option key={value} value={value}>
+                    {dictLabels.pos(value)}
                   </option>
                 ))}
               </select>
             </Field>
             {!isSuggestFix ? (
-              <Field label="Dialect" htmlFor={dialectInputId}>
+              <Field label={t("fields.dialect")} htmlFor={dialectInputId}>
                 <select
                   id={dialectInputId}
                   value={dialect}
                   onChange={(e) => setDialect(e.target.value as Dialect)}
                   className="w-full rounded-[5px] border border-border bg-background px-2 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-none"
                 >
-                  {DIALECT_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
+                  {DIALECT_VALUES.map((value) => (
+                    <option key={value} value={value}>
+                      {dictLabels.dialect(value)}
                     </option>
                   ))}
                 </select>
@@ -522,13 +540,13 @@ export const WordEntryModal = forwardRef<
           ) : null}
 
           {!isSuggestFix ? (
-            <Field label="Example sentence (optional)" htmlFor={exampleInputId}>
+            <Field label={t("fields.example")} htmlFor={exampleInputId}>
               <input
                 id={exampleInputId}
                 type="text"
                 value={example}
                 onChange={(e) => setExample(e.target.value)}
-                placeholder="e.g. N ta gosta di kumida."
+                placeholder={t("fields.examplePlaceholder")}
                 className="w-full rounded-[5px] border border-border bg-background px-2.5 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-none"
               />
             </Field>
@@ -538,16 +556,16 @@ export const WordEntryModal = forwardRef<
             <>
               <div>
                 <p className="mb-1.5 text-[10.5px] font-semibold tracking-[0.05em] text-foreground-muted uppercase">
-                  Why?
+                  {t("fields.why")}
                 </p>
                 <ReasonPicker value={reason} onChange={setReason} />
               </div>
-              <Field label="Note (optional)" htmlFor={noteInputId}>
+              <Field label={t("fields.note")} htmlFor={noteInputId}>
                 <textarea
                   id={noteInputId}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  placeholder="Optional context for the editor…"
+                  placeholder={t("fields.notePlaceholder")}
                   rows={3}
                   className="w-full resize-none rounded-[5px] border border-border bg-background px-2.5 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-none"
                 />
@@ -556,9 +574,11 @@ export const WordEntryModal = forwardRef<
           ) : (
             <div className="rounded-[5px] border-l-2 border-primary bg-[oklch(from_var(--primary)_l_c_h/0.05)] px-3 py-2.5">
               <p className="text-[12.5px] text-foreground-muted">
-                New words land in{" "}
-                <strong className="text-foreground">Needs review</strong> by
-                default — another editor will confirm the spelling and gloss.
+                {t.rich("reviewNotice", {
+                  strong: (chunks) => (
+                    <strong className="text-foreground">{chunks}</strong>
+                  ),
+                })}
               </p>
             </div>
           )}
@@ -595,15 +615,20 @@ interface ReasonPickerProps {
  * a ≥44px tap target.
  */
 function ReasonPicker({ value, onChange }: ReasonPickerProps) {
+  const t = useTranslations("wordEntry");
   return (
-    <div className="space-y-2" role="radiogroup" aria-label="Reason">
-      {REASON_OPTIONS.map((opt) => {
-        const active = value === opt.value;
+    <div
+      className="space-y-2"
+      role="radiogroup"
+      aria-label={t("fields.reason")}
+    >
+      {REASON_VALUES.map((reason) => {
+        const active = value === reason;
         return (
           <button
-            key={opt.value}
+            key={reason}
             type="button"
-            onClick={() => onChange(opt.value)}
+            onClick={() => onChange(reason)}
             role="radio"
             aria-checked={active}
             className={
@@ -612,7 +637,7 @@ function ReasonPicker({ value, onChange }: ReasonPickerProps) {
                 : "flex min-h-11 w-full items-center justify-between rounded-[8px] border border-border bg-background px-3 py-2.5 text-left text-[13px] font-medium text-foreground hover:bg-background-secondary"
             }
           >
-            <span>{opt.label}</span>
+            <span>{t(`reasons.${reason}`)}</span>
             <span
               aria-hidden="true"
               className={

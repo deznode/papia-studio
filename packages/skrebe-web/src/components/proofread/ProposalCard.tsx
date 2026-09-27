@@ -17,10 +17,12 @@
 
 import { useMemo, useState } from "react";
 import diff from "fast-diff";
+import { useTranslations } from "next-intl";
 
 import { InlineDiff } from "@/components/InlineDiff";
 import type { DiffSegment } from "@papia/skrebe-editor";
 import { chipsFromProposal } from "@/lib/proofread/rule-labels";
+import { useChipLabeler } from "@/hooks/useChipLabeler";
 import type {
   ProofreadProposal,
   ProofreadProposalStatus,
@@ -59,6 +61,9 @@ export function ProposalCard({
   onEditAndAccept,
   onRerun,
 }: ProposalCardProps): React.ReactElement {
+  const t = useTranslations("proofread.card");
+  const tCommon = useTranslations("common");
+  const chipLabel = useChipLabeler();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(proposal.after);
 
@@ -75,7 +80,7 @@ export function ProposalCard({
   // rule-ID-derived labels first, then category labels, deduped, junk IDs
   // dropped, clamped to 3 (proofread.css `.pcard-head` cap). Labels are
   // authored title-case so the rendered span no longer needs `uppercase`.
-  const chips = chipsFromProposal(proposal);
+  const chips = chipsFromProposal(proposal, chipLabel);
 
   const containerClass = [
     "bg-card border border-border rounded-lg p-3.5 shadow-sm",
@@ -116,7 +121,7 @@ export function ProposalCard({
     <div
       className={containerClass}
       role="article"
-      aria-label={`Proposal ${anchor}`}
+      aria-label={t("ariaLabel", { anchor })}
       aria-current={isFocused ? "true" : undefined}
       data-status={status ?? "pending"}
       onClick={handleSelect}
@@ -135,7 +140,7 @@ export function ProposalCard({
         ))}
         {outdated && (
           <span className="ml-auto text-[11px] font-bold text-foreground-muted">
-            🔒 Outdated
+            🔒 {t("outdated")}
           </span>
         )}
       </div>
@@ -148,7 +153,7 @@ export function ProposalCard({
           autoFocus
           onClick={(event) => event.stopPropagation()}
           onChange={(event) => setDraft(event.target.value)}
-          aria-label={`Edit revision for ${anchor}`}
+          aria-label={t("editRevision", { anchor })}
         />
       ) : (
         <div className="text-[14px] leading-relaxed text-foreground">
@@ -177,7 +182,7 @@ export function ProposalCard({
             className="min-h-[44px] rounded-md border border-border bg-background px-2.5 py-1.5 text-[12px] font-semibold text-foreground hover:bg-background-tertiary md:min-h-0"
             onClick={() => onRerun?.(proposal.paragraphId)}
           >
-            ↻ Re-run
+            ↻ {t("rerun")}
           </button>
         ) : editing ? (
           <>
@@ -186,14 +191,14 @@ export function ProposalCard({
               className="min-h-[44px] rounded-md border border-transparent bg-primary px-2.5 py-1.5 text-[12px] font-semibold text-primary-foreground hover:bg-primary-hover md:min-h-0"
               onClick={commitEdit}
             >
-              Save & accept
+              {t("saveAndAccept")}
             </button>
             <button
               type="button"
               className="min-h-[44px] rounded-md border border-transparent bg-transparent px-2.5 py-1.5 text-[12px] font-semibold text-foreground-muted hover:bg-background-tertiary hover:text-foreground md:min-h-0"
               onClick={cancelEdit}
             >
-              Cancel
+              {tCommon("cancel")}
             </button>
           </>
         ) : applied || ignored ? null : (
@@ -203,22 +208,22 @@ export function ProposalCard({
               className="min-h-[44px] rounded-md border border-transparent bg-primary px-2.5 py-1.5 text-[12px] font-semibold text-primary-foreground hover:bg-primary-hover md:min-h-0"
               onClick={() => onAccept?.(proposal.paragraphId)}
             >
-              Accept
+              {t("accept")}
             </button>
             <button
               type="button"
               className="min-h-[44px] rounded-md border border-transparent bg-transparent px-2.5 py-1.5 text-[12px] font-semibold text-foreground-muted hover:bg-background-tertiary hover:text-foreground md:min-h-0"
               onClick={() => onIgnore?.(proposal.paragraphId)}
             >
-              Ignore
+              {t("ignore")}
             </button>
             <button
               type="button"
               className="min-h-[44px] rounded-md border border-transparent bg-transparent px-2.5 py-1.5 text-[12px] font-semibold text-foreground-muted hover:bg-background-tertiary hover:text-foreground md:min-h-0"
               onClick={startEdit}
-              aria-label="Edit proposal then accept"
+              aria-label={t("editAriaLabel")}
             >
-              Edit
+              {t("edit")}
             </button>
           </>
         )}

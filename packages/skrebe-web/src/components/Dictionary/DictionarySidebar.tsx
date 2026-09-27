@@ -6,8 +6,9 @@ import {
   DATASET_DOT_TOKEN,
   SIDEBAR_FLAG_ROWS,
   SIDEBAR_LETTERS,
-  SIDEBAR_POS_ROWS,
+  SIDEBAR_POS_VALUES,
 } from "@/lib/dictionary-constants";
+import { useDictionaryLabels } from "@/hooks/useDictionaryLabels";
 import type {
   DictionaryFacets,
   DictionaryFilters,
@@ -577,6 +578,7 @@ export function DictionarySidebar({
   enabledTranslationContextIds,
   onToggleTranslationContext,
 }: DictionarySidebarProps) {
+  const dictLabels = useDictionaryLabels();
   const enabledSet = new Set(enabledTranslationContextIds ?? []);
   const bundleDisabled = Boolean(glossaryEmpty);
   const togglePos = (value: PartOfSpeech) => {
@@ -789,7 +791,7 @@ export function DictionarySidebar({
       <section>
         <Eyebrow>Flags</Eyebrow>
         <div className="flex flex-col gap-0.5">
-          {SIDEBAR_FLAG_ROWS.map(({ key, label, dotToken }) => {
+          {SIDEBAR_FLAG_ROWS.map(({ key, dotToken }) => {
             const checked = flagFilter[key];
             const dot = DOT_BG[dotToken] ?? "bg-warning";
             const count =
@@ -817,7 +819,9 @@ export function DictionarySidebar({
                   className={`inline-block h-1.5 w-1.5 rounded-full ${dot}`}
                   aria-hidden
                 />
-                <span className="flex-1 truncate">{label}</span>
+                <span className="flex-1 truncate">
+                  {dictLabels.flagFilter(key)}
+                </span>
                 <span className="font-mono text-[11px] text-foreground-faint">
                   {count.toLocaleString()}
                 </span>
@@ -831,12 +835,12 @@ export function DictionarySidebar({
       <section>
         <Eyebrow>Part of speech</Eyebrow>
         <div className="flex flex-col gap-0.5">
-          {SIDEBAR_POS_ROWS.map(({ value, label }) => (
+          {SIDEBAR_POS_VALUES.map((value) => (
             <NavRow
               key={value}
               active={filters.pos === value}
               onClick={() => togglePos(value)}
-              label={label}
+              label={dictLabels.posPlural(value)}
               count={facets.posCounts[value] ?? 0}
             />
           ))}

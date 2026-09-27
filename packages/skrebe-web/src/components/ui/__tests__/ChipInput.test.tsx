@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, fireEvent } from "@testing-library/react";
+import { fireEvent } from "@testing-library/react";
 import { useState } from "react";
 import { ChipInput } from "../ChipInput";
+import { renderIntl } from "@/test/intl";
 
 function Controlled({
   initial = [] as string[],
@@ -31,13 +32,13 @@ describe("ChipInput", () => {
   });
 
   it("renders the empty-state placeholder when value is empty", () => {
-    const { getByPlaceholderText } = render(<Controlled />);
+    const { getByPlaceholderText } = renderIntl(<Controlled />);
     expect(getByPlaceholderText("Add target…")).toBeDefined();
   });
 
   it("Enter commits the trimmed draft and emits onChange", () => {
     const onSpy = vi.fn();
-    const { getByPlaceholderText, getByText } = render(
+    const { getByPlaceholderText, getByText } = renderIntl(
       <Controlled onSpy={onSpy} />
     );
     const input = getByPlaceholderText("Add target…") as HTMLInputElement;
@@ -49,7 +50,7 @@ describe("ChipInput", () => {
 
   it("comma commits the draft", () => {
     const onSpy = vi.fn();
-    const { getByPlaceholderText } = render(<Controlled onSpy={onSpy} />);
+    const { getByPlaceholderText } = renderIntl(<Controlled onSpy={onSpy} />);
     const input = getByPlaceholderText("Add target…") as HTMLInputElement;
     fireEvent.change(input, { target: { value: "ola" } });
     fireEvent.keyDown(input, { key: "," });
@@ -58,7 +59,7 @@ describe("ChipInput", () => {
 
   it("blur commits the draft", () => {
     const onSpy = vi.fn();
-    const { getByPlaceholderText } = render(<Controlled onSpy={onSpy} />);
+    const { getByPlaceholderText } = renderIntl(<Controlled onSpy={onSpy} />);
     const input = getByPlaceholderText("Add target…") as HTMLInputElement;
     fireEvent.change(input, { target: { value: "kumida" } });
     fireEvent.blur(input);
@@ -67,7 +68,7 @@ describe("ChipInput", () => {
 
   it("Backspace at empty draft pops the last chip", () => {
     const onSpy = vi.fn();
-    const { getByPlaceholderText } = render(
+    const { getByPlaceholderText } = renderIntl(
       <Controlled initial={["a", "b", "c"]} onSpy={onSpy} />
     );
     const input = getByPlaceholderText("Add another…") as HTMLInputElement;
@@ -77,7 +78,7 @@ describe("ChipInput", () => {
 
   it("Backspace with non-empty draft does NOT pop chips", () => {
     const onSpy = vi.fn();
-    const { getByPlaceholderText } = render(
+    const { getByPlaceholderText } = renderIntl(
       <Controlled initial={["a"]} onSpy={onSpy} />
     );
     const input = getByPlaceholderText("Add another…") as HTMLInputElement;
@@ -88,7 +89,7 @@ describe("ChipInput", () => {
 
   it("✕ click on a chip removes it", () => {
     const onSpy = vi.fn();
-    const { getByLabelText } = render(
+    const { getByLabelText } = renderIntl(
       <Controlled initial={["oi", "ola"]} onSpy={onSpy} />
     );
     fireEvent.click(getByLabelText("Remove oi"));
@@ -97,7 +98,7 @@ describe("ChipInput", () => {
 
   it("rejects duplicate commits silently (no onChange fire)", () => {
     const onSpy = vi.fn();
-    const { getByPlaceholderText } = render(
+    const { getByPlaceholderText } = renderIntl(
       <Controlled initial={["oi"]} onSpy={onSpy} />
     );
     const input = getByPlaceholderText("Add another…") as HTMLInputElement;
@@ -110,7 +111,7 @@ describe("ChipInput", () => {
 
   it("ignores empty draft commits", () => {
     const onSpy = vi.fn();
-    const { getByPlaceholderText } = render(<Controlled onSpy={onSpy} />);
+    const { getByPlaceholderText } = renderIntl(<Controlled onSpy={onSpy} />);
     const input = getByPlaceholderText("Add target…") as HTMLInputElement;
     fireEvent.change(input, { target: { value: "   " } });
     fireEvent.keyDown(input, { key: "Enter" });

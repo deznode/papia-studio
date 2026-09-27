@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import type { UserWord, WordCorrection } from "@/lib/storage/db";
 import type { Dialect, DictEntry } from "@papia/text-core";
 import { createDefaultRegistry } from "@papia/text-core";
 import { BookOpen, Plus } from "lucide-react";
-import { POS_LABELS } from "@/lib/dictionary-constants";
+import { useDictionaryLabels } from "@/hooks/useDictionaryLabels";
 import {
   PanelCloseButton,
   PanelHeader,
@@ -307,6 +307,7 @@ function WordRow({
   onDelete: () => void;
 }) {
   const t = useTranslations("wordListPanel");
+  const dictLabels = useDictionaryLabels();
   const dialect = word.dialect ?? "common";
   const dialectStyle = DIALECT_STYLES[dialect];
 
@@ -323,7 +324,7 @@ function WordRow({
             </span>
             {word.pos && (
               <span className="rounded bg-background-tertiary px-1.5 py-0.5 text-[9px] font-bold text-foreground-muted">
-                {POS_LABELS[word.pos] ?? word.pos}
+                {dictLabels.posAbbr(word.pos)}
               </span>
             )}
             <span
@@ -420,7 +421,8 @@ function BrowseRow({
   onClick: () => void;
 }) {
   const t = useTranslations("wordListPanel");
-  const posLabel = entry.pos ? (POS_LABELS[entry.pos] ?? entry.pos) : null;
+  const dictLabels = useDictionaryLabels();
+  const posLabel = entry.pos ? dictLabels.posAbbr(entry.pos) : null;
   const dialect = dialectFromTag(entry.dialects[0] ?? "common");
   const dialectStyle = DIALECT_STYLES[dialect];
   const definition = entry.definitions[0];

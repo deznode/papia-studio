@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import type { StorageMode } from "@/components/storage/StorageModeProvider";
 
 interface StorageModeBarProps {
@@ -42,12 +43,12 @@ export function StorageModeBar({
   savedDirectoryName,
   onReopenFolder,
 }: StorageModeBarProps): ReactNode {
+  const t = useTranslations("storage");
   const isFs = mode === "fs";
-  const showReopen =
-    !isFs &&
-    fsAvailable &&
-    Boolean(savedDirectoryName) &&
-    Boolean(onReopenFolder);
+  // The saved folder's name when the Reopen CTA should show, else nothing.
+  // Folding the condition into the value narrows it to `string` below.
+  const reopenName =
+    !isFs && fsAvailable && onReopenFolder ? savedDirectoryName : null;
 
   if (!fsAvailable) {
     return (
@@ -55,10 +56,7 @@ export function StorageModeBar({
         <span aria-hidden className="mt-0.5">
           💾
         </span>
-        <p>
-          Filesystem mode requires a Chromium browser. Your bundles are safe in
-          browser storage.
-        </p>
+        <p>{t("fsRequiresChromium")}</p>
       </div>
     );
   }
@@ -71,17 +69,17 @@ export function StorageModeBar({
           {isFs ? (
             <>
               <span className="font-medium text-foreground">
-                {directoryName ?? "(folder)"}
+                {directoryName ?? t("folderFallback")}
               </span>{" "}
-              <span className="text-foreground-faint">— files on disk</span>
+              <span className="text-foreground-faint">{t("filesOnDisk")}</span>
             </>
           ) : (
             <>
               <span className="font-medium text-foreground">
-                Browser storage
+                {t("browserStorage")}
               </span>{" "}
               <span className="text-foreground-faint">
-                — saved to this device
+                {t("savedToDevice")}
               </span>
             </>
           )}
@@ -89,16 +87,16 @@ export function StorageModeBar({
       </div>
 
       <div className="flex items-center gap-3">
-        {showReopen && (
+        {reopenName ? (
           <button
             onClick={onReopenFolder}
             className="flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-[13px] font-medium text-foreground transition-all hover:bg-background-tertiary"
-            title={`Re-grant permission for "${savedDirectoryName}" and switch to filesystem mode`}
+            title={t("reopenFolderTitle", { name: reopenName })}
           >
             <span aria-hidden>📁</span>
-            Reopen &ldquo;{savedDirectoryName}&rdquo;
+            {t("reopenFolder", { name: reopenName })}
           </button>
-        )}
+        ) : null}
         {!isFs && (
           <label className="flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-[13px] font-medium hover:bg-background-tertiary">
             <input
@@ -107,7 +105,7 @@ export function StorageModeBar({
               onChange={onToggleShowArchived}
               className="h-3.5 w-3.5 accent-primary"
             />
-            Show archived
+            {t("showArchived")}
           </label>
         )}
         {isFs && (
@@ -115,7 +113,7 @@ export function StorageModeBar({
             onClick={onSwitchToIdb}
             className="rounded-md border border-border px-3 py-1.5 text-[13px] font-medium text-foreground-muted transition-all hover:bg-background-tertiary hover:text-foreground"
           >
-            Switch to browser storage
+            {t("switchToBrowserStorage")}
           </button>
         )}
       </div>

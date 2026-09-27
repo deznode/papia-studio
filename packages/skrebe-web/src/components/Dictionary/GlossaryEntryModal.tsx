@@ -22,6 +22,8 @@ import { ScopePillToggle } from "@/components/ui/ScopePillToggle";
 import { SegmentedPolicy } from "@/components/ui/SegmentedPolicy";
 import { useResponsiveModalShell } from "@/components/ui/useResponsiveModalShell";
 import { GlobalGlossaryService } from "@/lib/storage/global-glossary";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 
 export type GlossaryScope = "global" | "bundle";
 
@@ -33,49 +35,52 @@ export type GlossaryEntryModalContext = "editor" | "dictionary" | "glossary";
  * labels, required-state, asides, mono-font, helper line, and info-banner copy
  * from `policy` alone — no scattered `policy === …` ternaries through the JSX.
  * `prefer` is Kriolu→Kriolu, so both fields are Kriolu (mono) and required.
+ *
+ * Every string-valued field is a key under `glossaryEntry.fields` (spec 070):
+ * the table decides *which* label a policy shows, the catalog decides its
+ * wording, so this module-scope record holds nothing a locale could freeze.
  */
 interface PolicyFieldLabels {
-  source: string;
+  source: "englishSource" | "disfavoredForm";
   sourceRequired: boolean;
-  sourceAside?: string;
+  sourceAside?: "asideKriolu";
   sourceMono: boolean;
-  targets: string;
-  targetsAside?: string;
-  helper?: string;
+  targets: "krioluTargets" | "preferredForm";
+  targetsAside?: "asideFirstWins";
+  helper?: "preferHelper";
   bannerPrefer: boolean;
 }
 
 const FIELD_LABELS: Record<GlossaryPolicy, PolicyFieldLabels> = {
   must: {
-    source: "English source",
+    source: "englishSource",
     sourceRequired: true,
     sourceMono: false,
-    targets: "Kriolu targets",
+    targets: "krioluTargets",
     bannerPrefer: false,
   },
   should: {
-    source: "English source",
+    source: "englishSource",
     sourceRequired: true,
     sourceMono: false,
-    targets: "Kriolu targets",
+    targets: "krioluTargets",
     bannerPrefer: false,
   },
   avoid: {
-    source: "English source",
+    source: "englishSource",
     sourceRequired: false,
     sourceMono: false,
-    targets: "Kriolu targets",
+    targets: "krioluTargets",
     bannerPrefer: false,
   },
   prefer: {
-    source: "Disfavored form",
+    source: "disfavoredForm",
     sourceRequired: true,
-    sourceAside: "Kriolu",
+    sourceAside: "asideKriolu",
     sourceMono: true,
-    targets: "Preferred form",
-    targetsAside: "Kriolu · first wins",
-    helper:
-      "Both fields are Kriolu. The disfavored form is flagged; the preferred form is suggested / auto-fixed.",
+    targets: "preferredForm",
+    targetsAside: "asideFirstWins",
+    helper: "preferHelper",
     bannerPrefer: true,
   },
 };
@@ -161,6 +166,8 @@ export function GlossaryEntryModal({
   onSubmit,
   onCreated,
 }: GlossaryEntryModalProps) {
+  const t = useTranslations("glossaryEntry");
+  const tUi = useTranslations("ui");
   const titleId = useId();
   const sourceInputId = useId();
   const targetsInputId = useId();
@@ -279,7 +286,7 @@ export function GlossaryEntryModal({
         onClose();
         onCreated?.(built);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Could not save");
+        setError(err instanceof Error ? err.message : tUi("saveFailed"));
       } finally {
         setSubmitting(false);
       }
@@ -296,6 +303,7 @@ export function GlossaryEntryModal({
       onSubmit,
       onClose,
       onCreated,
+      tUi,
     ]
   );
 
@@ -313,18 +321,20 @@ export function GlossaryEntryModal({
   const eyebrowLabel = useMemo(() => {
     if (mode === "from-dictionary") {
       const headword = effectiveHeadword || sourceEntry?.headword || "";
-      const dialect = sourceEntry?.dialects?.[0] ?? "common";
-      return `From '${headword}' · ${dialect}`;
+      // The dialect tag is lexicon data and renders as-is; only the fallback
+      // for an untagged entry is a word the catalog owns.
+      const dialect = sourceEntry?.dialects?.[0] ?? t("eyebrow.commonDialect");
+      return t("eyebrow.fromDictionary", { headword, dialect });
     }
-    if (mode === "edit") return "Editing policy";
+    if (mode === "edit") return t("eyebrow.editing");
     // mode === 'add'
-    if (context === "glossary") return "New policy · Global glossary";
-    return "New policy";
-  }, [mode, context, effectiveHeadword, sourceEntry]);
+    if (context === "glossary") return t("eyebrow.newGlobal");
+    return t("eyebrow.new");
+  }, [mode, context, effectiveHeadword, sourceEntry, t]);
 
-  const titleLabel =
-    mode === "edit" ? "Edit glossary entry" : "Create glossary policy";
-  const primaryLabel = mode === "edit" ? "Save changes" : "Create policy";
+  const titleLabel = mode === "edit" ? t("title.edit") : t("title.create");
+  const primaryLabel =
+    mode === "edit" ? t("primary.save") : t("primary.create");
 
   if (!open) return null;
 
@@ -368,11 +378,11 @@ export function GlossaryEntryModal({
               <ScopePillToggle<GlossaryScope>
                 value={scope}
                 onChange={setScope}
-                ariaLabel="Scope"
+                ariaLabel={t("scope.label")}
                 options={[
                   {
                     value: "global",
-                    label: "All documents",
+                    label: t("scope.global"),
                     icon: (
                       <svg
                         className="h-3.5 w-3.5"
@@ -391,7 +401,7 @@ export function GlossaryEntryModal({
                   },
                   {
                     value: "bundle",
-                    label: "This document only",
+                    label: t("scope.bundle"),
                     icon: (
                       <svg
                         className="h-3.5 w-3.5"
@@ -418,17 +428,17 @@ export function GlossaryEntryModal({
             htmlFor={sourceInputId}
             className="mb-1.5 block text-[10.5px] font-semibold tracking-[0.05em] text-foreground-muted uppercase"
           >
-            {fieldLabels.source}
+            {t(`fields.${fieldLabels.source}`)}
             {fieldLabels.sourceAside ? (
               <span className="ml-1 text-foreground-faint normal-case">
-                ({fieldLabels.sourceAside})
+                ({t(`fields.${fieldLabels.sourceAside}`)})
               </span>
             ) : null}
             {fieldLabels.sourceRequired ? (
               <span className="text-destructive"> *</span>
             ) : (
               <span className="ml-1 text-foreground-faint normal-case">
-                (optional for avoid)
+                {t("fields.optionalForAvoid")}
               </span>
             )}
           </label>
@@ -469,18 +479,27 @@ export function GlossaryEntryModal({
                 <circle cx="7" cy="10.25" r="0.7" fill="currentColor" />
               </svg>
               <p className="flex-1 text-[12.5px] leading-[1.5] text-foreground-muted">
-                A glossary entry for{" "}
-                <strong className="font-semibold text-foreground">
-                  &lsquo;{duplicate.source}&rsquo;
-                </strong>{" "}
-                already exists. Saving creates a duplicate —{" "}
-                <a
-                  href={`/glossary?selectedId=${encodeURIComponent(duplicate.id)}`}
-                  className="font-semibold text-primary hover:text-primary-hover"
-                >
-                  edit the existing entry
-                </a>{" "}
-                instead.
+                {t.rich("duplicate", {
+                  source: duplicate.source,
+                  strong: (chunks) => (
+                    <strong className="font-semibold text-foreground">
+                      {chunks}
+                    </strong>
+                  ),
+                  // Locale-aware: a bare `<a href="/glossary…">` dropped the
+                  // `/kea` prefix and sent a Kriolu reader to the English page.
+                  link: (chunks) => (
+                    <Link
+                      href={{
+                        pathname: "/glossary",
+                        query: { selectedId: duplicate.id },
+                      }}
+                      className="font-semibold text-primary hover:text-primary-hover"
+                    >
+                      {chunks}
+                    </Link>
+                  ),
+                })}
               </p>
             </div>
           ) : null}
@@ -491,28 +510,28 @@ export function GlossaryEntryModal({
               htmlFor={targetsInputId}
               className="mb-1.5 block text-[10.5px] font-semibold tracking-[0.05em] text-foreground-muted uppercase"
             >
-              {fieldLabels.targets} <span className="text-destructive">*</span>
+              {t(`fields.${fieldLabels.targets}`)}{" "}
+              <span className="text-destructive">*</span>
               {fieldLabels.targetsAside ? (
                 <span className="ml-1 text-foreground-faint normal-case">
-                  ({fieldLabels.targetsAside})
+                  ({t(`fields.${fieldLabels.targetsAside}`)})
                 </span>
               ) : null}
             </label>
             <ChipInput
               value={targets}
               onChange={setTargets}
-              placeholder="Add target…"
-              draftPlaceholder="Add another…"
+              placeholder={t("fields.targetsPlaceholder")}
               inputId={targetsInputId}
               ariaRequired
             />
             {fieldLabels.helper ? (
               <p className="mt-1.5 text-[11px] text-foreground-faint">
-                {fieldLabels.helper}
+                {t(`fields.${fieldLabels.helper}`)}
               </p>
             ) : mode === "from-dictionary" ? (
               <p className="mt-1.5 text-[11px] text-foreground-faint">
-                Pre-filled from the dictionary headword. ALUPEC-exact.
+                {t("fields.prefilledHint")}
               </p>
             ) : null}
           </div>
@@ -520,7 +539,7 @@ export function GlossaryEntryModal({
           {/* Policy */}
           <div className="mt-4">
             <label className="mb-1.5 block text-[10.5px] font-semibold tracking-[0.05em] text-foreground-muted uppercase">
-              Policy <span className="text-destructive">*</span>
+              {t("fields.policy")} <span className="text-destructive">*</span>
             </label>
             <SegmentedPolicy value={policy} onChange={setPolicy} />
           </div>
@@ -532,14 +551,14 @@ export function GlossaryEntryModal({
                 htmlFor={contextInputId}
                 className="mb-1.5 block text-[10.5px] font-semibold tracking-[0.05em] text-foreground-muted uppercase"
               >
-                Context (optional)
+                {t("fields.context")}
               </label>
               <input
                 id={contextInputId}
                 type="text"
                 value={context_}
                 onChange={(e) => setContext(e.target.value)}
-                placeholder="Example usage…"
+                placeholder={t("fields.contextPlaceholder")}
                 className="w-full rounded-[5px] border border-border bg-background px-2.5 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-none"
               />
             </div>
@@ -548,13 +567,13 @@ export function GlossaryEntryModal({
                 htmlFor={notesInputId}
                 className="mb-1.5 block text-[10.5px] font-semibold tracking-[0.05em] text-foreground-muted uppercase"
               >
-                Notes (optional)
+                {t("fields.notes")}
               </label>
               <textarea
                 id={notesInputId}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Editor note…"
+                placeholder={t("fields.notesPlaceholder")}
                 rows={2}
                 className="w-full resize-none rounded-[5px] border border-border bg-background px-2.5 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-none"
               />
@@ -564,15 +583,18 @@ export function GlossaryEntryModal({
           {/* Info card */}
           {!showScopeToggle ? (
             <p className="mt-4 rounded-r-md border-l-[2px] border-primary bg-[oklch(from_var(--primary)_l_c_h/0.05)] px-3 py-2 text-[12.5px] leading-[1.5] text-foreground-muted">
-              Saves to the{" "}
-              <strong className="font-semibold text-foreground">
-                global glossary
-              </strong>{" "}
-              — the editor and linter pick it up immediately
-              {fieldLabels.bannerPrefer
-                ? ", and the disfavored form becomes auto-fixable"
-                : ""}
-              . The dictionary entry is unchanged.
+              {t.rich(
+                fieldLabels.bannerPrefer
+                  ? "savesToGlobalPrefer"
+                  : "savesToGlobal",
+                {
+                  strong: (chunks) => (
+                    <strong className="font-semibold text-foreground">
+                      {chunks}
+                    </strong>
+                  ),
+                }
+              )}
             </p>
           ) : null}
 

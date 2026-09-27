@@ -33,6 +33,11 @@ export type Namespace = keyof typeof EnMessages & string;
  */
 export const SHARED_NAMESPACES = [
   "localeSwitcher", // components/LocaleSwitcher.tsx — both trees
+  // `ThemeToggle` renders in marketing/MarketingHeader.tsx *and* in the app
+  // shell (Sidebar.tsx, Settings/AppearanceSection.tsx). `IntlProvider`
+  // replaces rather than merges, so an app-only namespace would throw the
+  // moment the marketing header rendered.
+  "theme", // components/ThemeToggle.tsx — both trees
 ] as const satisfies readonly Namespace[];
 
 /** Namespaces read by client components in the `(marketing)` tree only. */
@@ -69,6 +74,18 @@ export const APP_NAMESPACES = [
   "glossaryPanel", // GlossaryPanel
   "glossaryPolicy", // GlossaryPanel policy chips (Wave 2b composers reuse it)
   "wordListPanel", // WordListPanel
+  // Wave 2b — proofread surface and composers.
+  "proofread", // proofread/*, proofread/mobile/*, editor page (overlay + chips)
+  "wordEntry", // Dictionary/WordEntryModal
+  "glossaryEntry", // Dictionary/GlossaryEntryModal
+  "ui", // ui/ primitives: ModalHeader, ChipInput, ConfirmDialog, InlineDiff
+  "alternatives", // AlternativesPopover
+  "dictionaryLabels", // POS / dialect / flag labels (useDictionaryLabels)
+  // Wave 2c — storage, migration, sidebar and dialogs.
+  "storage", // storage/StorageBar, lib/storage/* user-facing failures
+  "migration", // storage/MigrationPrompt
+  "importScope", // ImportScopeDialog
+  "restoreDialog", // RestoreDialog, lib/storage/versions.ts default label
 ] as const satisfies readonly Namespace[];
 
 /**

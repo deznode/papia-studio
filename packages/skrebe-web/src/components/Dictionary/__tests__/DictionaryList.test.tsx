@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render } from "@testing-library/react";
+
 import type { DictEntry, GlossaryEntry } from "@papia/text-core";
 import { DictionaryList } from "../DictionaryList";
 import { buildCrossRefIndex } from "@/lib/dictionary/cross-ref";
+import { renderIntl } from "@/test/intl";
 
 beforeEach(() => {
   document.body.replaceChildren();
@@ -39,7 +40,7 @@ function renderList(overrides: {
   getCorrectionForWord?: (word: string) => undefined;
 }) {
   const entries = overrides.entries ?? [entry()];
-  return render(
+  return renderIntl(
     <DictionaryList
       entries={entries}
       totalCount={entries.length}

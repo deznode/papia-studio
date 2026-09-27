@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { SkrebeIcon } from "@/components/icons/SkrebeIcon";
 
@@ -24,10 +25,12 @@ interface BrandChipProps {
  * the FlagBar reservation.
  */
 export function BrandChip({ variant = "full" }: BrandChipProps): ReactNode {
+  const t = useTranslations("appNav");
+
   return (
     <Link
       href="/"
-      aria-label="Papia Studio — home"
+      aria-label={t("brandHome")}
       className="-mx-2 flex min-h-11 shrink-0 items-center gap-[9px] rounded-md px-2 py-[5px] transition-colors hover:bg-background-tertiary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
     >
       <SkrebeIcon className="h-7 w-7 shrink-0 rounded-md shadow-sm" />

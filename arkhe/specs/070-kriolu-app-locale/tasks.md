@@ -35,13 +35,13 @@ locale validation, `setRequestLocale`, and `HtmlLangSync`.
 
 #### Acceptance Criteria
 
-- [ ] `src/i18n/client-namespaces.ts` declares `MARKETING_NAMESPACES`, `APP_NAMESPACES`, and `SHARED_NAMESPACES`, typed against the catalog's key union so a namespace not in the catalog is a **type error**
-- [ ] `(app)/layout.tsx` provides the **union** of `APP_NAMESPACES` and `SHARED_NAMESPACES` — `use-intl`'s provider replaces rather than merges messages (`react.js:44`), so the outer catalog is not inherited
-- [ ] Both group layouts become `async` to `await getMessages()`; neither takes a `locale` prop (`NextIntlClientProviderServer` resolves it via `getLocaleCached()`)
-- [ ] In `(app)`, the intl provider wraps `SettingsProvider` / `StorageModeProvider` so client components beneath resolve translations
-- [ ] `CLIENT_NAMESPACES` is removed from `[locale]/layout.tsx`; that file still validates the segment (`notFound` on unknown), calls `setRequestLocale`, and renders `HtmlLangSync`
-- [ ] Marketing client payload is **byte-identical** to before the change
-- [ ] `LocaleSwitcher` renders correctly in the **app** header — the specific failure this design risks
+- [x] `src/i18n/client-namespaces.ts` declares `MARKETING_NAMESPACES`, `APP_NAMESPACES`, and `SHARED_NAMESPACES`, typed against the catalog's key union so a namespace not in the catalog is a **type error** _(verified 2026-09-27: each list is `as const satisfies readonly Namespace[]`, with `Namespace = keyof typeof EnMessages`)_
+- [x] `(app)/layout.tsx` provides the **union** of `APP_NAMESPACES` and `SHARED_NAMESPACES` — `use-intl`'s provider replaces rather than merges messages (`react.js:44`), so the outer catalog is not inherited _(verified 2026-09-27: passes `APP_CLIENT_NAMESPACES`, the union with `SHARED_NAMESPACES`)_
+- [x] Both group layouts become `async` to `await getMessages()`; neither takes a `locale` prop (`NextIntlClientProviderServer` resolves it via `getLocaleCached()`) _(verified 2026-09-27: both `async`, both `await getMessages()`, neither passes `locale`)_
+- [x] In `(app)`, the intl provider wraps `SettingsProvider` / `StorageModeProvider` so client components beneath resolve translations _(verified 2026-09-27: `NextIntlClientProvider` is the outermost element around `SettingsProvider` → `StorageModeProvider`)_
+- [x] `CLIENT_NAMESPACES` is removed from `[locale]/layout.tsx`; that file still validates the segment (`notFound` on unknown), calls `setRequestLocale`, and renders `HtmlLangSync` _(verified 2026-09-27: `[locale]/layout.tsx` keeps only `isLocale`→`notFound`, `setRequestLocale`, `HtmlLangSync`)_
+- [x] Marketing client payload is **byte-identical** to before the change _(verified 2026-09-27: `wave-0-context.md` T-06 table: `/` identical in both locales (202 B / 214 B); key order made shared-first so bytes match)_
+- [x] `LocaleSwitcher` renders correctly in the **app** header — the specific failure this design risks _(verified 2026-09-27: by test in Wave 0 (fails with `MISSING_MESSAGE` when the union is dropped), then in a browser under T-19 and in the T-20 desktop-shell check)_
 
 #### Verification
 
@@ -110,11 +110,11 @@ regress through a later copy edit. Closes the other half of 068's Wave 4.
 
 #### Acceptance Criteria
 
-- [ ] Fails the build on any `error`-severity finding
-- [ ] Output names file and key, not just a count
-- [ ] Checks forbidden characters (`ç`, `ã`, `õ`, `ñ`) and Portuguese digraphs where `tx`/`dj`/`lh`/`nh` are correct
-- [ ] Runs on the existing 85-string catalog first and passes — a gate that fails on arrival tells you nothing about later edits
-- [ ] Does not lint `en.json`
+- [x] Fails the build on any `error`-severity finding _(verified 2026-09-27: injecting `Proteçãu` into `kea.json` → exit 1; wired into root `pnpm lint` (`lint:catalogs`), so CI's Lint job runs it)_
+- [x] Output names file and key, not just a count _(verified 2026-09-27: `packages/skrebe-web/messages/kea.json → common.untitledDocument  [ALUPEC_CHAR_CEDILLA]`)_
+- [x] Checks forbidden characters (`ç`, `ã`, `õ`, `ñ`) and Portuguese digraphs where `tx`/`dj`/`lh`/`nh` are correct _(verified 2026-09-27: runs the full text-core ALUPEC rule set. Note: `ç` is `error`, but `ã` reported as `warning` — checked, yet not build-failing on its own)_
+- [x] Runs on the existing 85-string catalog first and passes — a gate that fails on arrival tells you nothing about later edits _(verified 2026-09-27: `wave-0-context.md`: 86 strings clean at arrival; today 664 strings clean)_
+- [x] Does not lint `en.json` _(verified 2026-09-27: skips `defaultLocale` read from `routing.ts` (`translated = locales.filter(l => l !== defaultLocale)`))_
 
 #### Verification
 
@@ -141,11 +141,11 @@ marketing components. Generalize the docs and add what app-surface components ne
 
 #### Acceptance Criteria
 
-- [ ] `renderIntl` helper covers app-surface client components, including the global router mock those need
-- [ ] `CATALOGS` keeps its `satisfies Record<Locale, …>` constraint
-- [ ] Documentation no longer claims marketing scope
-- [ ] `next-intl` stays in vitest's `inline` deps (`next` ships no `exports` map)
-- [ ] An existing marketing test still passes unchanged
+- [x] `renderIntl` helper covers app-surface client components, including the global router mock those need _(verified 2026-09-27: `renderIntl` in `src/test/intl.tsx`; the global `next/navigation` mock lives in `src/test/setup-dom.ts`)_
+- [x] `CATALOGS` keeps its `satisfies Record<Locale, …>` constraint _(verified 2026-09-27: `src/test/intl.tsx:40`)_
+- [x] Documentation no longer claims marketing scope _(verified 2026-09-27: no marketing-only wording left in `src/test/intl.tsx`)_
+- [x] `next-intl` stays in vitest's `inline` deps (`next` ships no `exports` map) _(verified 2026-09-27: `vitest.config.ts` `inline: ["next-intl"]`)_
+- [x] An existing marketing test still passes unchanged _(verified 2026-09-27: full skrebe-web suite green in CI on `edd4a15`)_
 
 #### Verification
 
@@ -218,10 +218,10 @@ forward as the yardstick when 649 strings land.
 
 #### Acceptance Criteria
 
-- [ ] Payload recorded for `/` and `/editor/{id}` in both locales, before and after T-01
-- [ ] Marketing payload confirmed unchanged
-- [ ] Numbers recorded in `wave-0-context.md`
-- [ ] Note that `force-dynamic` (ADR-0033) means this payload is uncached per request — the reason the measurement matters
+- [x] Payload recorded for `/` and `/editor/{id}` in both locales, before and after T-01 _(verified 2026-09-27: `wave-0-context.md` T-06 table, en + kea, before/after)_
+- [x] Marketing payload confirmed unchanged _(verified 2026-09-27: `/` identical in both locales)_
+- [x] Numbers recorded in `wave-0-context.md` _(verified 2026-09-27: section "T-06 — payload measurements")_
+- [x] Note that `force-dynamic` (ADR-0033) means this payload is uncached per request — the reason the measurement matters _(verified 2026-09-27: recorded in that section's intro and in `(marketing)/layout.tsx`'s doc comment)_
 
 ---
 

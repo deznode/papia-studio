@@ -17,7 +17,7 @@
   "homepage": "https://github.com/deznode/papia-studio/tree/main/packages/vscode-papia#readme",
   "icon": "assets/k-txeka.png",
   "engines": {
-    "vscode": "^1.85.0"
+    "vscode": "^1.90.0"
   },
   "extensionDependencies": [
     "streetsidesoftware.code-spell-checker"
@@ -191,7 +191,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.2",
     "@types/node": "^25.6.0",
-    "@types/vscode": "^1.134.0",
+    "@types/vscode": "~1.90.0",
     "@vitest/coverage-v8": "^4.1.11",
     "@vscode/vsce": "^3.9.2",
     "esbuild": "^0.28.2",

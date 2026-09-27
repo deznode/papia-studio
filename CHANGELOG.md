@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+#### @papia/skrebe-web
+
+- **An imported dictionary collection now shows its words straight away** ([#220](https://github.com/deznode/papia-studio/issues/220)). After an import, the new collection was selected but its list read "0 of 0" until you clicked another collection and back, or reloaded, even though the words had been saved.
+
 #### @papia/text-core
 
 - **`mas` and `ma` are now recorded as the homographs they are** ([#189](https://github.com/deznode/papia-studio/issues/189)): the bundled Kriolu wordlist and the `ALUPEC_CALQUE_MAS` linter rule had drifted into stating opposite meanings for the same two words — the wordlist glossed `mas` as "but" and `ma` as "bad", while the rule said `mas` meant "more" and `ma` meant "but". Confirmed with a native speaker: **both words carry both senses**, so neither source was right.

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { renderHook } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import type {
   DictMeta,
   DictionaryProvider,
@@ -410,5 +410,31 @@ describe("useDictionaryEntries — multi-collection snapshot wiring (T-14)", () 
     const { result, rerender } = renderHook(() => useDictionaryEntries());
     settle(rerender);
     expect(result.current.facets.flagCounts.needsReview).toBe(1);
+  });
+});
+
+// #220 — the import dialog selects the new collection as soon as its Dexie
+// transaction commits, which is before either livequery has emitted it, so
+// the id is not registered yet on the render that activates it.
+describe("activating a collection before it is registered (#220)", () => {
+  it("lists the collection's entries once it registers, without reselecting", () => {
+    collectionsSnapshot = [];
+    collectionEntriesSnapshot = [];
+    const { result, rerender } = renderHook(() => useDictionaryEntries());
+
+    act(() => result.current.setActiveProvider("imported"));
+    expect(result.current.activeProvider).toBe("imported");
+
+    // Both livequeries now emit the committed import.
+    collectionsSnapshot = [collection("imported", "pw-words")];
+    collectionEntriesSnapshot = [
+      entry("e1", "imported", "kaza", { english: "house" }),
+    ];
+    // One render only, and no `settle()`: after an import nothing else emits,
+    // so the list must catch up on its own once the snapshot lands.
+    rerender();
+
+    expect(result.current.totalCount).toBe(1);
+    expect(result.current.entries.map((e) => e.headword)).toEqual(["kaza"]);
   });
 });

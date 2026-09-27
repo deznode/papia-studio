@@ -2,7 +2,10 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 
 import type { LLMProvider } from "./types.js";
 
-export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+// Kept equal to skrebe-web's `DEFAULT_GOOGLE_MODEL` (a skrebe-web test pins the
+// two together). Google now serves the 2.5 family only to accounts that used it
+// before, so a 2.5 default fails for anyone setting up with a new API key.
+export const DEFAULT_GEMINI_MODEL = "gemini-3.1-flash-lite";
 
 export interface GeminiProviderOptions {
   /** Sampling temperature (0–2). Defaults to 0.3 for stable suggestions. */

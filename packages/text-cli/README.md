@@ -159,7 +159,7 @@ The CLI walks up from the current working directory looking for `papia.config.js
   "$schema": "https://papia.studio/schema/papia.config.json",
   "version": 1,
   "aiProvider": "google", // optional — "google" | "anthropic" | "openai"
-  "aiModel": "gemini-2.5-flash", // optional — defaults to llm-core's default
+  "aiModel": "gemini-3.1-flash-lite", // optional — defaults to llm-core's default
   "apiKey": { "envVar": "MY_KEY" }, // optional — see precedence below
 }
 ```

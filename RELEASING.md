@@ -199,7 +199,7 @@ After adding the publisher config on npm, push a low-risk patch tag (e.g., bump 
 
 ## Eval CI (LLM regression watch)
 
-The `Eval` workflow (`.github/workflows/eval.yml`) runs the existing `pnpm eval` harness against the pinned baseline (`arkhe/eval/gemini-2.5-flash-baseline.json`) so prompt, wordlist, and translation regressions surface automatically. Spec: [`arkhe/specs/033-eval-ci-integration/`](arkhe/specs/033-eval-ci-integration/).
+The `Eval` workflow (`.github/workflows/eval.yml`) runs the existing `pnpm eval` harness against the pinned baseline (`arkhe/eval/<model>-baseline.json`, currently `gemini-3.1-flash-lite-baseline.json`) so prompt, wordlist, and translation regressions surface automatically. Spec: [`arkhe/specs/033-eval-ci-integration/`](arkhe/specs/033-eval-ci-integration/).
 
 ### Triggers
 
@@ -227,7 +227,7 @@ CI never runs `--update-baseline`. Baseline updates are explicit local commits b
 
 ```bash
 pnpm -C packages/skrebe-web eval --update-baseline
-git add arkhe/eval/gemini-2.5-flash-baseline.json
+git add arkhe/eval/gemini-3.1-flash-lite-baseline.json
 # Commit with explicit justification — what changed in the prompt/wordlist
 # and why the new pass rate is acceptable.
 git commit -m "eval: update baseline — <reason>"

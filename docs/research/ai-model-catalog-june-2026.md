@@ -18,6 +18,17 @@ family) was a generation behind, and the **server-funded default**
 > `gemini-2.5-flash-lite`, `gemini-2.5-pro`. After that date the free/server
 > tier breaks for every non-BYOK user unless the default has moved off 2.5.
 
+> **Update 2026-09-27:** Google withdrew that shutdown. Its
+> [deprecations page](https://ai.google.dev/gemini-api/docs/deprecations) now
+> lists the 2.5 models with "No shutdown date announced", but says access is
+> limited "to users who have actively used them in the past". A 2.5 default is
+> therefore still wrong: it fails for anyone starting with a new API key. The
+> CLI and VS Code extension (`@papia/llm-core`'s `DEFAULT_GEMINI_MODEL`, and the
+> `papia.config.json` template) had been left on `gemini-2.5-flash` and were
+> moved to `gemini-3.1-flash-lite` that day. The next date to track is
+> **`gemini-3.1-flash-lite`'s shutdown on 2027-05-07** (Google's replacement:
+> `gemini-3.5-flash-lite`).
+
 ## Current catalog
 
 ### Google (`@ai-sdk/google`) — `hasServerKey: true`

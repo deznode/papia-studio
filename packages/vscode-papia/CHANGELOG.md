@@ -6,6 +6,11 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Fixed
+
+- **AI suggestions now default to `gemini-3.1-flash-lite`** (was `gemini-2.5-flash`). Google now serves the Gemini 2.5 family only to accounts that used it before, so with a new API key the old default could fail.
+- **Papia: Open papia.config.json** now writes `"aiModel": "gemini-3.1-flash-lite"` into a new `papia.config.json`. Existing files are not changed; if yours names `gemini-2.5-flash` and suggestions fail, change it to `gemini-3.1-flash-lite`.
+
 ## [0.5.0] — 2026-06-09
 
 ALUPEC pipeline now consumes `papia.vocabulary.txt` for `userWords` suppression (ADR-0025) — parity with `@papia/text-cli` 0.4.0.

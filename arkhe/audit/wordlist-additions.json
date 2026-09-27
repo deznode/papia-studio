@@ -192,5 +192,22 @@
     "english": "Find",
     "pos": "verb",
     "_source_note": "Spec 070 T-18, 2026-09-25, native-speaker ruling (Joaquim): `atxa` = 'find' (verb), as in the shipped catalog copy `Nu atxa # dokumentu` and `Ka atxa dokumentu`. The Peace Corps extraction row is misaligned: its `sense` already says 'find', but `english` ('Direction') and `pos` ('noun') came from a neighbouring row. The misread POS made `ALUPEC_NEGATION_KA_POS` flag `ka atxa` as ka + noun. Only `english` and `pos` are overridden. The synonyms `ret`, `kontra` and `tema` are still present, because curator-override merges synonyms by union and cannot remove them. They come from three extraction rows that dedup merged, not from this one: `ret` from this misaligned row, `kontra` from a separate `Encounter` (verb) row, and `tema` from an OCR-garbled `I think` row. Removing any of them needs a synonym curation list in the pipeline, and whether `kontra` belongs is a separate ruling."
+  },
+  {
+    "word": "kaza",
+    "english": "Marry",
+    "pos": "verb",
+    "alupec_verified": true,
+    "sense": "Verb 'to marry' (El ka kaza ku el = he doesn't marry her)",
+    "_new_sense": true,
+    "_source_note": "Native-speaker ruling (Joaquim), 2026-09-27, found while preparing text-cli 0.5.0. REQUIRES `_new_sense`: `kaza` is a HOMOGRAPH. The existing `kaza` = 'House' (noun) record is a REAL sense and MUST survive; this record adds the verb 'to marry'. Without it, `ALUPEC_NEGATION_KA_POS` treated `kaza` as a known non-verb and warned on the valid `El ka kaza ku el` ('he doesn't marry her'), a false positive introduced when `kaza` became the headword over `kasa` (#171). Same homograph mechanism as `mas`/`ma` (#189); sense-aware keying is ADR-0032 Spec 2's concern. Carries `kasa` as a variant, like the noun: the same Portuguese `s` spelling occurs for both senses, and because the wordlist lookup is keyed on the bare headword, whichever `kaza` record it lands on must report the same variant.",
+    "dialect": "common",
+    "confidence": 1.0,
+    "dialect_variants": {
+      "badiu": [],
+      "sanpajudu": []
+    },
+    "orthographic_variants": ["kasa"],
+    "synonyms": []
   }
 ]

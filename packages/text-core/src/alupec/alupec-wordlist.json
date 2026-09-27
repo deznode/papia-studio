@@ -4,14 +4,14 @@
   "source": "peace-corps-dictionary",
   "generated_at": "2026-08-04T03:05:19.232004+00:00",
   "stats": {
-    "total_entries": 3199,
+    "total_entries": 3200,
     "with_dialect_variants": 42,
-    "with_orthographic_variants": 30,
+    "with_orthographic_variants": 31,
     "with_synonyms": 896,
     "by_pos": {
       "pron": 13,
       "noun": 1688,
-      "verb": 912,
+      "verb": 913,
       "adj": 500,
       "intj": 6,
       "adv": 52,
@@ -19837,6 +19837,24 @@
       "alupec_verified": true,
       "confidence": 0.9,
       "sense": null,
+      "origin": null,
+      "dialect_variants": {
+        "badiu": [],
+        "sanpajudu": []
+      },
+      "orthographic_variants": [
+        "kasa"
+      ],
+      "synonyms": []
+    },
+    {
+      "word": "kaza",
+      "english": "Marry",
+      "pos": "verb",
+      "dialect": "common",
+      "alupec_verified": true,
+      "confidence": 1.0,
+      "sense": "Verb 'to marry' (El ka kaza ku el = he doesn't marry her)",
       "origin": null,
       "dialect_variants": {
         "badiu": [],

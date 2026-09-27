@@ -4,14 +4,14 @@
   "source": "peace-corps-dictionary",
   "generated_at": "2026-08-04T03:05:19.232004+00:00",
   "stats": {
-    "total_entries": 3198,
+    "total_entries": 3199,
     "with_dialect_variants": 42,
-    "with_orthographic_variants": 31,
+    "with_orthographic_variants": 30,
     "with_synonyms": 896,
     "by_pos": {
       "pron": 13,
       "noun": 1688,
-      "verb": 911,
+      "verb": 912,
       "adj": 500,
       "intj": 6,
       "adv": 52,
@@ -21,7 +21,7 @@
       "conj": 7,
       "art": 2
     },
-    "unique_words": 3195
+    "unique_words": 3196
   },
   "entries": [
     {
@@ -13399,7 +13399,7 @@
       "synonyms": []
     },
     {
-      "word": "fla-m",
+      "word": "flam",
       "english": "Tell-me (verb + 1sg clitic)",
       "pos": "verb",
       "dialect": "common",
@@ -13412,8 +13412,7 @@
         "sanpajudu": []
       },
       "orthographic_variants": [
-        "fram",
-        "flam"
+        "fla-m"
       ],
       "synonyms": []
     },
@@ -14048,6 +14047,22 @@
       "synonyms": [
         "vontad"
       ]
+    },
+    {
+      "word": "fram",
+      "english": "Tell-me (verb + 1sg clitic)",
+      "pos": "verb",
+      "dialect": "common",
+      "alupec_verified": true,
+      "confidence": 0.9,
+      "sense": null,
+      "origin": null,
+      "dialect_variants": {
+        "badiu": [],
+        "sanpajudu": []
+      },
+      "orthographic_variants": [],
+      "synonyms": []
     },
     {
       "word": "frangu",
@@ -52594,9 +52609,7 @@
         "badiu": [],
         "sanpajudu": []
       },
-      "orthographic_variants": [
-        "xinga"
-      ],
+      "orthographic_variants": [],
       "synonyms": []
     },
     {

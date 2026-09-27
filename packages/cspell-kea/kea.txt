@@ -1,7 +1,7 @@
 # Kriolu (Kabuverdianu, ISO 639-3: kea) CSpell dictionary
 # Generated from @papia/text-core wordlist v2.0.0 — do not edit by hand.
 # Source: packages/text-core/src/alupec/alupec-wordlist.json
-# Entries: 3267
+# Entries: 3266
 a-mi
 a-nhos
 abajour
@@ -3245,7 +3245,6 @@ xibinhu
 xika
 xikoti
 xikra
-xinga
 xingua
 xinti
 xipinaiti

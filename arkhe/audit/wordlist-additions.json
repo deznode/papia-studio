@@ -75,7 +75,7 @@
     "_source_note": "ADR-0011 close-out. Kriolu 'manha' (morning), distinct from Portuguese 'manhã' (which is a forbidden char ã and not a valid orthographic variant under ALUPEC). The variant 'manhan' that appears as a leakage signature in classification CSV is OCR noise (paired with unrelated parents like 'abri', 'andexu'), NOT a valid ortho variant — confirmed by 38 leaked rows all sharing english='[GLOSS LEAKAGE] Unha di pé Together'. Ship 'manha' alone with no variants. Note: the gp-018 keyword 'manha' is for the morning sense (in 'tomorrow morning' context); this entry covers it."
   },
   {
-    "word": "fla-m",
+    "word": "flam",
     "english": "Tell-me (verb + 1sg clitic)",
     "pos": "verb",
     "dialect": "common",
@@ -85,9 +85,24 @@
       "badiu": [],
       "sanpajudu": []
     },
-    "orthographic_variants": ["fram", "flam"],
+    "orthographic_variants": ["fla-m"],
     "synonyms": [],
-    "_source_note": "ADR-0011 close-out. Kriolu clitic-verb form: 'fla' (to say/tell, already in wordlist as common verb) + '-m' (1sg object clitic 'me') = 'fla-m' (tell-me). Conventional ALUPEC orthography uses the hyphen to surface the morpheme boundary. 'fram' (no separator) and 'flam' (silent 'a' + clitic) are common alternative spellings. Adding this as a single entry with two orthographic_variants captures all three surface forms the LLM produces in gp-018. Confidence 0.9 (vs 1.0) flags this as a partially-reduced clitic compound — a future schema iteration may decompose it, but for ortho-matching it's sufficient as a single canonical."
+    "_source_note": "Native-speaker ruling (Joaquim), 2026-09-27: object clitics attach with no hyphen (same rule as `djudabu`), so `flam` is canonical and the hyphenated `fla-m` is the variant that `ALUPEC_VARIANT_CORRECTION` rewrites. This record was `fla-m` with variants `[fram, flam]` (ADR-0011 close-out), which made `papia fix` add a hyphen. `fram` is also correct and is no longer treated as a variant; see its own record."
+  },
+  {
+    "word": "fram",
+    "english": "Tell-me (verb + 1sg clitic)",
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": true,
+    "confidence": 0.9,
+    "dialect_variants": {
+      "badiu": [],
+      "sanpajudu": []
+    },
+    "orthographic_variants": [],
+    "synonyms": [],
+    "_source_note": "Native-speaker ruling (Joaquim), 2026-09-27: `fram` is correct in its own right, not a misspelling of `flam`, so nothing flags or rewrites it. Its own record keeps it a known word for the cSpell dictionary built from this list."
   },
   {
     "word": "ku",

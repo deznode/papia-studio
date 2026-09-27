@@ -122,8 +122,8 @@
     "id": "gp-018",
     "description": "Reported speech with fram",
     "sourceText": "He told me that he is leaving tomorrow.",
-    "expectedKeywords": ["fram", "manha"],
-    "_note": "bai removed 2026-05-02: natural Kriolu uses aspectual 'ba' in 'sa ta ba' (sa+ta+ba), not the infinitive lemma 'bai'. Both are correct ALUPEC; the model legitimately produces 'ba'. ADR-0011 ortho schema cannot bridge morphological aspect — see arkhe/specs/030-adr0011-close/eval-delta.md §gp-018.",
+    "expectedKeywords": ["flam", "manha"],
+    "_note": "fram→flam 2026-09-27: native-speaker ruling makes `flam` canonical (no-hyphen clitic) with `fla-m` as its variant, so the model's `fla-m` still matches; `fram` is a separate correct form. bai removed 2026-05-02: natural Kriolu uses aspectual 'ba' in 'sa ta ba' (sa+ta+ba), not the infinitive lemma 'bai'. Both are correct ALUPEC; the model legitimately produces 'ba'. ADR-0011 ortho schema cannot bridge morphological aspect — see arkhe/specs/030-adr0011-close/eval-delta.md §gp-018.",
     "forbiddenPatterns": ["disse", "falou", "amanhã"]
   },
   {

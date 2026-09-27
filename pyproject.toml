@@ -27,6 +27,9 @@ members = [
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+# Spec folders hold one-off review/sizing scripts (e.g. spec 070's review-sweep.py), not
+# shipped code.
+extend-exclude = ["arkhe/specs"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]

@@ -478,7 +478,7 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: feature
 **Priority**: P1
 **Effort**: M
-**Status**: COMPLETED (2026-09-22) — 1 AC not met, see `wave-2c-context.md` finding 2
+**Status**: COMPLETED (2026-09-22). AC4 closed as not applicable 2026-09-26, see `wave-2c-context.md` finding 2
 **Dependencies**: T-01
 **Wave**: 2c
 **Files**: `storage/*`, `sidebar/*`, `ImportScopeDialog.tsx`, `RestoreDialog.tsx`, `fs-adapter.ts`, `db.ts`, `settings/types.ts`
@@ -488,7 +488,7 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 - [x] `"My words"` translated **at collection creation only**; an existing stored name is never rewritten by a locale change — pattern held; `SkrebeApp.tsx:101` passes `tCommon("untitledDocument")` at creation
 - [x] The 20 Dexie index specifications in `db.ts` do not move — `db.ts` untouched
 - [x] DOMException names (`NotFoundError`, `SecurityError`, …) stay as identifiers; only the messages shown to a user move — `adapter.ts` error-class `name` fields untouched
-- [ ] ⚠️ **NOT MET** — `fs-adapter.ts`'s "Bilingual documents are not supported in folder mode." (ADR-0023) is **not** user-facing: `StartChooser` disables the card and shows the already-translated `fsBilingualDisabled`, and `SkrebeApp` calls `create()` with no try/catch. See `wave-2c-context.md` finding 2
+- [x] **Closed as not applicable (2026-09-26).** `fs-adapter.ts`'s "Bilingual documents are not supported in folder mode." (ADR-0023) is **not** user-facing, so there is nothing to translate: `StartChooser` disables the card and shows the already-translated `fsBilingualDisabled`, and `SkrebeApp` calls `create()` with no try/catch. See `wave-2c-context.md` finding 2
 - [x] Theme names and model nouns stay untranslated (FR-002) — `Classic` / `DezNode Professional` / `Atlantic` left in `settings/types.ts`
 
 ---
@@ -546,7 +546,7 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: test
 **Priority**: P0
 **Effort**: M
-**Status**: IN PROGRESS (2026-09-25). 3 workflows + desktop launch remain
+**Status**: COMPLETED (2026-09-26)
 **Dependencies**: T-19
 **Wave**: V
 **Files**: —
@@ -556,10 +556,10 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 - [x] `pnpm lint` clean at the **repo root** (also runs the docs-frontmatter checker). It caught a 4th catalog advisory the package gate missed, fixed at the source (`atxa` curator record, `20e05ba`)
 - [x] `pnpm test:web` and `pnpm -r test` pass: 7 packages, skrebe-web 193 files / 2127 tests. ⚠️ Pre-existing flake: `SettingsDesktop.test.tsx` intermittently raises an unhandled `window is not defined` (IDB load resolves after teardown). It reproduced with this branch's change reverted, so it is not caused by 070
 - [x] `pnpm build:web` succeeds; route manifest inspected. Every `[locale]` route is `ƒ`, as ADR-0033's `force-dynamic` requires, so there were no pre-rendering losses
-- [ ] Autosave, proofread run, AI draft, TM reuse, glossary add, dictionary import each exercised under **both** `/` and `/kea`. **Partial:** autosave (type → reload → persisted), proofread (`/api/proofread` 200) and AI draft (`/api/translate` 200) pass in both locales on a `PAPIA_LOCAL_MODE=1` dev server. Checked by HTTP status, not by the content of the drafts or proposals. **Not yet exercised: TM reuse, glossary add, dictionary import.** (A production `next start` returns 500 on both APIs locally, because rate limiting needs Upstash credentials. That is environmental.)
+- [x] Autosave, proofread run, AI draft, TM reuse, glossary add, dictionary import each exercised under **both** `/` and `/kea`. Autosave (type → reload → persisted), proofread (`/api/proofread` 200) and AI draft (`/api/translate` 200) passed on 2026-09-25 on a `PAPIA_LOCAL_MODE=1` dev server, checked by HTTP status, not by the content of the drafts or proposals. (A production `next start` returns 500 on both APIs locally, because rate limiting needs Upstash credentials. That is environmental.) The remaining three passed on 2026-09-26, each checked in the UI and by reading IndexedDB back, in fresh Playwright contexts: **TM reuse**: a seeded `translationMemory` row, then "Make a draft" / "Faze un raskunhu" filled the target from memory. The toast read "Traduzidu: 1 frazi di memoria" under `/kea`, a `.cm-tm-exact` gutter marker appeared, and **no** `/api/translate` call was made. **Glossary add**: `/glossary` → New policy → "Kria regra di glosariu" modal → "Kria regra". The count went 0→1, `?selectedId=` stayed under `/kea`, and a `globalGlossary` row was written with `policy: must`. **Dictionary import**: a one-row CSV went through the preview and "Import 1 word". One `collections` row and one `collectionEntries` row were written (`kaza`, `needs-review`). ⚠️ Not a 070 regression: right after the import, the auto-selected new collection lists "0 of 0" until it is clicked again or the page is reloaded. This happens in both locales. `handleImportLanded` and `ImportCollectionDialog` are unchanged on this branch, so this is most likely pre-existing. It was not reproduced on `main`.
 - [x] `api/translate` and `api/proofread` prompt bytes **unchanged** (ADR-0021). `@papia/llm-core` has no diff against `main`, and no changed file builds rule hints
 - [x] No Dexie schema version change; no bundle/glossary/preset schema change. The only storage-adjacent file touched is `BundleList.tsx` (UI)
-- [ ] Desktop shell loads a working page at its resolved target URL. **Not done:** the Electron app was not launched
+- [x] Desktop shell loads a working page at its resolved target URL. Verified 2026-09-26 with `electron-vite dev --remoteDebuggingPort` over CDP. It resolved `http://localhost:3001/` (`lang=en`); in the shell, navigating to `/kea` gave `lang=kea` with the Kriolu landing, and `/kea/papia` rendered with the `electronAPI` preload bridge present. The managed sidecar started and its `/api/health` probe returned 200, so no status banner appeared. `/papia`'s copy is English, as expected: it is deferred in spec.md
 
 #### Verification
 

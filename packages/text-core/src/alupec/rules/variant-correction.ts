@@ -12,6 +12,7 @@
 
 import type { ALUPECRule, RuleContext, RuleMatch } from "../types.js";
 import { unicodeWord, escapeRegExp } from "../regex-utils.js";
+import { preserveCase } from "../preserve-case.js";
 import { hasWord, MIN_SUGGESTION_CONFIDENCE } from "../wordlist.js";
 import {
   getCanonical,
@@ -84,7 +85,14 @@ export function scanVariantCorrections(
       if (canonical.confidence < minConf) continue;
 
       for (let i = start; i < end; i++) claimed[i] = true;
-      matches.push({ start, end, found, expected: canonical.word });
+      // Carry the source's case (Kasa → Kaza): the VS Code quick fix inserts
+      // `expected` verbatim rather than going through `applyFix`.
+      matches.push({
+        start,
+        end,
+        found,
+        expected: preserveCase(found, canonical.word),
+      });
     }
   }
 

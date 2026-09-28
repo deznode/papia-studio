@@ -75,16 +75,22 @@ describe("scanVariantCorrections (synthetic)", () => {
     expect(m[0].expected).toBe("benvindu");
   });
 
-  it("preserves original case in found (for autofix)", () => {
-    const text = "Tchobe txeu.";
+  // `expected` carries the source's case, like the digraph rules' fixes do.
+  // Consumers that insert `expected` verbatim (the VS Code quick fix and
+  // Fix-all) would otherwise turn a sentence-initial `Kasa` into `kaza`.
+  it.each([
+    ["Tchobe txeu.", "Tchobe", "Txobe"],
+    ["TCHOBE TXEU.", "TCHOBE", "TXOBE"],
+    ["tchobe txeu.", "tchobe", "txobe"],
+  ])("carries the source's case into expected: %s", (text, found, expected) => {
     const m = scanVariantCorrections(
       text,
       ctx(text.length),
       depsFor({ tchobe: { word: "txobe", confidence: 1 } })
     );
     expect(m).toHaveLength(1);
-    expect(m[0].found).toBe("Tchobe");
-    expect(m[0].expected).toBe("txobe");
+    expect(m[0].found).toBe(found);
+    expect(m[0].expected).toBe(expected);
   });
 
   it("does not fire when the token is itself a headword (hasWord guard)", () => {

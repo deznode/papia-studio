@@ -6,7 +6,7 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
-## [0.6.0] — 2026-09-27
+## [0.6.0] — 2026-09-30
 
 Minor release: a spelling-variant rule with one-click fixes, the `prefer` glossary policy, and a current Gemini model for Suggest. **Two breaking changes:** VS Code 1.90 or later is now required, and in `.md` files text inside `{…}` is checked again.
 

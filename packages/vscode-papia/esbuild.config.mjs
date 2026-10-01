@@ -10,7 +10,7 @@ const buildOptions = {
   outfile: "dist/extension.js",
   bundle: true,
   platform: "node",
-  target: "node18",
+  target: "node20",
   format: "cjs",
   external: ["vscode"],
   mainFields: ["module", "main"],

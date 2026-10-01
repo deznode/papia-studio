@@ -6,10 +6,34 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-09-30
+
+Minor release: a spelling-variant rule with one-click fixes, the `prefer` glossary policy, and a current Gemini model for Suggest. **Two breaking changes:** VS Code 1.90 or later is now required, and in `.md` files text inside `{…}` is checked again.
+
+### Breaking
+
+- **Requires VS Code 1.90 or later** (was 1.85). A bundled dependency needs the newer runtime. On older VS Code, the extension stays on 0.5.0.
+- **In `.md` files, text inside `{…}` is checked again.** Before, any `{…}` span was skipped, which hid real errors. Now every ALUPEC rule runs there, including the error-level ones, so a clean document can show new red squiggles. **`.mdx` files are unchanged:** `{…}` expressions there are still skipped.
+
+### Added
+
+- **Non-standard spellings are flagged, with a one-click fix** (`ALUPEC_VARIANT_CORRECTION`, warning). The lightbulb offers `Fix: X → Y`, and **ALUPEC: Fix All in Active File** applies it. Examples: `tchobe → txobe`, `trabaja → trabadja`, `kasa → kaza`, `fla-m → flam`, and a stray final accent on verbs (`mandá → manda`). The fix keeps your capitalisation (`Kasa → Kaza`).
+- **`prefer` glossary policy** in `papia.glossary.json`: flags a disfavored Kriolu form (warning), and the lightbulb replaces it with the preferred form (`targets[0]`).
+
+### Changed
+
+- **`mas` is no longer auto-fixed to `ma`.** `mas` is correct Kriolu for "more"; it only means "but" through Portuguese interference. The warning stays, now asking whether "but" was meant, but the `Fix:` action and Fix All no longer rewrite it. **Suggest replacement** is still offered.
+- **`kaza` is the standard spelling for "house"** (it was the other way round), and it is also recorded as the verb "to marry", so `El ka kaza ku el` is not flagged.
+- **`flam` ("tell me") is standard, not `fla-m`.** `fram` is also accepted. `xinga` is no longer treated as a misspelling of `xingua`. As a result, the bundled spelling dictionary no longer includes `xinga`, so cSpell marks it as an unknown word.
+- **A preverbal `nunka` without `ka` is now a warning, not an error.**
+- **Suggest replacement defaults to `gemini-3.1-flash-lite`** (was `gemini-2.5-flash`). Google now serves the Gemini 2.5 family only to accounts that used it before, so with a new API key the old default could fail.
+- **Papia: Open papia.config.json** writes `"aiModel": "gemini-3.1-flash-lite"` into a new `papia.config.json`. Existing files are not changed; if yours names `gemini-2.5-flash` and suggestions fail, change it to `gemini-3.1-flash-lite`.
+
 ### Fixed
 
-- **AI suggestions now default to `gemini-3.1-flash-lite`** (was `gemini-2.5-flash`). Google now serves the Gemini 2.5 family only to accounts that used it before, so with a new API key the old default could fail.
-- **Papia: Open papia.config.json** now writes `"aiModel": "gemini-3.1-flash-lite"` into a new `papia.config.json`. Existing files are not changed; if yours names `gemini-2.5-flash` and suggestions fail, change it to `gemini-3.1-flash-lite`.
+- **A `papia.glossary.json` that uses `prefer` now loads.** In 0.5.0 the whole file failed validation and was ignored, with only a message in the Output panel. Its `must` and `avoid` entries were ignored with it, so they start working now too.
+- **Fewer false positives in negation checks:** `ka atxa` ("doesn't find") and `ka kaza` ("doesn't marry") are no longer flagged; `Nunka skexi…` and `Sen instala nada` are clean; and a negative word inside a parenthetical list such as `(vazi, zeru, nada)` is not flagged.
+- **`papia.vocabulary.txt` now matches words with accents**, so listing such a word silences findings on it.
 
 ## [0.5.0] — 2026-06-09
 

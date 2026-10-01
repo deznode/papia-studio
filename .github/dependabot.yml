@@ -6,6 +6,12 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    ignore:
+      # Must stay on the `engines.vscode` line (vscode-papia declares ^1.90.0):
+      # `vsce package` refuses types newer than the engine, which broke the
+      # release build after the grouped bumps in #184/#202. Raise both together,
+      # on purpose, when dropping support for older VS Code and its forks.
+      - dependency-name: "@types/vscode"
     groups:
       dev-dependencies:
         dependency-type: development

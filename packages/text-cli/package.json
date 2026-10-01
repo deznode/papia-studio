@@ -56,7 +56,7 @@
     "@papia/text-core": "workspace:*",
     "@types/node": "^25.6.0",
     "@vitest/coverage-v8": "^4.1.11",
-    "eslint": "^9.16.0",
+    "eslint": "^10.11.0",
     "execa": "^9.5.2",
     "tsup": "^8.5.1",
     "typescript": "^5.7.2",

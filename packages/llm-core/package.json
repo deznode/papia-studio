@@ -26,7 +26,7 @@
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
     "@papia/text-core": "workspace:*",
-    "zod": "^4.4.3"
+    "zod": "^4.6.5"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",

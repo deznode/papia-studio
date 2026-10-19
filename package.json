@@ -39,11 +39,11 @@
   "devDependencies": {
     "@commitlint/cli": "^19.6.0",
     "@commitlint/config-conventional": "^19.6.0",
-    "@formatjs/icu-messageformat-parser": "3.5.17",
+    "@formatjs/icu-messageformat-parser": "3.5.21",
     "@papia/text-cli": "workspace:*",
     "gray-matter": "^4.0.3",
-    "lefthook": "^2.1.10",
-    "prettier": "^3.9.6",
+    "lefthook": "^2.2.2",
+    "prettier": "^3.9.10",
     "prettier-plugin-tailwindcss": "^0.8.1"
   },
   "pnpm": {

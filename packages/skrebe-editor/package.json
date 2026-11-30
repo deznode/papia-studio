@@ -79,9 +79,9 @@
     "@codemirror/state": "^6.7.1",
     "@codemirror/view": "^6.43.9",
     "@eslint/js": "^9.39.2",
-    "@tailwindcss/cli": "^4.3.3",
-    "@testing-library/dom": "^10.4.1",
-    "@testing-library/react": "^16.3.2",
+    "@tailwindcss/cli": "^4.3.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
     "@vitest/coverage-v8": "^4.1.11",
@@ -90,10 +90,10 @@
     "jsdom": "^28.0.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "tailwindcss": "^4.3.3",
+    "tailwindcss": "^4.3.5",
     "tsup": "^8.5.1",
     "typescript": "^5.7.2",
-    "typescript-eslint": "^8.67.0",
+    "typescript-eslint": "^8.74.0",
     "vitest": "^4.1.11"
   }
 }

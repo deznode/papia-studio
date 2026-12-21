@@ -10,6 +10,8 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { NAV_ITEMS } from "@/lib/nav-items";
 import { useAvailableUpdates } from "@/hooks/useAvailableUpdates";
 import { useSavedCatalogUrl } from "@/hooks/useSavedCatalogUrl";
+import { useIsDesktopShell } from "@/hooks/useIsDesktopShell";
+import { ComingSoonBadge } from "./ComingSoonBadge";
 
 export function NavLinks(): ReactNode {
   const t = useTranslations("appNav");
@@ -17,13 +19,27 @@ export function NavLinks(): ReactNode {
   const pathname = usePathname();
   const savedCatalogUrl = useSavedCatalogUrl();
   const { count: updateCount } = useAvailableUpdates(savedCatalogUrl);
+  const isDesktop = useIsDesktopShell();
 
   return (
     <nav
       className="hidden items-center gap-1 md:flex"
       aria-label={t("mainNavigation")}
     >
-      {NAV_ITEMS.map(({ href, labelKey, icon: Icon }) => {
+      {NAV_ITEMS.map(({ href, labelKey, icon: Icon, comingSoon }) => {
+        if (comingSoon && !isDesktop) {
+          return (
+            <span
+              key={href}
+              aria-disabled="true"
+              className="flex cursor-default items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-foreground-faint"
+            >
+              <Icon className="h-4 w-4" />
+              {t(labelKey)}
+              <ComingSoonBadge />
+            </span>
+          );
+        }
         const isActive = pathname.startsWith(href);
         const badge =
           href === "/marketplace" && updateCount > 0 ? updateCount : 0;

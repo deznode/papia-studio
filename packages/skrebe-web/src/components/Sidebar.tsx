@@ -9,6 +9,8 @@ import { UserMenu } from "@/components/UserMenu";
 import { SkrebeIcon } from "@/components/icons/SkrebeIcon";
 import { useAvailableUpdates } from "@/hooks/useAvailableUpdates";
 import { useSavedCatalogUrl } from "@/hooks/useSavedCatalogUrl";
+import { useIsDesktopShell } from "@/hooks/useIsDesktopShell";
+import { ComingSoonBadge } from "@/components/ComingSoonBadge";
 import {
   getSidebarNavItems,
   type SidebarNavItem,
@@ -124,7 +126,12 @@ function NavBadge({
   );
 }
 
-function activeRowClass(isActive: boolean, base: string): string {
+function activeRowClass(
+  isActive: boolean,
+  base: string,
+  disabled = false
+): string {
+  if (disabled) return `${base} cursor-default text-foreground-faint`;
   return `${base} ${
     isActive
       ? "bg-primary/10 text-primary"
@@ -135,14 +142,24 @@ function activeRowClass(isActive: boolean, base: string): string {
 function NavItemElement({
   item,
   className,
+  disabled = false,
   children,
 }: {
   item: SidebarNavItem;
   className: string;
+  /** Coming-soon row: rendered inert, neither a link nor a button. */
+  disabled?: boolean;
   children: ReactNode;
 }) {
   const t = useTranslations("appNav");
 
+  if (disabled) {
+    return (
+      <span aria-disabled="true" className={className}>
+        {children}
+      </span>
+    );
+  }
   if (item.type === "link" && item.href) {
     return (
       <Link href={item.href} className={className}>
@@ -175,18 +192,26 @@ function CollapsedNav({
 }) {
   const t = useTranslations("appNav");
   const tSidebar = useTranslations("sidebar");
+  const isDesktop = useIsDesktopShell();
 
   return (
     <div className="flex flex-1 flex-col items-center gap-1 py-3">
       {items.map((item) => {
         const isActive = item.isActive?.(activeBundleId) ?? false;
         const badgeCount = badges[item.id] ?? 0;
+        const disabled = Boolean(item.comingSoon) && !isDesktop;
         const className = activeRowClass(
           isActive,
-          "group/nav relative p-2 rounded-md transition-colors"
+          "group/nav relative p-2 rounded-md transition-colors",
+          disabled
         );
         return (
-          <NavItemElement key={item.id} item={item} className={className}>
+          <NavItemElement
+            key={item.id}
+            item={item}
+            className={className}
+            disabled={disabled}
+          >
             {item.icon}
             <NavBadge
               count={badgeCount}
@@ -195,6 +220,7 @@ function CollapsedNav({
             />
             <span className="pointer-events-none absolute left-full z-50 ml-2 rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium whitespace-nowrap text-popover-foreground opacity-0 shadow-md transition-opacity group-hover/nav:opacity-100">
               {t(item.labelKey)}
+              {disabled && <ComingSoonBadge />}
               {item.shortcut && (
                 <span className="ml-1.5 text-[10px] text-foreground-muted">
                   {item.shortcut}
@@ -227,6 +253,7 @@ function ExpandedNav({
   badges: Record<string, number>;
 }): ReactNode {
   const t = useTranslations("appNav");
+  const isDesktop = useIsDesktopShell();
 
   // New Document lives in the header when expanded; everything else (Dashboard
   // button + cross-app links) renders as a nav row here.
@@ -238,17 +265,24 @@ function ExpandedNav({
         {navRows.map((item) => {
           const isActive = item.isActive?.(activeBundleId) ?? false;
           const badgeCount = badges[item.id] ?? 0;
+          const disabled = Boolean(item.comingSoon) && !isDesktop;
           const className = activeRowClass(
             isActive,
-            "flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors"
+            "flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors",
+            disabled
           );
           return (
             <li key={item.id}>
-              <NavItemElement item={item} className={className}>
+              <NavItemElement
+                item={item}
+                className={className}
+                disabled={disabled}
+              >
                 <span className="flex h-4 w-4 items-center justify-center">
                   {item.icon}
                 </span>
                 <span>{t(item.labelKey)}</span>
+                {disabled && <ComingSoonBadge />}
                 <NavBadge
                   count={badgeCount}
                   label={t(item.labelKey)}

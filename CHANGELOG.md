@@ -7,25 +7,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-21
+
+### Added
+
+#### @papia/skrebe-web
+
+- **Skrebe now speaks Kriolu** (specs [068](arkhe/specs/068-kriolu-ui-locale/) and [070](arkhe/specs/070-kriolu-app-locale/), [ADR-0033](docs/adr/0033-kriolu-ui-locale-strategy.md)): pick Kriolu in the language switcher, or open any page under `/kea/…`. English pages keep their current URLs.
+  - **Landing page**: `/kea` is a complete Kriolu landing page ([#197](https://github.com/deznode/papia-studio/pull/197)).
+  - **Editor**: the app header, sidebar, split view, panels, proofreader, word and glossary editors, and the storage and import dialogs are all in Kriolu ([#213](https://github.com/deznode/papia-studio/pull/213), [#219](https://github.com/deznode/papia-studio/pull/219)). That is about 660 strings, each one reviewed by a native speaker.
+  - **Your choice is remembered**: Skrebe keeps your language for a year, and signing in returns you to the Kriolu pages.
+  - **Still in English**: Settings, the standalone `/dictionary` and `/glossary` pages, the `/docs` articles, and the ALUPEC checker's messages, which come from the shared linter.
+
+#### @papia/text-cli
+
+- **`@papia/text-cli@0.5.0`** ([#224](https://github.com/deznode/papia-studio/pull/224)): adds the `--strict-spec` flag, the `prefer` glossary policy and automatic fixes for non-standard spellings, and `papia suggest` now uses `gemini-3.1-flash-lite`. **Breaking:** requires Node 22, and `papia lint` checks text inside `{…}` again. Details: [`packages/text-cli/CHANGELOG.md`](packages/text-cli/CHANGELOG.md#050--2026-09-27).
+
+#### vscode-papia
+
+- **`vscode-papia@0.6.0`** ([#228](https://github.com/deznode/papia-studio/pull/228)): one-click fixes for non-standard spellings, the `prefer` glossary policy, and `gemini-3.1-flash-lite` for **Suggest replacement**. **Breaking:** requires VS Code 1.90, and `.md` files check text inside `{…}` again. Details: [`packages/vscode-papia/CHANGELOG.md`](packages/vscode-papia/CHANGELOG.md#060--2026-09-30).
+
 ### Changed
 
 #### @papia/skrebe-web
 
-- **A better first look at Skrebe** (spec [069-curated-demo-seed](arkhe/specs/069-curated-demo-seed/)): the sample documents loaded by `?seed=demo` have been rewritten so that opening Skrebe for the first time actually shows what it does. Four documents now cover rich Markdown that survives translation intact, a deliberately messy Kriolu draft that lights up the ALUPEC checker and the proofreader, a document that leans on the glossary and dictionary together, and a Barlavento/Sotavento pair for comparing dialects.
-- **Loading the demo can no longer leave a half-filled workspace**: sample data is written in a single transaction, so if anything fails partway the whole thing rolls back and the demo can simply be loaded again.
+- **A better first look at Skrebe** (spec [069-curated-demo-seed](arkhe/specs/069-curated-demo-seed/)): the sample documents that `?seed=demo` loads have been rewritten to show what Skrebe does. There are four:
+  - rich Markdown that comes through translation intact
+  - a deliberately messy Kriolu draft that lights up the ALUPEC checker and the proofreader
+  - a document that uses the glossary and the dictionary together
+  - a Barlavento/Sotavento pair for comparing dialects
+- **Loading the demo can no longer leave a half-filled workspace**: the sample data is written in a single transaction. If anything fails partway, the whole load rolls back and you can simply load the demo again.
+
+#### @papia/text-core
+
+- **Spelling rulings from a native speaker** ([#223](https://github.com/deznode/papia-studio/pull/223)). These apply in Skrebe's ALUPEC checker, the `papia` CLI and the VS Code extension:
+  - `flam` ("tell me") is the standard spelling, not `fla-m`, because object pronouns attach without a hyphen. `fram` is also correct.
+  - `kaza` is also recorded as the verb "to marry", so `El ka kaza ku el` is not flagged.
+  - `xinga` is no longer treated as a misspelling of `xingua`.
 
 ### Fixed
 
 #### @papia/skrebe-web
 
-- **An imported dictionary collection now shows its words straight away** ([#220](https://github.com/deznode/papia-studio/issues/220)). After an import, the new collection was selected but its list read "0 of 0" until you clicked another collection and back, or reloaded, even though the words had been saved.
+- **An imported dictionary collection now shows its words straight away** ([#220](https://github.com/deznode/papia-studio/issues/220)). Before, the new collection was selected but its list read "0 of 0" until you clicked another collection and back, or reloaded, even though the words had been saved.
 
 #### @papia/text-core
 
-- **`mas` and `ma` are now recorded as the homographs they are** ([#189](https://github.com/deznode/papia-studio/issues/189)): the bundled Kriolu wordlist and the `ALUPEC_CALQUE_MAS` linter rule had drifted into stating opposite meanings for the same two words — the wordlist glossed `mas` as "but" and `ma` as "bad", while the rule said `mas` meant "more" and `ma` meant "but". Confirmed with a native speaker: **both words carry both senses**, so neither source was right.
-  - `mas` is the comparative "more" (_mas grandi_ = bigger) and is correct Kriolu — the linter has never rewritten it and still won't. `mas` for "but" is attested but is Portuguese interference, which is what the rule discourages in favour of `ma`.
+- **`mas` and `ma` are now recorded as the homographs they are** ([#189](https://github.com/deznode/papia-studio/issues/189)). The bundled wordlist and the `ALUPEC_CALQUE_MAS` rule gave the two words opposite meanings. A native speaker confirmed that each word has both senses:
+  - `mas` is the comparative "more" (_mas grandi_ = bigger) and is correct Kriolu. `mas` meaning "but" is Portuguese interference, so the rule suggests `ma` for it instead.
   - `ma` is the conjunction "but", and separately an adjective meaning "bad".
-  - All four senses are now distinct wordlist entries, so a dictionary lookup shows the sense you meant instead of a single misleading gloss.
+  - All four senses are now separate wordlist entries, so a dictionary lookup shows the sense you meant.
+- **Spelling fixes keep your capitalisation** ([#225](https://github.com/deznode/papia-studio/pull/225)): a sentence-initial `Kasa` is now corrected to `Kaza`, not `kaza`.
+- **`ka atxa` ("doesn't find") is no longer flagged** as negating a noun. `atxa` had been recorded as a noun; it is the verb "find".
 
 ## [0.16.0] - 2026-08-07
 

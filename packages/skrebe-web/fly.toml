@@ -7,6 +7,13 @@ primary_region = 'iad'
 [build.args]
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = ""
 
+# Blue-green: start a new machine, wait for /api/health to pass, then
+# switch traffic. A broken image leaves the old machine serving instead of
+# taking the site down (the 2026-12-21 rolling deploy did, on our single
+# machine).
+[deploy]
+  strategy = 'bluegreen'
+
 [env]
   NEXT_TELEMETRY_DISABLED = '1'
 

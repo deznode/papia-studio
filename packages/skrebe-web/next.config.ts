@@ -27,6 +27,16 @@ const cspDirectives = [
 const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: path.join(__dirname, "../../"),
+  // @swc/helpers >= 0.5.23 (pinned by next@16.3) adds a `module-sync` export
+  // condition, so Node >= 20.19 `require()`s its ESM files at runtime. The
+  // standalone tracer only copies the CJS files, and the server crashes on
+  // boot with "Cannot find module .../@swc/helpers/esm/...". Copy the ESM
+  // build too. Paths are relative to this package.
+  outputFileTracingIncludes: {
+    "/**": [
+      "../../node_modules/.pnpm/@swc+helpers@*/node_modules/@swc/helpers/esm/**",
+    ],
+  },
   allowedDevOrigins: ["192.168.2.56"],
   images: {
     remotePatterns: [

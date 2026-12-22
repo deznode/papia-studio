@@ -17,11 +17,17 @@ export interface NavItem {
    */
   labelKey: string;
   icon: LucideIcon;
+  /**
+   * Not usable in a browser yet: render as a disabled row with a "Coming soon"
+   * pill instead of a link. Ignored inside the desktop shell, where the
+   * destination works (`/papia` needs the shell's local ASR sidecar).
+   */
+  comingSoon?: boolean;
 }
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/skrebe", labelKey: "skrebe", icon: Home },
-  { href: "/papia", labelKey: "papia", icon: Mic },
+  { href: "/papia", labelKey: "papia", icon: Mic, comingSoon: true },
   { href: "/dictionary", labelKey: "dictionary", icon: BookOpen },
   { href: "/glossary", labelKey: "glossary", icon: Library },
   { href: "/docs", labelKey: "docs", icon: FileText },

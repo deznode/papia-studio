@@ -14,6 +14,8 @@ export interface SidebarNavItem {
   icon: ReactNode;
   type: "button" | "link";
   href?: string;
+  /** See `NavItem.comingSoon` in `nav-items.ts`. */
+  comingSoon?: boolean;
   onClick?: () => void;
   isActive?: (activeBundleId: string | null) => boolean;
 }
@@ -91,6 +93,7 @@ export function getSidebarNavItems(
       ),
       type: "link",
       href: "/papia",
+      comingSoon: true,
     },
     {
       id: "dictionary",

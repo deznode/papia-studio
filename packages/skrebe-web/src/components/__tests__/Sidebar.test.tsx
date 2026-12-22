@@ -101,17 +101,36 @@ describe("<Sidebar /> nav items (T-21)", () => {
   });
 
   it("orders Dictionary between Papia and Marketplace in expanded mode", () => {
-    const { getAllByRole } = renderSidebar();
-    const links = getAllByRole("link");
-    const hrefs = links
-      .map((a) => a.getAttribute("href"))
-      .filter((h): h is string => h !== null);
-    const papia = hrefs.indexOf("/papia");
-    const dict = hrefs.indexOf("/dictionary");
-    const market = hrefs.indexOf("/marketplace");
+    const { container } = renderSidebar();
+    const text = container.textContent ?? "";
+    const papia = text.indexOf("Papia");
+    const dict = text.indexOf("Dictionary");
+    const market = text.indexOf("Marketplace");
     expect(papia).toBeGreaterThanOrEqual(0);
     expect(dict).toBeGreaterThan(papia);
     expect(market).toBeGreaterThan(dict);
+  });
+
+  it("marks Papia as coming soon, not a link, in a browser", () => {
+    const { getAllByRole, getByText } = renderSidebar();
+    const hrefs = getAllByRole("link").map((a) => a.getAttribute("href"));
+    expect(hrefs).not.toContain("/papia");
+    const row = getByText("Papia").closest("[aria-disabled='true']");
+    expect(row?.textContent).toContain("Coming soon");
+  });
+
+  it("keeps Papia as a link inside the desktop shell", () => {
+    window.electronAPI = {
+      getLoopbackToken: () => Promise.resolve("t"),
+    } as unknown as typeof window.electronAPI;
+    try {
+      const { getAllByRole, queryByText } = renderSidebar();
+      const hrefs = getAllByRole("link").map((a) => a.getAttribute("href"));
+      expect(hrefs).toContain("/papia");
+      expect(queryByText("Coming soon")).toBeNull();
+    } finally {
+      delete window.electronAPI;
+    }
   });
 
   it("renders no update badge when count is 0", () => {

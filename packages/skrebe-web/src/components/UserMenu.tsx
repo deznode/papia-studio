@@ -34,6 +34,8 @@ import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { useAvailableUpdates } from "@/hooks/useAvailableUpdates";
 import { useSavedCatalogUrl } from "@/hooks/useSavedCatalogUrl";
+import { useIsDesktopShell } from "@/hooks/useIsDesktopShell";
+import { ComingSoonBadge } from "./ComingSoonBadge";
 import { useTheme } from "@/context/ThemeContext";
 
 interface UserMenuProps {
@@ -121,6 +123,7 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
   const { theme, toggleTheme } = useTheme();
   const savedCatalogUrl = useSavedCatalogUrl();
   const { count: updateCount } = useAvailableUpdates(savedCatalogUrl);
+  const isDesktop = useIsDesktopShell();
 
   // SSR guard for createPortal
   useEffect(() => {
@@ -216,33 +219,48 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
                 <nav className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
                   {/* Navigation */}
                   <div className="space-y-0.5">
-                    {NAV_ITEMS.map(({ href, labelKey, icon: Icon }) => {
-                      const badge =
-                        href === "/marketplace" && updateCount > 0
-                          ? updateCount
-                          : 0;
-                      return (
-                        <Link
-                          key={href}
-                          href={href}
-                          onClick={closePopover}
-                          className={navLinkClass(href)}
-                        >
-                          <Icon className="h-4 w-4" />
-                          {tNav(labelKey)}
-                          {badge > 0 && (
+                    {NAV_ITEMS.map(
+                      ({ href, labelKey, icon: Icon, comingSoon }) => {
+                        if (comingSoon && !isDesktop) {
+                          return (
                             <span
-                              aria-label={tCommon("presetUpdates", {
-                                count: badge,
-                              })}
-                              className="ml-auto inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground"
+                              key={href}
+                              aria-disabled="true"
+                              className="flex w-full cursor-default items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm text-foreground-faint"
                             >
-                              {badge > 99 ? "99+" : badge}
+                              <Icon className="h-4 w-4" />
+                              {tNav(labelKey)}
+                              <ComingSoonBadge />
                             </span>
-                          )}
-                        </Link>
-                      );
-                    })}
+                          );
+                        }
+                        const badge =
+                          href === "/marketplace" && updateCount > 0
+                            ? updateCount
+                            : 0;
+                        return (
+                          <Link
+                            key={href}
+                            href={href}
+                            onClick={closePopover}
+                            className={navLinkClass(href)}
+                          >
+                            <Icon className="h-4 w-4" />
+                            {tNav(labelKey)}
+                            {badge > 0 && (
+                              <span
+                                aria-label={tCommon("presetUpdates", {
+                                  count: badge,
+                                })}
+                                className="ml-auto inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground"
+                              >
+                                {badge > 99 ? "99+" : badge}
+                              </span>
+                            )}
+                          </Link>
+                        );
+                      }
+                    )}
                     {onImport && (
                       <button
                         onClick={() => {

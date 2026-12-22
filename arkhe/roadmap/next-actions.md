@@ -1,41 +1,42 @@
 ---
-generated: 2026-08-19
-commit: fc3c9b2
+generated: 2026-12-22
+commit: 823ccd3
 source: /roadmap next
 ---
 
-<!-- 2026-08-19 recalculation: triggered by status-doc drift (PROJECT-STATUS.md committed
-     2026-08-14 in fb5b88f, newer than the 2026-08-12 generated date). Merge-based —
-     uncompleted items carried, user additions preserved. Post-spec-069. -->
+<!-- 2026-12-22 recalculation: triggered by git drift (13 feat/fix commits since fc3c9b2)
+     and a stale status doc. Merge-based — uncompleted items carried, user additions
+     preserved. Post-v0.17.0, post-#249. -->
 
 ## Recommended Next Actions
 
-1. **Verify Clerk sign-in + locale routing under `/kea` on a deployed build** — High priority. The last open gate on spec 068, and it has never run. `packages/skrebe-web/src/proxy.ts:62` returns early on `isLocalMode()`, so Clerk is bypassed entirely in local dev — the Clerk↔`next-intl` interaction on the `/kea` prefix is _structurally_ untestable on a developer machine and only executes on a deployed non-local build. Confirm: sign-in from `/kea` lands back on a `/kea` URL (not `/`), the session survives the locale rewrite, and `/api/*` still bypasses `next-intl` under an authenticated request (`isApiPath` at `proxy.ts:19`).
+1. **Launch Skrebe** — Highest priority, owner: you. All code and docs gates are closed and live on papia.studio as of 2026-12-22 (v0.17.0, #244–#249). Remaining steps, in order: (a) set a Gemini billing alert — the rate limiter fails open after 1 s if Upstash is slow (`lib/rate-limiters.ts`); (b) review the 4 new Kriolu lines in the launch doc's "Kriolu to review" table; (c) record the 58 s demo signed in or with your own key (anonymous quota is 5 AI requests/hr); (d) post YouTube → Facebook/WhatsApp (Kriolu captions) → LinkedIn (native video). Script and posts: [launch doc](https://claude.ai/artifact/HqztXg6FEufZfztxZYkFWX).
 
-2. **Land the pending status-doc update + CHANGELOG entry for spec 069** — Low effort, unblocks accurate roadmap reads. Spec 069 shipped in `fb5b88f` (2026-08-14) + `fc3c9b2` (2026-08-19), but `fb5b88f` updated `docs/PROJECT-STATUS.md` for spec **068** only and never recorded its own spec, and `CHANGELOG.md` `[Unreleased]` sat empty on a user-visible change. _(Applied 2026-08-19 in the same pass that generated this file — verify before re-suggesting.)_
+2. **CI: boot the production build before merge** — High. The 2026-12-21 outage (next 16.2.12 → 16.3.1 via #200; `@swc/helpers` 0.5.23 ESM files missing from `.next/standalone`) passed every CI check, because no job starts `packages/skrebe-web/server.js`. Add a job to `.github/workflows/ci.yml` that builds the standalone output (or the Docker image), starts it, and curls `/api/health`. #246's `outputFileTracingIncludes` and `fly.toml` `[deploy] strategy = 'bluegreen'` limit the damage; this catches the next one before deploy.
 
-3. **Close #189 — wordlist and `ALUPEC_CALQUE_MAS` assert opposite meanings for `mas` / `ma`** — High impact, contained scope. The rule message is serialized into the LLM prompt, so the contradiction does not stay in the linter — it ships into translation output. Blocks #190 (`pp-style-redundant` eval pair, whose expected revision leans on a confidence-0 word). Related: #172 (make the rule context-aware; autofix already defused in #171). Until it closes, keep both glosses out of user-facing copy.
+3. **Refresh `docs/PROJECT-STATUS.md` (`/roadmap update`)** — Low effort. `**Last updated:** 2026-08-19`. Missing spec 070 (Kriolu app surface, #213/#219), the v0.17.0 release (`aedc5f5`), #244–#249, the `@swc/helpers` outage and the blue-green deploy switch.
 
-4. **Sweep open Dependabot PRs — the queue regressed, 3 → 7** — Medium. This is the only tracked item whose status got _worse_ since the last recalculation (3 open on 2026-08-07). Now open: #199 prod-minor-patch group (10 updates), #198 dev-dependencies group (8 updates), **#196 `nanoid` 5.1.16 → 6.0.1 (major)**, **#195 `@vitejs/plugin-react` 4.7.0 → 6.0.5 (major)**, plus three long-stale CI/tooling bumps — #82 and #81 at 100 days, #47 at **112 days**. Treat the two majors as separate from the grouped bumps.
+4. **Close #157 (AI Draft on an empty target never writes the Kriolu pane)** — Trivial. Re-tested 2026-12-22 on `main` (dev server, Playwright): both the toolbar **AI Draft** button and the empty pane's **Make a draft** CTA fill the Kriolu pane ("Barku ta sai di portu di Mindelo as 6 di manhan."; "Klinika ta abri as 8."). Close with that evidence.
 
-5. **S12 Step 3 — read the recurrence data, then decide the suggest-to-save UI** — Medium. Re-scoped: Phase 1 instrumentation is live but **unconsumed**. `packages/skrebe-web/src/lib/proofread/correction-stats.ts` exports `computeCorrectionStats` / `selectReadyCandidates` (`DEFAULT_SUGGEST_TO_SAVE_THRESHOLD = 3`, `MIN_DISTINCT_PARAGRAPHS = 2`) alongside `token-swap.ts`, and `71c936f`'s own commit body says it exists "to validate whether real corrections recur at a useful rate **before scoping any Phase 2 suggestion UI**." `selectReadyCandidates` has no caller outside its tests. The next move is to read accumulated `bundle.reviewLog` data against that gate — not to build UI on an unanswered question. Note spec 059 `spec.md:4` still reads `Status: In Progress`.
+5. **Sweep Dependabot — 7 open, 3 majors** — Medium. #243 prod-minor-patch group (24 updates; likely includes `next` — re-check whether #246's `@swc/helpers` include is still needed and smoke the standalone build before merging), #241 dev-dependencies group (15), #240 `marocchino/sticky-pull-request-comment` 3 → 4, #204 `actions/checkout` 6 → 7. Majors, each on its own: **#208 `typescript` 5.9 → 7.0**, **#230 `eslint` 9 → 10**, **#47 `@eslint/js` 9 → 10** (open since 2026-04-29). The 2026-08-19 list (#199/#198/#196/#195/#82/#81) is all closed.
 
-6. **Glossary Curation & Easy Sharing UX (GLO-002 + Preset Sharing)** — Medium, **narrowed**. Two of the four original sub-goals are already shipped: Skrebe's selection-aware Add-to-Glossary is live on both panes (`components/SplitView.tsx:43,212-216,375,411` → `editor/[id]/page.tsx:1310`), and 1-click preset export/import shipped in spec 049 (`.papia-preset.json`, per-collection kebab → `ImportBundlePreviewModal`). Remaining: (a) a `papia.addToGlossary` VS Code command — `vscode-papia/package.json` currently offers `papia.addToVocabulary` and `papia.suggestUpstream` but nothing that targets the glossary; (b) URL/Gist sharing for community glossaries.
+6. **S12 Step 3 — read the recurrence data, then decide the suggest-to-save UI** — Medium. _(carried from 2026-08-19 — 125 days; still relevant?)_ `selectReadyCandidates` in `packages/skrebe-web/src/lib/proofread/correction-stats.ts` still has no caller outside its own module and tests. Read accumulated `bundle.reviewLog` data against the gate (`DEFAULT_SUGGEST_TO_SAVE_THRESHOLD = 3`, `MIN_DISTINCT_PARAGRAPHS = 2`) before building UI. Spec 059 `spec.md:4` still reads `Status: In Progress`.
 
-7. **Flip `deznode/papia-studio` repo public** — High impact. _(carried from 2026-05-23 — **88 days ago; still relevant?**)_ Re-verified `PRIVATE` on 2026-08-19 via `gh repo view`. Unblocks npm provenance attestations on `@papia/text-cli` (v0.4.1, published with `provenance` disabled while the repo is private), public ADR cross-links, and spec indexers. Command: `gh repo edit deznode/papia-studio --visibility public --accept-visibility-change-consequences`. Carried unchanged across four recalculations without moving — if something is blocking it, record that here; otherwise it should drop off the list.
+7. **Glossary Curation & Easy Sharing UX (GLO-002 + Preset Sharing)** — Medium. _(carried from 2026-08-19 — 125 days)_ Remaining: (a) a `papia.addToGlossary` VS Code command — still absent from `vscode-papia/package.json` (0 matches 2026-12-22); (b) URL/Gist sharing for community glossaries.
 
-8. **Live-smoke spec 058's bilingual AI-Draft per-hunk inline diff** — Medium. _(carried from 2026-07-06 — 44 days)_ Needs a live BYOK Gemini key pass. Proposal building and page wiring are unit-tested; manual end-to-end smoke remains open. No smoke artifact found in the repo or spec dirs as of 2026-08-19.
+8. **Live-smoke spec 058's bilingual AI-Draft per-hunk inline diff** — Medium. _(carried from 2026-07-06 — 169 days; still relevant?)_ Needs a pass that re-drafts over an existing Kriolu target. The 2026-12-22 #157 re-test covered only the empty-target whole-draft path.
 
 ### Candidates (not in priority order)
 
-- **Spec doc integrity: specs 059 and 069 read as unstarted** — `arkhe/specs/059-suggest-to-save-feedback-loop/tasks.md` is **0/24** checked and its `spec.md` **0/30**, while `wave-3-context.md` records "6 of 6 tasks completed, PASS"; `arkhe/specs/069-curated-demo-seed/spec.md` is **0/10** while its `tasks.md` is fully `[x]`. Every future audit and synthesis pass will re-flag both. Also: spec 059's `wave-3-context.md` claims "no new commit yet — uncommitted working-tree edits" though the work landed in `71c936f`.
+- **Spec doc integrity: specs 059, 069 and 070 read as unfinished** — `arkhe/specs/059-suggest-to-save-feedback-loop/tasks.md` is **0/24** checked and its `spec.md` **0/30**, while `wave-3-context.md` records "6 of 6 tasks completed, PASS"; `arkhe/specs/069-curated-demo-seed/spec.md` is **0/10** while its `tasks.md` is fully `[x]`; `arkhe/specs/070-kriolu-app-locale/spec.md` still says `Status: Draft` though it shipped in #213/#219 and v0.17.0. Every future audit will re-flag all three.
+- **Next.js 16.5 upgrade** — `next@16.5.3` pins `@swc/helpers` 0.5.24; may let #246's `outputFileTracingIncludes` go. Smoke the standalone build either way.
+- **Gemini model watch — `gemini-3.1-flash-lite` shuts down 2027-05-07; review by 2027-04-07.** It is the default in `lib/ai-providers.ts` and `@papia/text-cli`. (Replaces the Gemini 2.5 sunset watch, whose 2026-10-16 date has passed.)
 - **Standalone Language Server Daemon (`papia daemon`)** — Scaffold an LSP daemon mode in `@papia/text-cli` for real-time ALUPEC diagnostics and glossary checks in Neovim, Zed, Helix, and Cursor.
 - **Bare-Verb Negation (`nau`) & Dialect Rule Toggles (Badiu / Sampadjudo)** — Extend `ka-negation.ts` to handle bare-verb `nau` cases (`bo nau sabi` → `bo ka sabi`) and enforce Badiu vs Sampadjudo dialect preferences.
 - **100% Offline Local LLM Suggestions (Ollama / LocalAI)** — Add Ollama/LocalAI provider adapter to `@papia/llm-core` for privacy-first, offline AI suggestions.
 - **Sync the `kriolu-proofread` consumer (skola.dev) for the #150 overcorrection critic** — Validate whether downstream consumer needs a bump.
-- **Gemini 2.5 family sunset watch — hard shutdown 2026-10-16** (**58 days out**). Default model is already `gemini-3.1-flash-lite`; this is a watch item, not open work.
 - **ADR-0027 deferred follow-ups — Windows Job Objects + bundled Python runtime + token rotation** — Distributable desktop build enablers.
-- **ASR-2 / ASR-3: Cloud Modal endpoint + status indicator** — ~12-20h combined.
+- **ASR-2 / ASR-3: Cloud Modal endpoint + status indicator** — ~12-20h combined. `papia-asr.modal.run` returned 404 on 2026-12-21; `/papia` shows "Coming soon" in a browser until this lands.
 
 ### Parked
 
@@ -46,8 +47,18 @@ source: /roadmap next
 
 - **Roadmap Verification & Backlog Audit Pass (2026-07-31)** — Reviewed roadmap, verified glossary/preset integration posture, corrected dialect naming (Sampadjudo / Sanpajudu vs Badiu), and documented candidate workstreams for future prioritization.
 
-### Recently Closed (verified 2026-08-19 — do not re-suggest)
+### Recently Closed (verified 2026-12-22 — do not re-suggest)
 
+- **60-second tutorial screenshot retaken from papia.studio** — PR #249 (`823ccd3`, 2026-12-22), deployed.
+- **VS Code card links to the sideload install steps** (Marketplace listing doesn't exist) — PR #248 (`a83ab26`, 2026-12-22), deployed.
+- **Flaky `EntryDetail.test.tsx` CI failures** — PR #247 (`a98a226`, 2026-12-22): `afterEach(cleanup)` registered once in `src/test/setup-dom.ts`.
+- **Production outage: standalone build missing `@swc/helpers` ESM files** — PR #246 (`bc3ba26`, 2026-12-22), plus blue-green deploys. Prod was rolled back to v41 during the incident, then redeployed.
+- **Tutorial fixes: wrong Kriolu (`mañan`, "bus"), button names, two nonexistent shortcuts** — PR #245 (`b38e279`, 2026-12-21).
+- **Papia "Coming soon" in the app nav and on `/papia` (P0-2)** — PR #244 (`b7715e7`, 2026-12-21).
+- **Repo `deznode/papia-studio` made public** — 2026-12-21, after a full-history secret audit; GitHub secret scanning + push protection on.
+- **v0.17.0 umbrella release** — `aedc5f5`, 2026-12-21 (specs 068 + 070, text-cli 0.5.0, vscode-papia 0.6.0).
+- **Clerk sign-in under `/kea` on a deployed build** — verified 2026-08-19 against live prod (post-auth landing hop unconfirmed).
+- **#189: `mas` / `ma` normative contradiction** — resolved 2026-08-19. (#190 still blocked on `mé`; #172 open.)
 - **Spec 069: Curated Demo Seed Content** — Shipped direct to `main`, no PR: `fb5b88f` (2026-08-14) + `fc3c9b2` (2026-08-19).
 - **Spec 068: Kriolu UI locale** — Shipped in PR #197 (`5e90562`, 2026-08-12).
 - **Spec 067: Nameable proofread eval gates** — Shipped in PR #188 (`261f64e`, 2026-08-07).

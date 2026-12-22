@@ -7,7 +7,7 @@
  * Storage before tests run.
  */
 
-import { vi } from "vitest";
+import { afterEach, vi } from "vitest";
 
 /**
  * Next's app router, which is not mounted outside a real Next render.
@@ -69,6 +69,17 @@ class MemoryStorage implements Storage {
 
 // Only replace if running in a DOM-like environment (happy-dom/jsdom)
 if (typeof window !== "undefined") {
+  // Unmount every React tree after each test. Testing Library only does this
+  // by itself when vitest `globals` is on, and it is off here. A tree left
+  // mounted can still have scheduler work queued (e.g. a setState in a mount
+  // effect) when the environment is torn down, which then throws
+  // "ReferenceError: window is not defined" as an unhandled error and fails
+  // the run even though every test passed (EntryDetail.test.tsx on CI).
+  const { cleanup } = await import("@testing-library/react");
+  afterEach(() => {
+    cleanup();
+  });
+
   const storage = new MemoryStorage();
   Object.defineProperty(globalThis, "localStorage", {
     value: storage,

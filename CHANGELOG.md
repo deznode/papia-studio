@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 #### @papia/skrebe-web
 
 - **Papia speech recognition is marked "Coming soon" in the app**: it can't run in a browser yet, but the header, mobile menu and editor sidebar still linked to it. They now show it as coming soon, as the landing page already did, and the `/papia` page says the same in English and Kriolu instead of offering a desktop download that doesn't exist. In the desktop app, Papia still opens normally.
+- **The VS Code extension card links to real install steps**: its "Install" button pointed at a VS Code Marketplace listing that doesn't exist. It now opens the extension's install guide on GitHub, which links the `.vsix` download and the install command for VS Code and Cursor.
 
 ## [0.17.0] - 2026-12-21
 

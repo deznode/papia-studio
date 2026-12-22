@@ -121,7 +121,10 @@ export const SUPPORTING_TOOLS: readonly SupportingTool[] = [
     Mark: KTxekaIcon,
     action: {
       kind: "link",
-      href: "https://marketplace.visualstudio.com/items?itemName=joaquimscosta.vscode-papia",
+      // Not on the VS Code Marketplace: the extension ships as a .vsix on
+      // GitHub releases. The README section has the download link and the
+      // install command for VS Code and Cursor.
+      href: "https://github.com/deznode/papia-studio/tree/main/packages/vscode-papia#install-sideload",
       external: true,
     },
   },

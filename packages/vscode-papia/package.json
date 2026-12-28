@@ -186,7 +186,7 @@
     "@papia/llm-core": "workspace:*",
     "@papia/text-core": "workspace:*",
     "jsonc-parser": "^3.3.1",
-    "micromark": "^4.0.0"
+    "micromark": "^4.0.3"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",
